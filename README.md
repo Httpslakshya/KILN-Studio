@@ -1,251 +1,153 @@
 # 🔥 KILN Studio
 
 <div align="center">
-  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="280" />
-  <h3>Unified Intelligence & Autonomous Creator Forge Platform</h3>
-  <p><strong>Forge raw documents and real-time world data into verified intelligence, cited answers, and viral multi-agent content.</strong></p>
+  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="260" />
+  <h3>Local-First AI Creator Studio, Video-to-Reels Forge & Cited Intelligence Platform</h3>
+  <p><strong>Turn long videos, live news streams, and PDFs into verified writing, 1080px carousels, and captioned vertical Reels with $0 local-first defaults.</strong></p>
 
   <p>
-    <a href="https://kiln-studioai.vercel.app" target="_blank"><img src="https://img.shields.io/badge/🚀%20Live%20Application-kiln--studioai.vercel.app-FF5B22?style=for-the-badge&logo=vercel&logoColor=white" alt="Live on Vercel" /></a>
-    <a href="https://pypi.org/project/agentprahari/"><img src="https://img.shields.io/badge/Security-AgentPrahari%20v0.1.0-7B61FF?style=for-the-badge&logo=pypi&logoColor=white" alt="AgentPrahari on PyPI" /></a>
-    <img src="https://img.shields.io/badge/Backend-FastAPI%20%7C%20Render-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI on Render" />
-    <img src="https://img.shields.io/badge/Frontend-Vite%20%7C%20Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
-    <img src="https://img.shields.io/badge/VectorDB-Qdrant%20Cloud-DC2626?style=for-the-badge&logo=qdrant&logoColor=white" alt="Qdrant" />
-    <img src="https://img.shields.io/badge/Auth-Supabase%20%2B%20PBKDF2-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase Auth" />
-    <img src="https://img.shields.io/badge/Protocol-Anthropic%20MCP-4F46E5?style=for-the-badge" alt="MCP" />
+    <a href="https://kiln-studioai.vercel.app" target="_blank"><img src="https://img.shields.io/badge/Live%20App-kiln--studioai.vercel.app-FF5B22?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
+    <a href="https://pypi.org/project/agentprahari/" target="_blank"><img src="https://img.shields.io/badge/Security-AgentPrahari-7B61FF?style=for-the-badge&logo=pypi&logoColor=white" alt="AgentPrahari" /></a>
+    <img src="https://img.shields.io/badge/Backend-FastAPI%20%7C%20SQLite-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/Frontend-Vite%20%7C%20Tailwind-000000?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Video-FFmpeg%20%2B%20Whisper-2563EB?style=for-the-badge" alt="FFmpeg + Whisper" />
+    <img src="https://img.shields.io/badge/VectorDB-Qdrant-DC2626?style=for-the-badge&logo=qdrant&logoColor=white" alt="Qdrant" />
   </p>
 
   <p>
-    🔗 <strong>Live App:</strong> <a href="https://kiln-studioai.vercel.app" target="_blank"><strong>https://kiln-studioai.vercel.app</strong></a> &nbsp;|&nbsp;
-    <!-- ⚡ <strong>API Endpoint:</strong> <a href="https://docmind-8qsv.onrender.com" target="_blank"><strong>https://docmind-8qsv.onrender.com</strong></a> &nbsp;|&nbsp; -->
-    <!-- 📚 <strong>Swagger Docs:</strong> <a href="https://docmind-8qsv.onrender.com/docs" target="_blank"><strong>/docs</strong></a> -->
+    <a href="https://kiln-studioai.vercel.app" target="_blank"><strong>Web App</strong></a> &nbsp;|&nbsp;
+    <a href="https://docmind-8qsv.onrender.com" target="_blank"><strong>API</strong></a> &nbsp;|&nbsp;
+    <a href="https://docmind-8qsv.onrender.com/docs" target="_blank"><strong>Swagger Docs (/docs)</strong></a>
   </p>
 </div>
 
 ---
 
-> 🚀 **KILN Studio is Live in Production!**  
-> Experience the autonomous 4-agent creator forge, live fact-checking, and cited PDF intelligence directly in your browser:  
-> **👉 [https://kiln-studioai.vercel.app](https://kiln-studioai.vercel.app)**
+## Table of Contents
+
+- [Overview](#overview)
+- [Core Modules](#core-modules)
+  - [1. Two-Step AI Video-to-Reels Studio](#1-two-step-ai-video-to-reels-studio)
+  - [2. Autonomous 4-Agent Creator Forge & Repurposer](#2-autonomous-4-agent-creator-forge--repurposer)
+  - [3. Carousel Forge & 1080px Deck Exporter](#3-carousel-forge--1080px-deck-exporter)
+  - [4. Profile, 7-Day Collection Vault & Autopost Scheduler](#4-profile-7-day-collection-vault--autopost-scheduler)
+  - [5. Cited PDF Knowledge Base & Live News Radar](#5-cited-pdf-knowledge-base--live-news-radar)
+  - [6. Security & MCP Server](#6-security--mcp-server)
+- [Architecture & Project Structure](#architecture--project-structure)
+- [Local Setup & Running](#local-setup--running)
+- [Environment Configuration (Zero-Cost Mode)](#environment-configuration-zero-cost-mode)
+- [Testing & Verification](#testing--verification)
+- [API Reference](#api-reference)
+- [Author](#author)
 
 ---
 
-## 📖 Table of Contents
+## Overview
 
-* [Overview](#-overview)
-* [Live Deployment](#-live-deployment)
-* [Authentication & User Management](#-authentication--user-management)
-* [Autonomous Creator Forge (Core Engine)](#-autonomous-creator-forge-core-engine)
-  * [The 4-Agent Closed-Loop Pipeline](#the-4-agent-closed-loop-pipeline)
-  * [5 Instant Publication Formats](#5-instant-publication-formats)
-  * [12 Target Audience Profiles](#12-target-audience-profiles)
-  * [Private Document-Enriched Synergy](#private-document-enriched-synergy)
-* [Carousel Forge & Slide Exporter](#-carousel-forge--slide-exporter)
-* [System Architecture](#-system-architecture)
-* [Supporting Capabilities](#-supporting-capabilities)
-  * [Cited PDF Knowledge Base](#cited-pdf-knowledge-base)
-  * [Live Fact-Check & News Radar](#live-fact-check--news-radar)
-  * [AgentPrahari Security Guardrails](#agentprahari-security-guardrails)
-* [Model Context Protocol (MCP) Server](#-model-context-protocol-mcp-server)
-* [Tech Stack](#-tech-stack)
-* [Getting Started & Local Setup](#-getting-started--local-setup)
-* [API Reference](#-api-reference)
-* [Author & Acknowledgements](#-author--acknowledgements)
+**KILN Studio** unifies research, writing, short-form video production, carousel design, and social publishing in one local-first workspace:
+
+- **Zero-cost local-first defaults**: Creator ideas, voice profiles, trend caches, content calendars, short clips, 7-day vault items, and scheduled posts live locally in SQLite (`data/kiln_creator.db`) and `data/kiln_media/`.
+- **Smart free-tier routing + local fallback**: Research, verification, drafting, and critique chain across Gemini, Groq, and local Ollama (`qwen3.5:4b`), while audio transcription prioritizes fast Groq `whisper-large-v3` with automatic local `faster-whisper` fallback.
+- **Explicit publishing control**: Saving to the 7-day Collection Vault or Content Calendar never auto-publishes; Instagram direct publishing and scheduled autoposts always require user confirmation.
 
 ---
 
-## 🚀 Overview
+## Core Modules
 
-**KILN Studio** is an autonomous intelligence and creator forge platform designed for writers, researchers, founders, and digital creators. Just as raw clay or ore is fired into durable ceramic inside a kiln, **KILN Studio** transforms raw documents (PDFs) and chaotic live web streams into high-confidence, publication-ready creator assets.
+### 1. Two-Step AI Video-to-Reels Studio
 
-Instead of writing ungrounded generic drafts with raw LLMs, KILN Studio deploys an autonomous **Supervisor-governed 4-Agent loop** that scrapes fresh sources, verifies claims across $\ge 2$ independent publisher domains, drafts cited narratives, and automatically critiques quality with self-correcting revision cycles.
+Upload a long horizontal or talking-head video and let Kiln find the best moments before cutting:
 
----
-
-## 🌐 Live Deployment
-
-KILN Studio is deployed and fully operational in production across high-performance edge and cloud infrastructure:
-
-| Component | Platform | Live URL / Endpoint | Details |
-| :--- | :--- | :--- | :--- |
-| **Frontend Web App** | **Vercel** | [**https://kiln-studioai.vercel.app**](https://kiln-studioai.vercel.app) | Vite SPA with Neobrutalist UI, responsive mobile/desktop, guest demo access |
-| **Backend API Engine** | **Render** | [**https://docmind-8qsv.onrender.com**](https://docmind-8qsv.onrender.com) | FastAPI + Uvicorn with AgentPrahari guardrails & multi-model LLM router |
-| **Interactive API Docs** | **Swagger UI** | [**https://docmind-8qsv.onrender.com/docs**](https://docmind-8qsv.onrender.com/docs) | OpenAPI interactive endpoints specification |
-| **Vector Database** | **Qdrant Cloud** | Managed AWS Cluster | Hybrid semantic retrieval with sub-50ms latency |
-| **Cloud Storage & Auth** | **Supabase** | Cloud Storage & Auth | S3-compatible cloud storage bucket and user auth |
-
----
-
-## 🔐 Authentication & User Management
-
-KILN Studio provides a production-grade, workable authentication system featuring both Sign In and dedicated Sign Up:
-
-* **Dual-Layer Auth Architecture**:
-  1. **Supabase Auth Engine**: Primary cloud authentication provider for user signup, credential verification, and identity tokens.
-  2. **Local Salted PBKDF2 Fallback Store**: High-security fallback engine (`data/users.json`) utilizing `hashlib.pbkdf2_hmac` with 100,000 iterations and unique 16-byte cryptographic salts. Ensures 100% reliable local development and offline resilience.
-* **Workable Pages**:
-  * **Sign In (`/login` or `index.html`)**: Email & password authentication, real-time error feedback, and remember-me support.
-  * **Sign Up (`/signup` or `signup.html`)**: Complete registration form with full name, email, password strength check (min 6 characters), and password confirmation validation.
-  * **Instant Guest Mode**: 1-click **"Continue as Guest"** for instant demo evaluation without registration hurdles.
-* **Session Management**: Secure HTTP-only cookies combined with `x-session-id` headers and local storage sync for decoupled API client routing.
+- **Step 1 — Transcribe & Discover 5–6 Topics (`POST /api/creator/shorts/analyze`)**:
+  - Transcribes speech via `TRANSCRIBE_ORDER` (`groq,local` by default, using Groq `whisper-large-v3` with `faster-whisper` + 16 kHz FFmpeg WAV fallback).
+  - Samples long transcripts cleanly to propose 5–6 candidate moments across the beginning, middle, and end of the video with viral score, start/end timestamps, hook, and subtitle cue counts.
+- **Step 2 — Pick Clips, Customize Styling & Render (`POST /api/creator/shorts/render`)**:
+  - Check/uncheck the exact topics you want to cut and edit any clip's on-video title before rendering.
+  - **5 Reel Editing Templates**:
+    1. `viral_pop` — Blurred 9:16 backdrop, vibrant color pop, hook banner, white/gold captions
+    2. `cinematic_letterbox` — Dark studio frame bars, filmic contrast, lower pill captions
+    3. `podcast_card` — Creator studio card frame with amber top bar and dark-pill captions
+    4. `kinetic_zoom` — Full 9:16 center crop, `1.1x` snappy pacing, yellow bold Reel captions
+    5. `clean_minimal` — Natural framing with subtle fade transitions and crisp captions
+  - **Title Typography, Placement & Branding**:
+    - Selectable **Title Font** (`Impact Bold`, `Arial Black`, `Segoe UI Bold`, `Georgia Bold`, `Consolas Bold`, `Nirmala UI`) and **Title Font Size** slider (`28px`–`64px`) with dynamic multi-line wrapping.
+    - **Title Placement** (`Top of Video`, `Bottom of Video`, or `Off`), **Caption Placement** (`Bottom` recommended, `Center`, or `Top`), and persistent **Page Name / IG Handle** watermark (`@yourpage`).
+    - Automatic **Devanagari / Hindi font switching** (`Nirmala UI`) in both ASS captions and FFmpeg `drawtext` overlays when Devanagari script is detected.
+  - **Burned-In ASS Captions**: Automatically chunks speech into 3–5 word cues and burns them cleanly via FFmpeg `libass` (`Bold White Pop`, `Yellow Bold Reel`, `Dark Pill Box`, or `No Captions`).
+- **Non-Destructive Clip & Caption Editor (`POST /api/creator/shorts/{id}/edit`)**:
+  - Keeps raw extracted segments (`raw_path`) so you can adjust start/end trim, rewrite timestamped captions, swap templates, switch fonts/sizes, move title/caption positions, or change playback speed (`1.0x`–`1.25x`) in seconds without re-transcribing.
 
 ---
 
-## ✍️ Autonomous Creator Forge (Core Engine)
+### 2. Autonomous 4-Agent Creator Forge & Repurposer
 
-The flagship workspace of KILN Studio is built specifically for high-conviction content creators:
+Inside `dashboard.html` and `live_rag.html`, Kiln replaces generic ungrounded prompting with a supervised pipeline:
 
-### The 4-Agent Closed-Loop Pipeline
-
-```
-  Creator Input (Topic, Audience, Tone, Optional PDF)
-                          │
-                          ▼
-            ┌───────────────────────────┐
-            │    1. RESEARCHER AGENT    │
-            │  Scrapes Live RSS & Web   │
-            │  + Pulls Cited PDF Chunks │
-            └─────────────┬─────────────┘
-                          │ Raw Evidence
-                          ▼
-            ┌───────────────────────────┐
-            │     2. VERIFIER AGENT     │
-            │  Consensus Matrix (≥2 dom)│
-            │  Time-Decay Freshness     │
-            └─────────────┬─────────────┘
-                          │ Verified Facts
-                          ▼
-            ┌───────────────────────────┐
-            │      3. WRITER AGENT      │
-            │  5 Publication Formats    │
-            │  Citation Bracket Locking │
-            └─────────────┬─────────────┘
-                          │ First Draft
-                          ▼
-            ┌───────────────────────────┐
-            │     4. CRITIC AGENT       │
-            │  Audience Persona Scoring │
-            │  Self-Correcting Iteration│
-            └─────────────┬─────────────┘
-                          │ Verified Output
-                          ▼
-                 Production-Ready Asset
+```text
+Topic + Audience + Tone (+ Optional PDF / Live News)
+   │
+   ▼
+1. Researcher Agent ──▶ Pulls live RSS / web streams & Qdrant PDF chunks
+   ▼
+2. Verifier Agent   ──▶ Cross-checks claims across >=2 independent domains
+   ▼
+3. Writer Agent     ──▶ Generates grounded, publication-ready drafts
+   ▼
+4. Critic / Editor  ──▶ Scores clarity/tone & triggers self-correction
 ```
 
-### 5 Instant Publication Formats
-1. **Verified Technical Article**: Full-length analytical writeup with executive summary, claim-by-claim citations, and inline source attribution.
-2. **Viral LinkedIn Thought Leadership**: Hook-driven, skimmable post formatted with punchy whitespace and data callouts.
-3. **Carousel Deck**: Structured, multi-slide blueprints ready for immediate design export.
-4. **Viral Short-Form Reel / TikTok Script**: Scene-by-scene visual cues, on-screen text instructions, and retention-engineered spoken hooks.
-5. **Infometry Blog Post**: Structured editorial article tailored for corporate research publications.
+- **Instant Repurposing (`POST /api/live-rag/repurpose`)**: Convert verified research or drafts into **Technical Articles**, **LinkedIn Posts**, **Carousel JSON Decks**, **Reel/Short Scripts**, or **Infometry Blogs**.
+- **Creator Intelligence Suite**:
+  - **Trend Radar**: Multi-source no-cost signals across Google Trends (`TRENDS_GEO`), YouTube (`YOUTUBE_REGION`), Hacker News, Reddit/RSS, and GDELT.
+  - **Idea Bank & Transcript Decoder**: Paste notes or decode public YouTube videos (captions via `youtube-transcript-api` / `yt-dlp` with Node/Deno `yt-dlp-ejs`, then `yt-dlp` audio, then `pytubefix`) and public Reels (`yt-dlp`, optional `InDown`, or Whisper fallback).
+  - **Voice Profile & Competitor Gaps**: Measure your pacing/hook metrics locally from sample transcripts/videos and monitor public YouTube channels for uncovered topics.
+  - **Content Calendar**: Plan multi-day slots, draft content in your voice profile, and mark items approved before publishing.
 
 ---
 
-## 🎨 Carousel Forge & Slide Exporter
+### 3. Carousel Forge & 1080px Deck Exporter
 
-KILN Studio features a dedicated **Carousel Forge** (`/carousel` or `carousel.html`) for designing and exporting 1080px social carousel decks:
+Built in `carousel.html` (`carousel_forge.js`) for designing and exporting social carousels:
 
-* **11 Designer Aesthetic Themes**:
-  1. *KILN Neobrutalist Gold* (Flagship cream paper, gold accents, bold ink borders)
-  2. *Aura Glow & Glass* (Translucent frosted glassmorphism, warm amber mesh glow)
-  3. *LinkedIn Authority* (Clean white & red brackets with question cards)
-  4. *Bold Kinetic Condensed* (Deep indigo, Anton caps & alternating neon pink)
-  5. *Retro Pill Stack & Chat* (Flame orange, stacked badges & iMessage bubbles)
-  6. *Boho Roadmap* (Warm sand, Playfair serif, authentic flow arrows)
-  7. *Minimal Editorial* (Refined Newsreader serif, terracotta accents)
-  8. *Cobalt & Acid Lime* (Electric blue & high-voltage neon yellow)
-  9. *Klowt Punch* (Viral purple gradient & social handles)
-  10. *Mono Asterisk* (Minimalist dark carbon & editorial symbols)
-  11. *Forest Lime* (Deep pine green & citrus accents)
-* **Real-Time WYSIWYG Editor**:
-  * Live multiline breaking: respects explicit `\n` (pressing Enter) and `<br>` tags.
-  * Length-responsive text fitting: dynamically scales headlines to fit without clipping.
-  * Highlight pill formatting locked to line baselines.
-  * Custom slide deck strip with add, duplicate, and delete controls.
-* **1080px High-Resolution Canvas Exporter**:
-  * Utilizes native SVG `<foreignObject>` rasterization with Chrome's Blink GPU compositor via `html-to-image` for 100% pixel fidelity (accurate gradients, frosted glass blurs, and shadows).
-  * Single Slide PNG download (1080×1350 portrait / 1080×1080 square).
-  * 1-click **Download Full Deck (ZIP)** bundling the entire carousel archive.
-  * Official website attribution on every closing CTA slide: `kiln-studioai.vercel.app`.
+- **11 Aesthetic Themes**: Neobrutalist Gold, Aura Glow & Glass, LinkedIn Authority, Bold Kinetic Condensed, Retro Pill Stack & Chat, Boho Roadmap, Minimal Editorial, Cobalt & Acid Lime, Klowt Punch, Mono Asterisk, and Forest Lime.
+- **Live WYSIWYG Slide Studio**: Multiline headline breaks, dynamic font-fitting, inline highlight pills, and slide add/duplicate/reorder/delete controls.
+- **High-Resolution Export & Publishing**:
+  - Exports **1080×1350** (portrait) or **1080×1080** (square) PNGs via `html-to-image` and bundles full **ZIP archives** via `jszip`.
+  - **Save (7d)**, **Schedule**, or **Post to Instagram** directly from Carousel Forge after reviewing generated hashtags and captions.
 
 ---
 
-## 🏛️ System Architecture
+### 4. Profile, 7-Day Collection Vault & Autopost Scheduler
 
-```
-                                  KILN STUDIO ARCHITECTURE
-                                  
- ┌──────────────────────────────────────────────────────────────────────────────────────┐
- │                              FRONTEND LAYER (Vercel)                                 │
- │  • index.html (Login)       • signup.html (Registration)  • dashboard.html (Studio) │
- │  • carousel.html (Forge)    • live_rag.html (Radar)       • chat.html (Cited RAG)   │
- │  • Tailwind CSS (Neobrutal) • Space Grotesk / Inter       • ES Modules / Vite       │
- └──────────────────────────────────────────┬───────────────────────────────────────────┘
-                                            │ REST API (JSON / FormData)
-                                            ▼
- ┌──────────────────────────────────────────────────────────────────────────────────────┐
- │                             BACKEND API (FastAPI / Render)                           │
- │                                                                                      │
- │  ┌───────────────────────┐ ┌────────────────────────┐ ┌───────────────────────────┐  │
- │  │      Auth Engine      │ │   Content Pipeline     │ │      Live RAG Radar       │  │
- │  │ • /api/signup         │ │ • 4-Agent Supervisor   │ │ • RSS Feeds (Tech, AI)    │  │
- │  │ • /api/login          │ │ • Researcher/Verifier  │ │ • Multi-Domain Consensus  │  │
- │  │ • Supabase + PBKDF2   │ │ • Writer/Critic Loop   │ │ • Time-Decay Scoring      │  │
- │  └───────────────────────┘ └────────────────────────┘ └───────────────────────────┘  │
- │  ┌───────────────────────┐ ┌────────────────────────┐ ┌───────────────────────────┐  │
- │  │     Document RAG      │ │  Security Guardrails   │ │    Anthropic MCP Server   │  │
- │  │ • PyPDF2 / Chunker    │ │ • AgentPrahari v0.1.0  │ │ • forge_content tool      │  │
- │  │ • Clickable Citations │ │ • Prompt Injection     │ │ • live_fact_check tool    │  │
- │  │ • Hybrid Retrieval    │ │ • PII / Leak Scanner   │ │ • check_guardrails tool   │  │
- │  └───────────────────────┘ └────────────────────────┘ └───────────────────────────┘  │
- └──────────────────────┬───────────────────┬───────────────────┬───────────────────────┘
-                        │                   │                   │
-                        ▼                   ▼                   ▼
-             ┌─────────────────────┐ ┌─────────────┐ ┌─────────────────────┐
-             │    Qdrant Cloud     │ │  Supabase   │ │    LLM Inference    │
-             │   Vector Database   │ │ Cloud Store │ │ • Groq (Qwen 32B)   │
-             │ 384-dim Embeddings  │ │  and Auth   │ │ • Gemini 2.5 Flash  │
-             └─────────────────────┘ └─────────────┘ └─────────────────────┘
-```
+Manage saved assets under **Profile & Collection**:
+
+- **7-Day Local Retention**: Save carousels (JPEG slides + editable JSON), rendered Reels, and written drafts locally in `data/kiln_media/collection`. Unscheduled assets automatically expire and clean up after 7 days.
+- **Zero-API Reopen**: Reopen saved carousels directly in Carousel Forge with slides and theme intact, or reload drafts into Create without spending extra LLM calls.
+- **Scheduled Instagram Autoposting**: Pick a date/time and confirm your caption. Saved scheduled posts are retained past the 7-day TTL and published by the background scheduler loop (checking every 15s while the backend is running).
+- **Automatic HTTPS Media Delivery for Meta Graph API**: If `PUBLIC_BASE_URL` is unset and `SUPABASE_URL` / `SUPABASE_KEY` are set, Kiln automatically uploads Reel/Carousel files to Supabase Storage (`SUPABASE_BUCKET`) and generates 1-hour signed HTTPS URLs for Instagram—no tunnel required.
 
 ---
 
-## 🛠️ Supporting Capabilities
+### 5. Cited PDF Knowledge Base & Live News Radar
 
-### Cited PDF Knowledge Base
-* Fast document indexing into Qdrant Cloud vector collections.
-* Natural language chat with page-level clickable citation badges that jump straight to the source page in the built-in PDF viewer.
-* Quick-action study tools: Generate Notes, Generate Quizzes, Summarize, and Create Study Guides.
-
-### Live Fact-Check & News Radar
-* Scrapes live RSS feeds across top industry publications.
-* Displays a real-time **Cross-Source Corroboration Matrix** showing which domains verified each fact.
-* One-click repurpose: convert live news radar findings directly into LinkedIn posts or carousel decks.
-
-### AgentPrahari Security Guardrails
-* Integrated directly from [**AgentPrahari on PyPI**](https://pypi.org/project/agentprahari/).
-* Defends against prompt injections, DAN jailbreak attacks, and credential/PII leaks before text ever reaches the LLM or user.
+- **Cited Document Chat (`chat.html` & `document.html`)**: Upload PDFs, index chunks in Qdrant (or local store), and chat with clickable page-level citations, quick summaries, study guides, and quizzes.
+- **Live Fact-Check & News Radar (`live_rag.html`)**: Query real-time RSS feeds with cross-source corroboration and 1-click repurposing into Creator Studio posts or carousels.
 
 ---
 
-## 🔌 Model Context Protocol (MCP) Server
+### 6. Security & MCP Server
 
-KILN Studio includes an Anthropic-compliant **Model Context Protocol (MCP)** server (`backend/mcp/server.py`) exposing its tools to Claude Desktop, Cursor, and any MCP-compatible agent.
+- **AgentPrahari Guardrails**: Integrated from [`agentprahari`](https://pypi.org/project/agentprahari/) to scan prompts and model outputs for prompt injections, jailbreaks, and credential/PII leaks.
+- **Dual-Layer Auth**: Supabase Auth paired with a local salted PBKDF2-HMAC-SHA256 store (`data/users.json`) and instant guest session support.
+- **Anthropic MCP Server (`mcp_server/server.py`)**: Exposes `forge_content`, `live_fact_check`, and `check_guardrails` to Claude Desktop, Cursor, or any MCP client:
 
-### Supported Tools
-* `forge_content(topic, target_audience, tone, format_type)`: Runs the full 4-agent creation loop.
-* `live_fact_check(query, max_sources)`: Scrapes live news feeds and checks multi-domain consensus.
-* `check_guardrails(text, user_id)`: Runs AgentPrahari security scanning.
-
-### Connecting to Claude Desktop
-Add to your `claude_desktop_config.json`:
 ```json
 {
   "mcpServers": {
     "kiln-studio": {
       "command": "python",
-      "args": ["-m", "backend.mcp.server"],
-      "cwd": "/absolute/path/to/chatpdf"
+      "args": ["-m", "mcp_server.server"],
+      "cwd": "/absolute/path/to/Kiln Studio"
     }
   }
 }
@@ -253,103 +155,181 @@ Add to your `claude_desktop_config.json`:
 
 ---
 
-## 💻 Tech Stack
+## Architecture & Project Structure
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | Vanilla JS (ES Modules), HTML5, Vite, Tailwind CSS (Neobrutalism), Space Grotesk typography |
-| **Backend** | Python 3.11+, FastAPI, Uvicorn, Pydantic, HTTPX, PyPDF2, pdfplumber, BeautifulSoup4, feedparser |
-| **Authentication** | Supabase Auth API + Local PBKDF2-HMAC-SHA256 Salted Hashing |
-| **Security** | [**AgentPrahari**](https://pypi.org/project/agentprahari/) on PyPI |
-| **Vector Database** | Qdrant Cloud (Cosine Similarity), fallback ChromaDB |
-| **LLM Inference** | Groq (Qwen 2.5 32B / Llama 3.3 70B), Google Gemini 2.5 Flash, OpenRouter |
-| **Protocol** | Anthropic Model Context Protocol (MCP) |
+```text
+Kiln Studio/
+├── backend/
+│   ├── main.py                     # FastAPI entrypoint, static/media serving, background scheduler
+│   ├── config/settings.py          # Environment config, model fallback chains, storage/IG flags
+│   ├── api/                        # auth, creator, upload, chat, documents, live_rag routers
+│   ├── middleware/                 # CORS, security & session middleware
+│   ├── services/
+│   │   ├── shorts.py               # 2-step video analysis, FFmpeg templates, ASS captions, font engine
+│   │   ├── transcription.py        # Groq Whisper API + faster-whisper WAV transcription
+│   │   ├── creator_library.py      # 7-day Collection Vault, cleanup, & scheduled autopost worker
+│   │   ├── creator_store.py        # SQLite schema & queries (kiln_creator.db)
+│   │   ├── instagram.py            # Meta Graph API publisher + Supabase signed-URL fallback
+│   │   ├── trends.py / scraper.py  # No-cost trend aggregation & news/RSS scrapers
+│   │   ├── youtube_transcript.py   # Captions -> yt-dlp (Node/Deno EJS) -> pytubefix chain
+│   │   ├── content_pipeline/       # Researcher, Verifier, Writer, Critic & Repurposer agents
+│   │   └── live_rag/               # Real-time RSS RAG engine
+│   └── vectorstore/                # Qdrant retrieval helpers
+├── frontend/
+│   ├── index.html / signup.html    # Auth & guest entry
+│   ├── dashboard.html              # Creator Studio (Trends, Ideas, Calendar, Clips, Collection)
+│   ├── carousel.html               # 11-theme Carousel Forge & exporter
+│   ├── live_rag.html               # Live News Radar & 4-agent forge
+│   ├── chat.html / document.html   # Cited PDF workspace
+│   └── src/                        # ES modules (creator_tools.js, dashboard.js, carousel_forge.js, ...)
+├── mcp_server/
+│   └── server.py                   # MCP server exposing Kiln Studio tools
+└── tests/
+    ├── test_creator_collection_and_writing.py
+    └── test_kiln_fallback_chains.py
+```
 
 ---
 
-## 🚀 Getting Started & Local Setup
+## Local Setup & Running
 
 ### Prerequisites
-* **Python 3.11+** installed
-* **Node.js 18+** and **npm** installed
-* API Keys for **Gemini**, **Groq**, **Qdrant Cloud**, and **Supabase**
 
-### 1. Backend Setup
-```bash
-# Clone the repository
+- **Python 3.11+**
+- **Node.js 18+ & npm** (used for Vite frontend and `yt-dlp-ejs` YouTube extraction)
+- **FFmpeg & ffprobe** on `PATH` (with `libass` / `drawtext` support for Reel rendering & captions)
+- Optional: **Ollama** (`qwen3.5:4b`) for offline $0 LLM generation, **Groq / Gemini** free-tier API keys, **Qdrant**, **Supabase**, and **Instagram Graph API** credentials
+
+### 1. Install Dependencies
+
+```powershell
 git clone https://github.com/Httpslakshya/KILN-Studio.git
-cd KILN-Studio
+cd "Kiln Studio"
 
-# Create and activate virtual environment
-python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
+python -m venv .venv
+.\.venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 pip install agentprahari
 
-# Launch FastAPI server
-python -m backend.main
-```
-Backend runs at `http://127.0.0.1:8000` (API docs at `/docs`).
-
-### 2. Frontend Setup
-```bash
 cd frontend
 npm install
-npm run dev
+cd ..
 ```
-Frontend runs at `http://localhost:5173`.
 
-### 3. Environment Variables (`.env`)
+### 2. Start Backend & Frontend
+
+Run the backend **without** `--reload` during long transcription, video rendering, or scheduled publishing jobs:
+
+```powershell
+# Terminal 1 (Backend on http://127.0.0.1:8000)
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+# Terminal 2 (Frontend on http://127.0.0.1:5173)
+Set-Location frontend
+npm run dev -- --host 127.0.0.1
+```
+
+---
+
+## Environment Configuration (Zero-Cost Mode)
+
+Copy `.env.example` to `.env` and fill only the services you use:
+
 ```env
-PORT=8000
-HOST=127.0.0.1
+# Deployment / Runtime
 ENVIRONMENT=development
+FRONTEND_URL=http://127.0.0.1:5173
+CREATOR_DB_PATH=data/kiln_creator.db
+STORAGE_PROVIDER=local
 
-# LLM Keys
-GROQ_API_KEY=your_groq_api_key
-GEMINI_API_KEY=your_gemini_api_key
-OPENROUTER_API_KEY=your_openrouter_api_key
+# Free-Tier + Local Ollama Model Routing
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen3.5:4b
+KILN_LLM_ORDER=
+KILN_LLM_ORDER_RESEARCHER=gemini,groq,ollama
+KILN_LLM_ORDER_VERIFIER=groq,gemini,ollama
+KILN_LLM_ORDER_WRITER=gemini,groq,ollama
+KILN_LLM_ORDER_EDITOR=groq,gemini,ollama
+KILN_LLM_ORDER_REPURPOSER=groq,gemini,ollama
+KILN_LLM_ORDER_GENERAL=ollama,gemini,groq
+KILN_ALLOW_PAID_PROVIDERS=false
 
-# Qdrant Vector Cloud
-QDRANT_URL=https://your-cluster.qdrant.tech:6333
-QDRANT_API_KEY=your_qdrant_api_key
-QDRANT_COLLECTION_NAME=kiln_documents
+GROQ_MODEL=qwen/qwen3.8-27b
+GEMINI_MODEL=gemini-2.5-flash
+GROQ_API_KEY=
+GEMINI_API_KEY=
 
-# Supabase Auth & Storage
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your_supabase_anon_key
+# Speech Transcription (Groq cloud Whisper -> local faster-whisper)
+TRANSCRIBE_ORDER=groq,local
+TRANSCRIBE_MODEL=whisper-large-v3
+TRANSCRIBE_LOCAL_MODEL=small
+TRANSCRIBE_DEVICE=cuda
+
+# Regional Trends & Optional APIs
+TRENDS_GEO=IN
+YOUTUBE_REGION=IN
+
+# Qdrant Vector Store (for PDF RAG)
+QDRANT_URL=
+QDRANT_API_KEY=
+
+# Supabase (Auth + automatic signed HTTPS URLs for Instagram publishing)
+SUPABASE_URL=
+SUPABASE_KEY=
 SUPABASE_BUCKET=docmind
+
+# Instagram Graph API (explicit confirmation required to publish/schedule)
+IG_USER_ID=
+IG_TOKEN=
+GRAPH_VERSION=v26.0
+IG_API_BASE_URL=https://graph.facebook.com
+PUBLIC_BASE_URL=
+```
+
+> **Note**: When `PUBLIC_BASE_URL` is blank and Supabase credentials are set, Kiln automatically uploads media temporarily to `SUPABASE_BUCKET` (`kiln_ig_media/`) and sends 1-hour signed HTTPS URLs to Meta. Alternatively, point `PUBLIC_BASE_URL` at a Cloudflare Tunnel (`cloudflared tunnel --url http://127.0.0.1:8000`).
+
+---
+
+## Testing & Verification
+
+Run the offline backend test suite, syntax checks, and production frontend build:
+
+```powershell
+# Python compilation + JS syntax check
+.\.venv\Scripts\python.exe -m compileall -q backend
+node --check frontend/src/creator_tools.js
+
+# Focused creator, video-to-clips, collection & fallback tests
+.\.venv\Scripts\python.exe -m pytest -vv tests/test_creator_collection_and_writing.py tests/test_kiln_fallback_chains.py
+
+# Production Vite build
+Set-Location frontend
+npm run build
 ```
 
 ---
 
-## 📡 API Reference
+## API Reference
 
-### Authentication Endpoints
-* `POST /api/signup`: Creates a new workspace account (`name`, `email`, `password`).
-* `POST /api/login`: Verifies credentials, registers session, and sets secure auth cookie.
-* `POST /api/logout`: Deregisters active session and clears auth cookies.
-* `GET /api/auth/check`: Validates current session status.
-
-### Creator & Intelligence Endpoints
-* `POST /api/pipeline/run`: Executes the 4-agent creator forge.
-* `POST /api/live-rag/search`: Queries live RSS streams and returns consensus matrix.
-* `POST /api/upload`: Uploads and vector-indexes a PDF file into Qdrant.
-* `POST /api/chat`: Performs cited RAG chat on uploaded documents.
-* `POST /api/guardrails/check`: Scans prompt or completion via AgentPrahari.
+| Group | Endpoints | Purpose |
+| :--- | :--- | :--- |
+| **Auth** | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/auth/check` | Account management, cookies & session validation |
+| **2-Step Video Clips** | `POST /api/creator/shorts/analyze`, `POST /api/creator/shorts/render`, `POST /api/creator/shorts`, `GET /api/creator/shorts/jobs/{job_id}`, `GET /api/creator/shorts/templates`, `POST /api/creator/shorts/{id}/edit` | Topic discovery (`analyzed`), selective cutting, Reel templates, fonts/sizes, ASS captions & non-destructive editing |
+| **Collection & Schedules** | `GET /api/creator/collection`, `POST /api/creator/collection/carousel\|clips/{id}\|content`, `PATCH /api/creator/collection/{id}/caption`, `DELETE /api/creator/collection/{id}`, `POST /api/creator/collection/{id}/publish\|schedule`, `GET /api/creator/collection/schedules`, `POST /api/creator/collection/schedules/{id}/cancel` | 7-day local asset vault & scheduled Instagram autoposting |
+| **Instagram** | `GET /api/creator/instagram/status`, `POST /api/creator/instagram/caption-preview`, `POST /api/creator/instagram/post-clip`, `POST /api/creator/instagram/post-carousel`, `GET /api/creator/instagram/my-posts` | Meta readiness checks, caption/hashtag generation & publishing |
+| **Creator Tools** | `GET /api/creator/providers\|features\|trending\|gaps`, `POST /api/creator/voice-profile`, `GET\|POST /api/creator/ideas`, `POST /api/creator/ideas/{id}/decode`, `POST /api/creator/calendar/plan\|{id}/draft`, `PATCH /api/creator/calendar/{id}`, `POST /api/creator/competitors` | Model telemetry, trend radar, idea decoder, voice metrics, calendar & competitor tracking |
+| **Forge & Live RAG** | `POST /api/live-rag/research-pipeline`, `POST /api/live-rag/repurpose`, `POST /api/live-rag/search`, `POST /api/live-rag/guardrails/check` | 4-agent pipeline, repurposing, live RSS verification & AgentPrahari scan |
+| **PDF RAG** | `POST /api/upload`, `POST /api/chat` | Document upload/chunking & cited PDF Q&A |
 
 ---
 
-## 👨‍💻 Author & Acknowledgements
+## Author
 
-Developed by **Lakshya Dharkar**  
-* B.Tech Computer Science Student  
-* Creator of [**AgentPrahari**](https://pypi.org/project/agentprahari/) on PyPI  
-* AI/ML Engineer • Full Stack Developer • Agentic Systems Architect
+**Lakshya Dharkar**
+- Creator of [**AgentPrahari**](https://pypi.org/project/agentprahari/) on PyPI
+- AI/ML Engineer • Full Stack Developer • Agentic Systems Architect
 
-⭐ **If you find KILN Studio valuable, please consider giving it a star!**
+If you find **KILN Studio** useful, consider giving the repository a star.
