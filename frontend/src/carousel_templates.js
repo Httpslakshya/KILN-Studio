@@ -17,6 +17,12 @@
  * 10. Luxury Obsidian & Champagne (NEW: Velvet Noir, Champagne Gold & Executive Serif)
  */
 
+import {
+  NEW_16_THEMES,
+  NEW_16_PRESET_DECKS,
+  renderNew16Slide,
+} from './carousel_templates_v2.js';
+
 export const CANVAS_SIZES = {
   portrait: { width: 1080, height: 1350, ratio: '4/5', label: 'Instagram Portrait (1080×1350)' },
   square: { width: 1080, height: 1080, ratio: '1/1', label: 'Square Post (1080×1080)' }
@@ -132,7 +138,8 @@ export const TEMPLATE_THEMES = {
     fontBody: "'Plus Jakarta Sans', sans-serif",
     fontMono: "'JetBrains Mono', monospace",
     defaultRatio: 'portrait'
-  }
+  },
+  ...NEW_16_THEMES
 };
 
 /**
@@ -316,9 +323,9 @@ function renderKilnNeobrutalist(slide, theme, w, h, currentIndex, totalCount, ha
   }
 
   return `
-    <div style="width:${w}px;height:${h}px;background:#F9F6EE;border:12px solid #111111;box-shadow:20px 20px 0 #111111;padding:80px;box-sizing:border-box;font-family:${theme.fontHeadline};display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+    <div style="width:${w}px;height:${h}px;background:#F9F6EE;border:12px solid #111111;padding:${h <= 1120 ? 58 : 76}px;box-sizing:border-box;overflow:hidden;font-family:${theme.fontHeadline};display:flex;flex-direction:column;justify-content:space-between;position:relative;">
       ${inner}
-      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:36px;border-top:4px solid #111;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:${h <= 1120 ? 24 : 34}px;border-top:4px solid #111;">
         ${renderProgressDots(currentIndex, totalCount, '#111111', '#D8D3C4')}
         <div style="display:flex;align-items:center;gap:18px;">
           <span style="font-size:26px;font-weight:800;color:#111;">${escape(handle)}</span>
@@ -1892,7 +1899,8 @@ export const PRESET_DECKS = {
     icon: '🍃',
     description: 'Deep forest pine (#132523), neon lime (#CCF32F), hand-drawn star vector & step ticks',
     slides: FOREST_LIME_SLIDES
-  }
+  },
+  ...NEW_16_PRESET_DECKS
 };
 
 /**
@@ -1909,6 +1917,10 @@ export function renderSlideHTML(slide, themeId = 'kiln_neobrutalist', options = 
 
   const w = canvasSize.width;
   const h = canvasSize.height;
+
+  if (NEW_16_THEMES[theme.id]) {
+    return renderNew16Slide(slide, theme.id, w, h, currentIndex, totalCount, handle);
+  }
 
   switch (theme.id) {
     case 'kiln_neobrutalist':

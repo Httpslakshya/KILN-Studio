@@ -4,7 +4,9 @@ Coordinates the Researcher -> Verifier -> Writer -> Editor lifecycle and feedbac
 """
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from typing import Callable
 from backend.services.content_pipeline.state import ContentPipelineState, PipelineStepLog
 from backend.services.content_pipeline.agents.researcher import ResearcherAgent
 from backend.services.content_pipeline.agents.verifier import VerifierAgent
@@ -26,28 +28,61 @@ class MultiAgentContentOrchestrator:
         self.writer = WriterAgent()
         self.editor = EditorAgent(passing_threshold=70)
 
-    def execute_pipeline(self, topic: str, target_audience: str = "Industry Professionals & Developers", editorial_tone: str = "Authoritative Thought Leadership") -> ContentPipelineState:
+    def execute_pipeline(
+        self,
+        topic: str,
+        target_audience: str = "Industry Professionals & Developers",
+        editorial_tone: str = "Authoritative Thought Leadership",
+        language: str = "English",
+        depth: str = "standard",
+        on_step: Callable[[dict], None] | None = None,
+    ) -> ContentPipelineState:
         start_time = time.time()
         logger.info(f"Orchestrator: Starting multi-agent pipeline for topic: '{topic}' | Audience: '{target_audience}' | Tone: '{editorial_tone}'")
+
+        def _emit(step: str, summary: str, progress: int, extra: dict | None = None) -> None:
+            if on_step:
+                try:
+                    on_step({"step": step, "summary": summary, "progress": progress, **(extra or {})})
+                except Exception:
+                    pass
 
         state = ContentPipelineState(
             topic=topic,
             target_audience=target_audience,
             editorial_tone=editorial_tone,
+            language=language,
+            depth=depth,
             max_revisions=self.max_revisions,
             status="INITIALIZED"
         )
 
         try:
-            # Stage 1: Researcher Agent
-            state = self.researcher.run(state)
+            _emit("researching", "Gathering live sources & account context in parallel...", 15)
+            # Stage 1: Run live research & local creator context lookup in parallel
+            def _warmup_context() -> None:
+                try:
+                    from backend.services.creator_store import get_performance_learnings, voice_profile
+                    voice_profile()
+                    get_performance_learnings()
+                except Exception:
+                    pass
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                research_future = pool.submit(self.researcher.run, state)
+                warmup_future = pool.submit(_warmup_context)
+                state = research_future.result()
+                warmup_future.result()
+            _emit("verified_prep", f"Collected {len(state.citations)} sources. Verifying claims...", 35)
 
             # Stage 2: Verifier Agent
             state = self.verifier.run(state)
+            _emit("writing", f"Verified {len(state.verified_claims)} claims. Drafting article...", 55)
 
             # Stage 3 & 4: Writer <-> Editor Revision Loop
             while True:
                 state = self.writer.run(state)
+                _emit("editing", f"Critiquing & polishing draft (iteration {state.current_iteration + 1})...", 78)
                 state = self.editor.run(state)
 
                 latest_critique = state.critiques[-1]
@@ -61,6 +96,7 @@ class MultiAgentContentOrchestrator:
 
                 # Increment iteration count and loop back to Writer with editor's critique feedback
                 state.current_iteration += 1
+                _emit("revising", f"Refining final polish based on critique ({latest_critique.score}/100)...", 86)
 
             # Finalize pipeline
             state.status = "COMPLETED"
@@ -80,6 +116,7 @@ class MultiAgentContentOrchestrator:
                 }
             )
             state.step_logs.append(final_log)
+            _emit("completed", f"Finished in {state.execution_time_seconds}s.", 100)
             logger.info(f"Orchestrator: Finished successfully in {state.execution_time_seconds}s.")
 
         except Exception as e:

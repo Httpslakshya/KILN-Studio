@@ -1,6 +1,7 @@
 import json
 import os
 import uuid
+from threading import Lock
 from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException, BackgroundTasks
@@ -18,6 +19,31 @@ router = APIRouter(tags=["Documents"])
 # ---------------------------------------------------------------------------
 
 _local_indexing_jobs: dict[str, dict] = {}
+# Backwards-compatible alias used by the repository's API tests.
+indexing_jobs = _local_indexing_jobs
+_cancelled_indexing_jobs: set[str] = set()
+_cancelled_jobs_lock = Lock()
+
+
+class IndexJobCancelled(RuntimeError):
+    pass
+
+
+def _redact_error(error: object) -> str:
+    detail = str(error)
+    for secret in [settings.SUPABASE_URL, settings.SUPABASE_KEY, settings.QDRANT_API_KEY,
+                   settings.GEMINI_API_KEY, settings.GROQ_API_KEY, settings.GROQ_API_KEY_2]:
+        if secret:
+            detail = detail.replace(secret, "[redacted]")
+    return detail[:600]
+
+
+def _job_time(value: object) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
+        return parsed.astimezone() if parsed.tzinfo else parsed.astimezone()
+    except (TypeError, ValueError):
+        return None
 
 def _get_supabase():
     """Returns a Supabase client instance or None if unavailable."""
@@ -27,7 +53,7 @@ def _get_supabase():
         from supabase import create_client
         return create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
     except Exception as e:
-        logger.warning(f"Supabase client unavailable: {e}")
+        logger.warning("Supabase client unavailable (%s)", type(e).__name__)
         return None
 
 def _job_create(job_id: str, filename: str):
@@ -40,24 +66,26 @@ def _job_create(job_id: str, filename: str):
         "pages": 0,
         "error": None
     }
+    job_record["updated_at"] = datetime.now().astimezone().isoformat()
     _local_indexing_jobs[job_id] = job_record
     sb = _get_supabase()
     if sb:
         try:
-            sb.table("indexing_jobs").insert(job_record).execute()
+            sb.table("indexing_jobs").insert({key: value for key, value in job_record.items() if key != "updated_at"}).execute()
         except Exception as e:
-            logger.warning(f"Could not persist job {job_id} to Supabase: {e}")
+            logger.warning("Could not persist indexing job %s (%s)", job_id, type(e).__name__)
 
 def _job_update(job_id: str, **kwargs):
     """Updates fields on an existing indexing job record in local cache and Supabase."""
     if job_id in _local_indexing_jobs:
         _local_indexing_jobs[job_id].update(kwargs)
+        _local_indexing_jobs[job_id]["updated_at"] = datetime.now().astimezone().isoformat()
     sb = _get_supabase()
     if sb:
         try:
-            sb.table("indexing_jobs").update(kwargs).eq("job_id", job_id).execute()
+            sb.table("indexing_jobs").update({**kwargs, "updated_at": datetime.now().astimezone().isoformat()}).eq("job_id", job_id).execute()
         except Exception as e:
-            logger.warning(f"Could not update job {job_id} in Supabase: {e}")
+            logger.warning("Could not update indexing job %s (%s)", job_id, type(e).__name__)
 
 def _job_get(job_id: str):
     """Fetches a single indexing job record from Supabase or local cache."""
@@ -66,9 +94,15 @@ def _job_get(job_id: str):
         try:
             result = sb.table("indexing_jobs").select("*").eq("job_id", job_id).execute()
             if result.data:
-                return result.data[0]
+                remote = result.data[0]
+                local = _local_indexing_jobs.get(job_id)
+                local_time = _job_time(local.get("updated_at")) if local else None
+                remote_time = _job_time(remote.get("updated_at")) if remote else None
+                if local and (not remote_time or (local_time and local_time >= remote_time)):
+                    return local
+                return remote
         except Exception as e:
-            logger.warning(f"Could not fetch job {job_id} from Supabase: {e}")
+            logger.warning("Could not fetch indexing job %s (%s)", job_id, type(e).__name__)
     return _local_indexing_jobs.get(job_id)
 
 # ---------------------------------------------------------------------------
@@ -85,7 +119,7 @@ def load_documents_db():
         with open(settings.DOCS_DB_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception as e:
-        logger.error(f"Failed to read documents DB: {e}")
+        logger.error("Failed to read documents DB (%s)", type(e).__name__)
         return []
 
 def save_documents_db(db):
@@ -94,7 +128,7 @@ def save_documents_db(db):
         with open(settings.DOCS_DB_PATH, "w", encoding="utf-8") as f:
             json.dump(db, f, indent=4)
     except Exception as e:
-        logger.error(f"Failed to write documents DB: {e}")
+        logger.error("Failed to write documents DB (%s)", type(e).__name__)
 
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
@@ -113,6 +147,9 @@ def _index_chunks_with_backoff(vector_db, chunks, job_id: str = None, batch_size
     logger.info(f"Indexing {total_chunks} chunks in batches of {batch_size} with rate-limit protection.")
 
     for i in range(0, total_chunks, batch_size):
+        with _cancelled_jobs_lock:
+            if job_id in _cancelled_indexing_jobs:
+                raise IndexJobCancelled("Indexing was cancelled by the user")
         batch = chunks[i:i + batch_size]
         batch_num = (i // batch_size) + 1
         total_batches = (total_chunks + batch_size - 1) // batch_size
@@ -137,7 +174,7 @@ def _index_chunks_with_backoff(vector_db, chunks, job_id: str = None, batch_size
 
                     logger.warning(
                         f"Rate limit reached on batch {batch_num}/{total_batches} (attempt {attempt}/{max_retries}). "
-                        f"Pausing for {delay}s before auto-resuming: {err_str[:120]}..."
+                        f"Pausing for {delay}s before auto-resuming: {_redact_error(err_str)[:120]}..."
                     )
                     if job_id:
                         _job_update(
@@ -149,7 +186,7 @@ def _index_chunks_with_backoff(vector_db, chunks, job_id: str = None, batch_size
                     if job_id:
                         _job_update(job_id, status="processing", error=None)
                 else:
-                    logger.error(f"Failed to index batch {batch_num}/{total_batches}: {e}")
+                    logger.error("Failed to index batch %s/%s (%s)", batch_num, total_batches, type(e).__name__)
                     raise
 
         # Update progress smoothly between 45% and 90%
@@ -160,7 +197,7 @@ def _index_chunks_with_backoff(vector_db, chunks, job_id: str = None, batch_size
         # Brief yield between batches to keep event loop responsive
         time.sleep(0.05)
 
-async def bg_index_document(job_id: str, filename: str, file_path: str):
+def bg_index_document(job_id: str, filename: str, file_path: str):
     """Background task to load, chunk, embed, and index a PDF document."""
     logger.info(f"Background indexing worker started for job {job_id} ({filename})")
     try:
@@ -224,16 +261,19 @@ async def bg_index_document(job_id: str, filename: str, file_path: str):
         _job_update(job_id, status="completed", progress=100, pages=page_count, error=None)
         logger.info(f"Indexing completed for job {job_id} ({filename})")
 
+    except IndexJobCancelled:
+        _job_update(job_id, status="cancelled", progress=100, error="Indexing was cancelled by the user")
+        return
     except Exception as e:
-        logger.error(f"Background indexing failed for job {job_id} ({filename}): {e}", exc_info=True)
-        _job_update(job_id, status="failed", progress=0, error=str(e))
+        logger.error("Background indexing failed for job %s (%s)", job_id, type(e).__name__)
+        _job_update(job_id, status="failed", progress=100, error=_redact_error(e))
 
         # Avoid deleting file on transient rate limits
         if "429" not in str(e) and "RESOURCE_EXHAUSTED" not in str(e):
             try:
                 storage_service.delete_file(filename)
             except Exception as cleanup_err:
-                logger.warning(f"Cleanup failed for {filename}: {cleanup_err}")
+                logger.warning("Indexing cleanup failed (%s)", type(cleanup_err).__name__)
 
 # ---------------------------------------------------------------------------
 # Routes
@@ -353,9 +393,9 @@ def get_document_status(filename: str, background_tasks: BackgroundTasks):
                         message="Indexing triggered in background"
                     )
                 except Exception as e:
-                    logger.error(f"Auto-indexing dispatch failed for {sanitized}: {e}")
+                    logger.error("Auto-indexing dispatch failed for %s (%s)", sanitized, type(e).__name__)
                     return success_response(
-                        data={"status": "error", "detail": str(e)},
+                        data={"status": "error", "detail": _redact_error(e)},
                         message="Indexing dispatch failed"
                     )
             else:
@@ -401,10 +441,38 @@ def get_upload_status(job_id: str):
     if not job:
         return error_response(message="Background indexing job not found", status_code=404)
 
+    if job.get("status") in {"queued", "processing", "rate_limited"}:
+        stamp = job.get("updated_at") or job.get("created_at") or ""
+        try:
+            updated = _job_time(stamp)
+            if updated:
+                age = (datetime.now().astimezone() - updated).total_seconds()
+            else:
+                age = 0
+            if age > settings.INDEX_JOB_STALE_SECONDS:
+                _job_update(job_id, status="failed", progress=100,
+                            error="Indexing stopped reporting progress. Restart the backend without auto-reload and upload again.")
+                job = _job_get(job_id) or job
+        except (ValueError, TypeError):
+            pass
+
     return success_response(
         data=job,
         message="Background job status retrieved successfully"
     )
+
+
+@router.post("/api/upload/status/{job_id}/cancel")
+def cancel_upload_job(job_id: str):
+    job = _job_get(job_id)
+    if not job:
+        return error_response(message="Background indexing job not found", status_code=404)
+    if job.get("status") not in {"queued", "processing", "rate_limited"}:
+        return error_response(message=f"This job is already {job.get('status')}.", status_code=409)
+    with _cancelled_jobs_lock:
+        _cancelled_indexing_jobs.add(job_id)
+    _job_update(job_id, status="cancelled", progress=100, error="Indexing was cancelled by the user")
+    return success_response({"job_id": job_id, "status": "cancelled"}, "Indexing cancellation requested")
 
 @router.get("/api/upload/latest-job")
 def get_latest_job():
@@ -420,7 +488,7 @@ def get_latest_job():
             if res.data:
                 return success_response(data=res.data[0], message="Active indexing job found in Supabase")
         except Exception as e:
-            logger.warning(f"Could not check active jobs in Supabase: {e}")
+            logger.warning("Could not check active jobs in Supabase (%s)", type(e).__name__)
 
     return success_response(data=None, message="No active indexing jobs")
 
@@ -464,7 +532,7 @@ def seed_documents():
                 seeded = True
                 logger.info(f"Successfully seeded document: {sanitized}")
             except Exception as e:
-                logger.error(f"Failed to seed document {item}: {e}")
+                logger.error("Failed to seed document %s (%s)", sanitized, type(e).__name__)
 
     if seeded:
         save_documents_db(db)

@@ -2,7 +2,13 @@
 Live Verified RAG & Multi-Agent Content Pipeline Router.
 """
 
+import asyncio
+import json
+import queue
+import threading
+
 from fastapi import APIRouter
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from typing import Optional
 from backend.services.live_rag.engine import LiveVerifiedRAGEngine, AgentPrahari
@@ -32,6 +38,8 @@ class PipelineRequest(BaseModel):
     topic: str = Field(..., min_length=2, description="Topic for multi-agent content generation")
     target_audience: str = Field(default="General Tech & Media Community")
     editorial_tone: str = Field(default="Authoritative Thought Leadership")
+    language: str = Field(default="English", max_length=40)
+    depth: str = Field(default="standard", pattern="^(quick|standard|deep)$")
     max_revisions: int = Field(default=1, ge=0, le=3)
     enriched_pdf: Optional[str] = None
 
@@ -64,6 +72,20 @@ def api_live_search(req: LiveSearchRequest):
         return error_response(message=f"Live search failed: {str(e)}", status_code=500)
 
 
+def _serialize_pipeline_state(state) -> dict:
+    return {
+        "topic": state.topic,
+        "status": state.status,
+        "execution_time_seconds": state.execution_time_seconds,
+        "iterations": state.current_iteration + 1,
+        "final_article": state.final_output,
+        "verified_claims": [c.model_dump() for c in state.verified_claims],
+        "citations": [c.model_dump() for c in state.citations],
+        "critiques": [c.model_dump() for c in state.critiques],
+        "step_logs": [log.model_dump() for log in state.step_logs],
+    }
+
+
 @router.post("/research-pipeline")
 def api_research_pipeline(req: PipelineRequest):
     """
@@ -86,28 +108,65 @@ def api_research_pipeline(req: PipelineRequest):
         state = pipeline.execute_pipeline(
             sanitized_topic, 
             target_audience=req.target_audience,
-            editorial_tone=req.editorial_tone
+            editorial_tone=req.editorial_tone,
+            language=req.language,
+            depth=req.depth
         )
 
         if state.status == "FAILED":
-            return error_response(message="Pipeline encountered an execution failure", status_code=500)
+            failure = next((entry.summary for entry in reversed(state.step_logs)
+                            if entry.step_name == "Pipeline Error"), "Pipeline could not complete.")
+            return error_response(message=failure, status_code=500)
 
-        response_data = {
-            "topic": state.topic,
-            "status": state.status,
-            "execution_time_seconds": state.execution_time_seconds,
-            "iterations": state.current_iteration + 1,
-            "final_article": state.final_output,
-            "verified_claims": [c.model_dump() for c in state.verified_claims],
-            "citations": [c.model_dump() for c in state.citations],
-            "critiques": [c.model_dump() for c in state.critiques],
-            "step_logs": [log.model_dump() for log in state.step_logs]
-        }
-
-        return success_response(data=response_data, message="Multi-agent content pipeline finished successfully")
+        return success_response(data=_serialize_pipeline_state(state), message="Multi-agent content pipeline finished successfully")
     except Exception as e:
         logger.error(f"api_research_pipeline error: {e}", exc_info=True)
         return error_response(message=f"Content pipeline error: {str(e)}", status_code=500)
+
+
+@router.post("/research-pipeline/stream")
+async def api_research_pipeline_stream(req: PipelineRequest):
+    """Stream live multi-agent pipeline steps as Server-Sent Events (SSE)."""
+    guard_res = prahari.validate_input(req.topic)
+    if not guard_res.is_valid:
+        return error_response(
+            message=f"AgentPrahari blocked input: {guard_res.rejection_reason}",
+            status_code=400,
+        )
+    sanitized_topic = guard_res.sanitized_content or req.topic
+    q: queue.Queue[dict | None] = queue.Queue()
+
+    def _worker() -> None:
+        try:
+            pipeline = MultiAgentContentOrchestrator(max_revisions=req.max_revisions)
+            state = pipeline.execute_pipeline(
+                sanitized_topic,
+                target_audience=req.target_audience,
+                editorial_tone=req.editorial_tone,
+                language=req.language,
+                depth=req.depth,
+                on_step=lambda evt: q.put({"event": "step", "data": evt}),
+            )
+            if state.status == "FAILED":
+                failure = next((e.summary for e in reversed(state.step_logs) if e.step_name == "Pipeline Error"), "Pipeline failed")
+                q.put({"event": "error", "data": {"message": failure}})
+            else:
+                q.put({"event": "done", "data": _serialize_pipeline_state(state)})
+        except Exception as exc:
+            q.put({"event": "error", "data": {"message": str(exc)}})
+        finally:
+            q.put(None)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+    async def _gen():
+        while True:
+            item = await asyncio.to_thread(q.get)
+            if item is None:
+                break
+            yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
 
 
 @router.post("/guardrails/check")
@@ -148,6 +207,7 @@ class RepurposeRequest(BaseModel):
     topic: str = Field(..., description="Topic of the verified intelligence")
     content: str = Field(..., description="The verified report/article text")
     claims: Optional[list] = None
+    language: str = Field(default="English", max_length=40)
 
 
 @router.post("/repurpose")
@@ -167,7 +227,8 @@ def api_repurpose_content(req: RepurposeRequest):
             format_type=req.format_type,
             topic=req.topic,
             content=req.content,
-            claims=req.claims
+            claims=req.claims,
+            language=req.language
         )
         return success_response(data=result, message=f"Content successfully repurposed into {req.format_type}")
     except Exception as e:

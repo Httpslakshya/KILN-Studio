@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- All Required Web Fonts for Canvas & Export Matching Reference Styles -->
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Playfair+Display:ital,wght@0,500..800;1,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&family=Syne:wght@500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;700&family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600;700&family=Inter+Tight:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Franklin:wght@600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500..900;1,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@500;600;700;800&family=Unbounded:wght@700;800&family=UnifrakturCook:wght@700&family=VT323&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,line-clamp"></script>
   <script>
     tailwind.config = {
@@ -90,7 +90,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base font-black tracking-tight text-ink leading-none">CAROUSEL FORGE</h1>
-            <span class="px-2 py-0.5 bg-forge text-white border border-ink text-[10px] font-black uppercase">11 Design Themes</span>
+            <span class="px-2 py-0.5 bg-forge text-white border border-ink text-[10px] font-black uppercase">27 Design Themes</span>
           </div>
           <p class="text-[10px] font-bold text-muted mt-0.5 hidden sm:block">Exact 1080px Fixed Canvas Exporter</p>
         </div>
@@ -126,6 +126,21 @@
         <span class="material-symbols-outlined text-sm">folder_zip</span>
         Export All (ZIP)
       </button>
+
+      <button id="save-carousel-collection-btn" class="press border-2 border-ink bg-amberSoft hover:bg-amber text-ink px-3 py-2 text-xs font-black shadow-xs flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">bookmark_add</span>
+        Save (7d)
+      </button>
+
+      <button id="post-carousel-instagram-btn" class="press border-2 border-ink bg-forge hover:bg-ink text-white px-3 py-2 text-xs font-black shadow-xs flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">send</span>
+        Post to Instagram
+      </button>
+
+      <a href="/dashboard.html?tab=collection" class="press border-2 border-ink bg-paper hover:bg-soft px-2.5 py-2 text-xs font-black shadow-xs hidden xl:flex items-center gap-1" title="Open Profile & Collection">
+        <span class="material-symbols-outlined text-sm">collections_bookmark</span>
+        Collection
+      </a>
     </div>
   </header>
 
@@ -143,9 +158,14 @@
           <div class="flex items-center justify-between mb-1.5">
             <div>
               <h3 class="text-xs font-black uppercase tracking-wider text-ink">Design Templates</h3>
-              <p class="text-[10px] text-muted font-medium leading-none">11 curated aesthetic styles with 1-click loading.</p>
+              <p class="text-[10px] text-muted font-medium leading-none">27 curated styles with 1-click deck loading.</p>
             </div>
-            <span class="text-[9px] font-bold text-forge bg-forgeSoft px-1.5 py-0.5 border border-forge">11 Presets</span>
+            <span class="text-[9px] font-bold text-forge bg-forgeSoft px-1.5 py-0.5 border border-forge">27 Presets</span>
+          </div>
+          <div class="flex items-center gap-1 mb-2">
+            <button type="button" class="theme-filter-btn flex-1 border border-ink bg-ink text-white py-1 text-[9px] font-black uppercase" data-theme-filter="all">All (27)</button>
+            <button type="button" class="theme-filter-btn flex-1 border border-ink bg-paper text-ink py-1 text-[9px] font-black uppercase" data-theme-filter="new16">New 16</button>
+            <button type="button" class="theme-filter-btn flex-1 border border-ink bg-paper text-ink py-1 text-[9px] font-black uppercase" data-theme-filter="classic11">Classic 11</button>
           </div>
 
           <!-- Modern Visual 2-Column Template Grid (Compact Thumbnails) -->
@@ -482,6 +502,188 @@
               </button>
             </div>
 
+            <!-- NEW 16 TEMPLATES -->
+            <!-- 12. Amber CRT -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="amber_crt" data-theme-group="new16">
+              <div class="h-14 bg-[#0B0A06] border border-[#FFB000] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden font-mono text-[#FFB000]">
+                <div class="flex justify-between text-[4.5px] border-b border-[#FFB000]/50"><span>$ ./alert</span><span>[01]</span></div>
+                <div class="text-[7px] font-bold leading-none truncate">AI <span class="bg-[#FFB000] text-[#0B0A06] px-0.5">KEYS</span></div>
+                <div class="flex justify-between text-[4.5px]"><span>@kiln</span><span>▌</span></div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">12. Amber CRT</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#0B0A06] text-[#FFB000] text-[8.5px] font-black rounded-xs" data-preset-id="amber_crt">📟 Load Deck</button>
+            </div>
+
+            <!-- 13. Swiss Teal -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="swiss_teal" data-theme-group="new16">
+              <div class="h-14 bg-[#F1F1EE] border border-[#111] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden relative">
+                <div class="absolute -right-3 -top-3 w-7 h-7 rounded-full bg-[#0B7A6B]"></div>
+                <div class="text-[4.5px] font-bold text-[#111] relative">NO. 01</div>
+                <div class="text-[7px] font-black text-[#111] leading-none truncate relative">Swiss <span class="text-[#0B7A6B]">Teal</span></div>
+                <div class="border-t-2 border-[#111] text-[4.5px] font-bold">@kilnstudio</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">13. Swiss Teal</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#0B7A6B] text-white text-[8.5px] font-black rounded-xs" data-preset-id="swiss_teal">🟢 Load Deck</button>
+            </div>
+
+            <!-- 14. Caution Tape -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="caution_tape" data-theme-group="new16">
+              <div class="h-14 bg-[#FFD60A] border border-[#0A0A0A] flex flex-col justify-between mb-1 rounded-xs overflow-hidden">
+                <div class="h-1.5" style="background:repeating-linear-gradient(-45deg,#0A0A0A 0 4px,#FFD60A 4px 8px)"></div>
+                <div class="px-1 text-[7px] font-black text-[#0A0A0A] leading-none truncate">ALERT <span class="bg-[#0A0A0A] text-[#FFD60A] px-0.5">KEYS</span></div>
+                <div class="bg-[#0A0A0A] text-[#FFD60A] px-1 text-[4.5px] font-black">SWIPE &gt;&gt;</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">14. Caution Tape</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#FFD60A] text-[#0A0A0A] border border-ink text-[8.5px] font-black rounded-xs" data-preset-id="caution_tape">⚠️ Load Deck</button>
+            </div>
+
+            <!-- 15. Sticky Notebook -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="sticky_notebook" data-theme-group="new16">
+              <div class="h-14 bg-[#E9F1F8] border border-[#C8D8E8] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden">
+                <div class="bg-[#FFC2D9] px-1 py-0.5 text-[6px] font-black text-[#1E1B2E] -rotate-2 truncate">ALERT!! <span class="bg-[#FFEE58]">Note</span></div>
+                <div class="bg-[#FFF176] px-1 text-[5px] text-[#1E1B2E] rotate-1 truncate self-end">Key summary…</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">15. Sticky Notebook</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#FFC2D9] text-[#1E1B2E] border border-ink text-[8.5px] font-black rounded-xs" data-preset-id="sticky_notebook">📝 Load Deck</button>
+            </div>
+
+            <!-- 16. Y2K Chrome -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="y2k_chrome" data-theme-group="new16">
+              <div class="h-14 p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden" style="background:linear-gradient(135deg,#FFD0EE,#C8E7FF,#CFFFEF)">
+                <div class="flex justify-between text-[4.5px] font-bold text-[#262C4A]"><span class="bg-white/70 px-1 rounded-full">ALERT</span><span>✦</span></div>
+                <div class="text-[7px] font-black text-[#232A4D] truncate">Y2K Chrome</div>
+                <div class="bg-white/70 rounded px-1 text-[4.5px] text-[#262C4A] truncate">@kilnstudio</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">16. Y2K Chrome</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#232A4D] text-[#C8E7FF] text-[8.5px] font-black rounded-xs" data-preset-id="y2k_chrome">✨ Load Deck</button>
+            </div>
+
+            <!-- 17. Dark Bento -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="dark_bento" data-theme-group="new16">
+              <div class="h-14 bg-[#0D0E12] p-1 grid grid-cols-2 gap-0.5 mb-1 rounded-xs overflow-hidden">
+                <div class="col-span-2 bg-[#171920] border border-[#2A2D3A] rounded px-1 text-[6px] font-bold text-white flex items-center truncate">Dark <span class="text-[#8FA2FF] ml-0.5">Bento</span></div>
+                <div class="bg-[#3F5BEF] rounded px-1 text-[6px] font-black text-white flex items-center">01</div>
+                <div class="bg-[#171920] border border-[#2A2D3A] rounded px-1 text-[4.5px] text-[#C9CEDB] flex items-center">Swipe →</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">17. Dark Bento</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#3F5BEF] text-white text-[8.5px] font-black rounded-xs" data-preset-id="dark_bento">⬛ Load Deck</button>
+            </div>
+
+            <!-- 18. Thermal Receipt -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="thermal_receipt" data-theme-group="new16">
+              <div class="h-14 bg-[#26262B] p-1 flex justify-center items-center mb-1 rounded-xs overflow-hidden">
+                <div class="w-4/5 h-full bg-[#FAFAF7] px-1 py-0.5 flex flex-col justify-between text-[#1A1A1A] font-mono">
+                  <div class="text-[5px] font-black text-center">KILN STUDIO</div>
+                  <div class="border-t border-dashed border-[#1A1A1A] text-[5.5px] font-bold truncate">RECEIPT LOG</div>
+                  <div class="h-1.5" style="background:repeating-linear-gradient(90deg,#1A1A1A 0 1px,transparent 1px 3px)"></div>
+                </div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">18. Thermal Receipt</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#26262B] text-[#FAFAF7] text-[8.5px] font-black rounded-xs" data-preset-id="thermal_receipt">🧾 Load Deck</button>
+            </div>
+
+            <!-- 19. Soft Clay -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="soft_clay" data-theme-group="new16">
+              <div class="h-14 p-1 flex mb-1 rounded-xs overflow-hidden" style="background:linear-gradient(160deg,#FFE3D3,#F9CFE0)">
+                <div class="flex-1 bg-[#FFF6F1] rounded-lg p-1 flex flex-col justify-between text-[#3A2A48]">
+                  <span class="bg-[#FFD9E6] text-[4.5px] font-black px-1 rounded-full self-start">CLAY</span>
+                  <div class="text-[6.5px] font-black truncate">Soft <span class="bg-[#B7F0D8] px-0.5 rounded">Clay</span></div>
+                  <div class="flex justify-between text-[4.5px] font-bold"><span>@kiln</span><span>→</span></div>
+                </div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">19. Soft Clay</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#3A2A48] text-[#FFF6F1] text-[8.5px] font-black rounded-xs" data-preset-id="soft_clay">🫧 Load Deck</button>
+            </div>
+
+            <!-- 20. Oxblood Cover -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="oxblood_cover" data-theme-group="new16">
+              <div class="h-14 bg-[#4A0F1C] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden text-[#F7E8DC]">
+                <div class="text-[8px] font-serif font-black text-center border-y border-[#F7E8DC]/60 leading-none py-0.5">KILN</div>
+                <div class="text-[6.5px] italic font-serif truncate">Oxblood <span class="text-[#FF9FB4]">Cover</span></div>
+                <div class="text-[4.5px] flex justify-between"><span>@kilnstudio</span><span>01/05</span></div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">20. Oxblood Cover</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#4A0F1C] text-[#FF9FB4] text-[8.5px] font-black rounded-xs" data-preset-id="oxblood_cover">📕 Load Deck</button>
+            </div>
+
+            <!-- 21. Pixel Arcade -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="pixel_arcade" data-theme-group="new16">
+              <div class="h-14 bg-[#07070C] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden font-mono">
+                <div class="text-[4.5px] text-[#FFE600] flex justify-between"><span>1UP 000100</span><span>01/05</span></div>
+                <div class="border border-[#00F0FF] px-1 py-0.5 text-[5.5px] text-[#00F0FF] truncate">PIXEL <span class="text-[#FF2E93]">ARCADE</span></div>
+                <div class="text-[4.5px] text-[#FFE600]">PRESS START</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">21. Pixel Arcade</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#07070C] text-[#00F0FF] text-[8.5px] font-black rounded-xs" data-preset-id="pixel_arcade">👾 Load Deck</button>
+            </div>
+
+            <!-- 22. Breaking Ticker -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="breaking_ticker" data-theme-group="new16">
+              <div class="h-14 bg-[#0A0A0C] flex flex-col justify-between mb-1 rounded-xs overflow-hidden text-white">
+                <div class="px-1 pt-0.5 flex text-[4.5px] font-black"><span class="bg-[#E10600] px-1">BREAKING</span><span class="bg-[#2B2B30] px-1">TECH</span></div>
+                <div class="px-1 text-[6.5px] font-black uppercase truncate">HEADLINE <span class="bg-[#E10600] px-0.5">ALERT</span></div>
+                <div class="bg-[#E10600] px-1 text-[4.5px] font-bold">AI • TECH • SWIPE &gt;&gt;</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">22. Breaking Ticker</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#E10600] text-white text-[8.5px] font-black rounded-xs" data-preset-id="breaking_ticker">📺 Load Deck</button>
+            </div>
+
+            <!-- 23. Lock Screen Alert -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="lock_screen_alert" data-theme-group="new16">
+              <div class="h-14 p-1 flex flex-col items-center justify-between mb-1 rounded-xs overflow-hidden text-white" style="background:radial-gradient(circle at 80% 15%,#5B34B8,transparent 60%),#0B1230">
+                <div class="text-[9px] font-light leading-none">9:41</div>
+                <div class="w-full bg-white/20 rounded px-1 py-0.5 text-[5px] font-bold truncate">KILN · Alert…</div>
+                <div class="w-8 h-0.5 bg-white rounded-full"></div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">23. Lock Screen</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#5B34B8] text-white text-[8.5px] font-black rounded-xs" data-preset-id="lock_screen_alert">🔔 Load Deck</button>
+            </div>
+
+            <!-- 24. Dev Feed -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="dev_feed" data-theme-group="new16">
+              <div class="h-14 bg-[#0E1116] p-1 flex items-center mb-1 rounded-xs overflow-hidden">
+                <div class="w-full bg-[#161B22] border border-[#30363D] rounded p-1 text-[#E6EDF3]">
+                  <div class="text-[4.5px] text-[#9AA7B4] truncate">@kilnstudio · Dev</div>
+                  <div class="text-[6.5px] font-bold truncate">Dev <span class="text-[#58A6FF]">Feed</span> Card</div>
+                </div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">24. Dev Feed</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#161B22] text-[#58A6FF] text-[8.5px] font-black rounded-xs" data-preset-id="dev_feed">💻 Load Deck</button>
+            </div>
+
+            <!-- 25. Blueprint -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="blueprint" data-theme-group="new16">
+              <div class="h-14 bg-[#0F4C8A] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden text-white font-mono" style="background-image:linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px);background-size:10px 10px">
+                <div class="text-[4.5px]">SHEET 01/05</div>
+                <div class="text-[6.5px] font-bold truncate">BLUE<span class="border border-dashed border-white px-0.5">PRINT</span></div>
+                <div class="border border-white text-[4.5px] px-0.5 truncate">REV A | KILN</div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">25. Blueprint</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#0F4C8A] text-white text-[8.5px] font-black rounded-xs" data-preset-id="blueprint">📐 Load Deck</button>
+            </div>
+
+            <!-- 26. Front Page -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="front_page" data-theme-group="new16">
+              <div class="h-14 bg-[#E4E2DC] border border-[#171717] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden text-[#171717]">
+                <div class="text-[6.5px] font-serif font-bold text-center border-y border-[#171717] leading-none py-0.5">The Kiln Daily</div>
+                <div class="text-[6.5px] font-serif font-black truncate">Front <span class="bg-[#171717] text-[#E4E2DC] px-0.5">Page</span></div>
+                <div class="text-[4.5px] flex justify-between"><span>@kiln</span><span>→</span></div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">26. Front Page</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#171717] text-[#E4E2DC] text-[8.5px] font-black rounded-xs" data-preset-id="front_page">🗞️ Load Deck</button>
+            </div>
+
+            <!-- 27. Big Number -->
+            <div class="group border-2 border-ink bg-paper p-1 shadow-xs hover:border-forge transition flex flex-col justify-between cursor-pointer relative rounded-xs" data-theme-id="big_number" data-theme-group="new16">
+              <div class="h-14 bg-[#2040FF] p-1 flex flex-col justify-between mb-1 rounded-xs overflow-hidden text-white">
+                <div class="text-[11px] font-black leading-none text-white/80">01</div>
+                <div class="text-[6.5px] font-black truncate">Big <span class="bg-white text-[#2040FF] px-0.5">Number</span></div>
+                <div class="flex gap-0.5"><span class="w-3 h-0.5 bg-white"></span><span class="w-3 h-0.5 bg-white/40"></span><span class="w-3 h-0.5 bg-white/40"></span></div>
+              </div>
+              <div class="font-black text-[9px] text-ink truncate">27. Big Number</div>
+              <button class="preset-deck-btn mt-1 w-full press py-0.5 bg-[#2040FF] text-white text-[8.5px] font-black rounded-xs" data-preset-id="big_number">🔢 Load Deck</button>
+            </div>
+
           </div>
         </div>
       </div>
@@ -604,9 +806,52 @@
         <button onclick="document.getElementById('export-all-zip-btn').click()" class="press w-full border-2 border-ink bg-card hover:bg-yellowSoft p-2.5 font-black text-xs shadow-xs flex items-center justify-center gap-2 text-ink">
           <span class="material-symbols-outlined text-sm">archive</span> Download Full Deck (ZIP)
         </button>
+        <button onclick="document.getElementById('save-carousel-collection-btn').click()" class="press w-full border-2 border-ink bg-amberSoft hover:bg-amber p-2.5 font-black text-xs shadow-xs flex items-center justify-center gap-2 text-ink">
+          <span class="material-symbols-outlined text-sm">bookmark_add</span> Save to Collection (7d) / Schedule
+        </button>
+        <p id="carousel-instagram-status" class="text-[11px] font-bold text-muted" aria-live="polite">Save locally for 7 days to avoid regenerating, schedule an autopost, or post directly to Instagram.</p>
       </div>
     </aside>
 
+  </div>
+
+  <!-- Save / Schedule / Publish Carousel Modal -->
+  <div id="carousel-action-modal" class="hidden fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4">
+    <div class="bg-card border-4 border-ink shadow-brutal max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-4 border-ink pb-3">
+        <div>
+          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">Carousel Export & Publishing</span>
+          <h3 id="carousel-action-title" class="text-xl font-black mt-1">Review Caption & Choose Action</h3>
+        </div>
+        <button id="carousel-action-close" class="font-black text-2xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="carousel-action-topic" class="block text-xs font-black uppercase mb-1">Carousel Title</label>
+          <input id="carousel-action-topic" type="text" maxlength="300" class="w-full border-2 border-ink bg-paper p-2 text-sm font-bold" />
+        </div>
+        <div>
+          <label for="carousel-action-caption" class="block text-xs font-black uppercase mb-1">Instagram Caption & Hashtags (max 2,200 chars)</label>
+          <textarea id="carousel-action-caption" rows="5" maxlength="2200" class="w-full border-2 border-ink bg-paper p-2.5 text-xs"></textarea>
+        </div>
+        <div class="border-2 border-ink/40 bg-paper p-3 space-y-2">
+          <label class="flex items-center gap-2 text-xs font-black cursor-pointer">
+            <input id="carousel-schedule-toggle" type="checkbox" class="border-2 border-ink text-forge" />
+            <span>Also schedule Instagram autopost after saving (7-day vault)</span>
+          </label>
+          <div id="carousel-schedule-dt-wrap" class="hidden">
+            <label for="carousel-schedule-datetime" class="block text-[11px] font-black uppercase text-muted mb-1">Publish Date & Time (Local)</label>
+            <input id="carousel-schedule-datetime" type="datetime-local" class="w-full border-2 border-ink bg-white p-2 text-xs font-bold" />
+          </div>
+        </div>
+        <p id="carousel-action-error" class="hidden text-xs font-black text-danger"></p>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2 border-t-2 border-ink">
+        <button id="carousel-action-cancel" class="border-2 border-ink bg-white px-3 py-2 text-xs font-black">Cancel</button>
+        <button id="carousel-action-save-btn" class="press border-2 border-ink bg-amberSoft hover:bg-amber px-3.5 py-2 text-xs font-black shadow-xs">Save to Collection (7d)</button>
+        <button id="carousel-action-post-btn" class="press border-2 border-ink bg-forge text-white px-3.5 py-2 text-xs font-black shadow-xs">Post to Instagram Now</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification -->

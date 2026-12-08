@@ -44,6 +44,8 @@ class ContentPipelineState(BaseModel):
     topic: str
     target_audience: str = "Industry Professionals & Developers"
     editorial_tone: str = "Authoritative Thought Leadership"
+    language: str = "English"
+    depth: str = "standard"
     current_iteration: int = 0
     max_revisions: int = 2
     status: str = "INITIALIZED"  # INITIALIZED, RESEARCHING, VERIFYING, WRITING, EDITING, COMPLETED, FAILED

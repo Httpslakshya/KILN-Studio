@@ -1,0 +1,108 @@
+{
+  "backgrounds": [
+    {
+      "id": "navy_drift",
+      "name": "Dark Navy Drift",
+      "mood": "Authoritative / Tech",
+      "colors": [
+        "#080D1A",
+        "#152548",
+        "#3B82F6"
+      ],
+      "file": "navy_drift.mp4",
+      "thumbnail": "navy_drift.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "neon_flow",
+      "name": "Neon Purple Flow",
+      "mood": "Viral / AI",
+      "colors": [
+        "#0D081D",
+        "#4C1D95",
+        "#EC4899"
+      ],
+      "file": "neon_flow.mp4",
+      "thumbnail": "neon_flow.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "emerald_grid",
+      "name": "Emerald Terminal Grid",
+      "mood": "Developer / Hacker",
+      "colors": [
+        "#051410",
+        "#064E3B",
+        "#10B981"
+      ],
+      "file": "emerald_grid.mp4",
+      "thumbnail": "emerald_grid.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "warm_sunset",
+      "name": "Warm Sunset Ember",
+      "mood": "Storytelling / Creator",
+      "colors": [
+        "#180A08",
+        "#7C2D12",
+        "#F97316"
+      ],
+      "file": "warm_sunset.mp4",
+      "thumbnail": "warm_sunset.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "obsidian_pulse",
+      "name": "Obsidian Gold Pulse",
+      "mood": "Finance / Luxury",
+      "colors": [
+        "#0A0A0D",
+        "#292214",
+        "#E8B923"
+      ],
+      "file": "obsidian_pulse.mp4",
+      "thumbnail": "obsidian_pulse.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "cobalt_wave",
+      "name": "Electric Cobalt Wave",
+      "mood": "SaaS / Growth",
+      "colors": [
+        "#071230",
+        "#1E3A8A",
+        "#38BDF8"
+      ],
+      "file": "cobalt_wave.mp4",
+      "thumbnail": "cobalt_wave.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "cyber_particles",
+      "name": "Cyber Cyan Field",
+      "mood": "Breaking / Future",
+      "colors": [
+        "#060A14",
+        "#164E63",
+        "#22D3EE"
+      ],
+      "file": "cyber_particles.mp4",
+      "thumbnail": "cyber_particles.png",
+      "loop_seconds": 6
+    },
+    {
+      "id": "mono_grain",
+      "name": "Monochrome Mist",
+      "mood": "Editorial / Minimal",
+      "colors": [
+        "#0B0B0E",
+        "#1F2028",
+        "#9CA3AF"
+      ],
+      "file": "mono_grain.mp4",
+      "thumbnail": "mono_grain.png",
+      "loop_seconds": 6
+    }
+  ]
+}

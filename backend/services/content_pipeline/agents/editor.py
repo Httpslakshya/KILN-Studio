@@ -46,8 +46,8 @@ class EditorAgent:
         system_prompt = """You are a meticulous Chief Editor at a top technology intelligence publication.
 Evaluate the submitted article draft against modern editorial standards:
 1. Citation & Factual Rigor: Are external news events, benchmark results, and security alerts grounded with inline bracketed citations (e.g. [Source X: domain.com])?
-2. Technical Substance & Practical Value: Does the draft deliver concrete technical value (naming specific tools, commands, architectures, and actionable advice) rather than vague generic placeholders?
-3. Narrative Clarity: Is the headline punchy, the structure logical, and the executive summary crisp?
+2. Concrete Substance & Humanized Prose: Does the draft deliver concrete value (specific names, numbers, mechanisms, and actionable takeaways) without vague placeholders, AI clichés ("game-changer", "in today's fast-paced world", "delve into", "revolutionize"), or structural AI tells (forced "not X but Y" contrasts, forced triads, em-dash spam, bold-label bullet templates)?
+3. Narrative Clarity: Is the headline punchy, the structure logical, and every section non-repetitive?
 
 Output a JSON object with:
 - "score": integer 0 to 100

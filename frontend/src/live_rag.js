@@ -341,7 +341,8 @@ document.addEventListener('DOMContentLoaded', () => {
         format_type: format,
         topic: latestPipelineData?.topic || 'Verified Topic',
         content: latestPipelineData?.final_article || '',
-        claims: latestPipelineData?.verified_claims || []
+        claims: latestPipelineData?.verified_claims || [],
+        language: 'English'
       });
 
       if (res.success && res.data) {
@@ -596,7 +597,8 @@ document.addEventListener('DOMContentLoaded', () => {
         format_type: format,
         topic: topic,
         content: content,
-        claims: claims
+        claims: claims,
+        language: 'English'
       });
 
       if (res.success && res.data) {

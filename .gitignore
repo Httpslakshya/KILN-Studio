@@ -1,16 +1,27 @@
-
 .env
+.env.*
+!.env.example
+!frontend/.env.example
+!frontend/.env.development
 .venv/
 __pycache__/
+*.pyc
+node_modules/
 
 data/
 qdrant_db/
 logs/
+.pytest_cache/
 backend/data/
 backend/logs/
 frontend/node_modules/
 frontend/dist/
+remotion-renderer/node_modules/
 
 *.pdf
-*.pyc
+*.db
+*.db-*
+*.log
+*.webm
 tem
+kiln-publisher/

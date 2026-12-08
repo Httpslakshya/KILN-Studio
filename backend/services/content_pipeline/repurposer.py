@@ -8,9 +8,19 @@ Transforms verified intelligence into:
 """
 
 import json
+import re
 from typing import Dict, Any, List
 from backend.services.rag import call_llm
 from backend.utils.logging_config import logger
+
+
+_ANTI_SLOP_RULES = (
+    "WRITING & HUMANIZER RULES:\n"
+    "- Never use cliché openers or AI filler ('In today's fast-paced world', 'game-changer', 'revolutionize', 'delve into', 'unlock', 'leverage', 'landscape', 'testament to', 'Hey network').\n"
+    "- Strip structural AI tells: avoid staged 'It is not X, it is Y' contrasts, forced groups of three, em-dash spam, bold-label bullet clutter, and inflated one-line closers.\n"
+    "- Vary sentence rhythm naturally. Do not repeat the same idea, statistic, or sentence opener across paragraphs or slides.\n"
+    "- Use concrete names, numbers, mechanisms, and real trade-offs from the provided context. Never invent unsupported tools or stats."
+)
 
 
 class ContentRepurposer:
@@ -20,8 +30,9 @@ class ContentRepurposer:
 
     FORMATS = ["linkedin_post", "carousel_slides", "viral_reel_script", "infometry_blog"]
 
-    def repurpose(self, format_type: str, topic: str, content: str, claims: List[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def repurpose(self, format_type: str, topic: str, content: str, claims: List[Dict[str, Any]] = None, language: str = "English") -> Dict[str, Any]:
         logger.info(f"ContentRepurposer: Generating format '{format_type}' for topic '{topic}'")
+        self.language = language
 
         claims_summary = ""
         if claims:
@@ -41,20 +52,43 @@ class ContentRepurposer:
         else:
             raise ValueError(f"Unknown format type: {format_type}. Supported: {self.FORMATS}")
 
-    def _generate_linkedin(self, topic: str, content: str, claims: str) -> Dict[str, Any]:
-        system_prompt = """You are a top 0.1% LinkedIn Tech Thought Leader & Creator with 300k+ followers.
-Convert this research into an authoritative, scroll-stopping, high-engagement LinkedIn post.
+    def _creator_preferences(self, prompt: str) -> str:
+        guidance = (
+            f"\nOutput language: {getattr(self, 'language', 'English')}. "
+            "Write naturally in this language; preserve all facts, figures, and proper names. "
+            "Use 3 to 5 relevant hashtags at most.\n"
+            + _ANTI_SLOP_RULES
+        )
+        try:
+            from backend.services.creator_store import get_performance_learnings, voice_profile
+            profile = voice_profile().get("voice_profile", {})
+            if profile:
+                guidance += (
+                    f"\nMatch the creator's measured cadence: about {profile.get('average_words_per_sentence')} words per sentence; "
+                    f"first-person rate {profile.get('first_person_words_per_100')} per 100 words; "
+                    f"contractions {profile.get('contractions_per_100')} per 100 words. "
+                    "Do not copy sample phrases verbatim."
+                )
+            learnings = get_performance_learnings()
+            if learnings and learnings.get("winning_patterns"):
+                guidance += f"\nAccount hook learnings: {'; '.join(learnings['winning_patterns'][:2])}."
+        except Exception:
+            pass
+        return prompt + guidance
 
-STRICT GUIDELINES:
-- Start with a compelling 1-line hook that challenges conventional wisdom or promises immediate ROI (no generic greetings like "Hey network" or "In today's fast-paced world").
-- Deliver CONCRETE value: name specific tools, CLI commands, frameworks, metrics, or practical workflows. Never write vague meta-abstractions like "only 5 tools matter" without naming them.
-- Seamlessly integrate the verified findings and security warnings (e.g. "Verified in real-world developer benchmarks:" or "Security alert:").
-- Use generous whitespace, short 1-2 sentence paragraphs, and clear bullet points.
-- Include 3-5 concrete, actionable takeaways builders can implement today.
-- End with a sharp, discussion-starting question to drive comments, plus 4-5 relevant hashtags."""
+    def _generate_linkedin(self, topic: str, content: str, claims: str) -> Dict[str, Any]:
+        system_prompt = """You are an analytical tech writer and builder writing a high-signal LinkedIn post.
+Convert this verified research into a crisp, memorable post that builders actually bookmark and debate.
+
+STRUCTURE & STYLE (Thought Leadership + Proof First):
+- Line 1 (Hook): Open with a concrete engineering decision, surprising verified metric, or observed tension (max 16 words). No greetings, maxims, or staging fluff.
+- Body: Use uneven 1-2 sentence paragraphs with blank lines between them. Every paragraph must add a NEW fact, tool, trade-off, or limitation—never invent founder anecdotes.
+- Concrete Takeaways: 3-4 concise bullet points (`- `) naming real tools, behaviors, metrics, or practical actions from the context.
+- Caveat / Trade-off: Name limits or where single-source evidence is still early.
+- Closing: One specific question that invites builders to compare real experience (never generic engagement bait), followed by 3-5 relevant hashtags on the last line."""
 
         user_prompt = f"Topic: {topic}\n\nVerified Research & Claims:\n{claims}\n\nTechnical Intelligence Context:\n{content[:3500]}"
-        post_text = call_llm(system_prompt, user_prompt, role="writer")
+        post_text = call_llm(self._creator_preferences(system_prompt), user_prompt, role="repurposer")
         return {
             "format": "linkedin_post",
             "title": "LinkedIn Thought Leadership Post",
@@ -62,44 +96,42 @@ STRICT GUIDELINES:
         }
 
     def _generate_carousel(self, topic: str, content: str, claims: str) -> Dict[str, Any]:
-        system_prompt = """You are a world-class Social Media Carousel Architect and Viral Tech Creator (top 0.1% creator on LinkedIn & Instagram).
-Your carousels get tens of thousands of saves and shares because every single slide is PACKED with high-signal, specific, actionable value — never academic summaries or abstract meta-commentary.
+        system_prompt = """You are a senior editorial designer and social strategist building a 6 to 8 slide LinkedIn/Instagram carousel.
+Every slide is rendered directly onto a fixed 1080px image card, so clarity, scannability, and zero fluff are mandatory.
 
-CORE ARCHETYPE STRATEGY:
-1. If the topic is a Listicle / Tools / Plugins / Extensions / Libraries (e.g. "top claude code plugins", "best AI tools", "developer stacks"):
-   - Slide 1: High-curiosity, high-ROI cover hook that stops the scroll (e.g. "5 Claude Code Plugins That Feel Illegal to Know" or "The Modern Claude Code Stack: Top 5 Extensions").
-   - Slides 2 to 5 (or 6): EACH SLIDE MUST PROFILE ONE CONCRETE, NAMED TOOL/PLUGIN.
-     * Name the actual tool/plugin prominently (e.g. Repomix, Playwright MCP, Snyk Code Guard, Supermaven, SQLite Inspector).
-     * Explain its exact superpower and why it beats alternatives.
-     * Provide a concrete CLI command, shortcut, or usage tip (e.g. "⚡ Quick Run: npx repomix").
-   - Next-to-last slide: An essential Pro Tip, Architecture Rule, or Critical Security Alert (e.g. "Beware: Rogue Search Clones" highlighting the 404 Media malicious package hijack).
-   - Final slide: High-engagement Save/Bookmark CTA.
-2. If the topic is a How-To / Playbook / Framework:
-   - Slide 1: The Transformational Promise Hook.
-   - Slides 2 to N-1: Numbered, chronological execution steps with practical commands, decisions, and syntax.
-   - Final slide: Summary checklist & CTA.
-3. If the topic is an Industry Breakdown / Trend / Analysis:
-   - Slide 1: Provocative Contrarian Hook.
-   - Slides 2 to N-1: The Paradigm Shift, Key Metric, The Hidden Risk, The Winning Strategy.
-   - Final slide: Strategic Action Checklist & CTA.
+NARRATIVE ARC & CONVERSION JOBS (assign each slide one job):
+- Slide 1 (`hook`): A scroll-stopping 4-8 word tension/curiosity/contrarian headline + crisp 1-2 line promise showing why this matters right now.
+- Slide 2 (`step` or `metric`): Payoff, proof, or hard benchmark right away so readers keep swiping.
+- Middle Slides (`step`, `metric`, `source`, or `checklist`):
+  * Each slide MUST cover ONE distinct angle, named tool/workflow, verified benchmark, or risk — never repeat or paraphrase an earlier slide.
+  * Make at least one slide an immediately saveable checklist or step-by-step framework (`checklist`).
+  * Include at least one `metric` or `source` slide if verified figures or multi-source warnings exist.
+- Final Slide (`cta`): One crisp synthesis line + a specific Save/Comment keyword prompt tied to the topic.
 
-ABSOLUTE BANNED PATTERNS:
-- NEVER write vague meta-commentary like "Over 100 plugins were tested and only 5 survived", "Criteria: speed and reliability", or "Security Boulevard recommended 7 plugins".
-- Readers want the ACTUAL tools, names, commands, and actionable advice!
+FORMATTING RULES FOR RENDERED SLIDE CARDS (CRITICAL):
+- Write PLAIN TEXT only inside JSON string fields. NEVER put Markdown (`**`, `*`, `#`, backticks) inside `headline`, `badge`, `body`, or `source_tag` because cards display characters literally.
+- `headline`: 4 to 8 punchy words. Complete thought, no trailing ellipsis.
+- `highlight_word`: 1 or 2 words that appear EXACTLY (exact spelling) inside `headline`.
+- `body`: 18 to 38 words across 2 short lines separated by `\\n`. High signal, zero filler.
+- `badge`: 1 to 3 uppercase words (e.g. "CORE SHIFT", "BENCHMARK", "TOOL 01", "WATCH OUT", "CHECKLIST", "SAVE THIS").
+- `type`: MUST be one of `"hook"`, `"step"`, `"metric"`, `"source"`, `"checklist"`, `"cta"`.
+- `source_tag`: short domain or verification label (e.g. "Verified · >=2 sources", "github.com", "Single-source signal").
 
-SLIDE JSON SCHEMA:
-Return a JSON object containing:
-- "title": string (the overall carousel title)
-- "slides": array of 6 to 8 slide objects, each containing:
-  - "slide_number": int (1, 2, 3...)
-  - "type": "hook" (for Slide 1), "step" (for tool/action slides), "metric" (for data/benchmark slides), "source" (for security/insight slides), or "cta" (for the final slide)
-  - "badge": punchy uppercase badge (e.g. "PLUGIN 01", "PLUGIN 02", "SUPERPOWER", "SECURITY ALERT", "CHEF'S PICK", "SAVE THIS")
-  - "headline": punchy, bold title (max 7-9 words, e.g. "01. Repomix: 50k Lines of Context")
-  - "highlight_word": 1-2 words from the headline to highlight in accent color (e.g. "Repomix" or "50k Lines")
-  - "body": 2-3 short, punchy lines with concrete specifics, tool names, commands, or takeaways (max 45 words)
-  - "source_tag": concise credibility badge (e.g. "GitHub 15k★ • Tested Fast", "Official MCP", "Security Boulevard Pick", "404 Media Alert")
-
-Output ONLY valid JSON."""
+Return ONLY valid JSON:
+{
+  "title": "short deck title",
+  "slides": [
+    {
+      "slide_number": 1,
+      "type": "hook",
+      "badge": "INSIGHT",
+      "headline": "...",
+      "highlight_word": "...",
+      "body": "Line 1...\\nLine 2...",
+      "source_tag": "..."
+    }
+  ]
+}"""
 
         user_prompt = f"""Topic: {topic}
 
@@ -109,23 +141,18 @@ Verified Claims & Research:
 Synthesized Technical Intelligence:
 {content[:3500]}
 
-Generate a high-converting, viral carousel now. Remember: feature SPECIFIC named tools, commands, and tactical value on each slide!"""
+Generate the 6-8 slide carousel JSON now. Keep every slide distinct, concrete, and free of raw markdown characters."""
 
-        raw = call_llm(system_prompt, user_prompt, role="writer")
+        raw = call_llm(self._creator_preferences(system_prompt), user_prompt, role="repurposer")
         try:
             cleaned = self._clean_json(raw)
             data = json.loads(cleaned)
-            slides = data.get("slides", [])
-            # Normalize slide fields
-            for idx, s in enumerate(slides):
-                s["slide_number"] = s.get("slide_number", idx + 1)
-                if not s.get("type"):
-                    s["type"] = "hook" if idx == 0 else ("cta" if idx == len(slides) - 1 else "step")
-                if not s.get("badge"):
-                    s["badge"] = "PROVEN TAKEAWAY" if idx == 0 else f"STEP {str(idx + 1).padStart(2, '0') if hasattr(str(idx + 1), 'padStart') else f'{idx+1:02d}'}"
+            slides = self._normalize_slides(data.get("slides", []))
+            if not slides:
+                raise ValueError("Model returned zero valid slides.")
             return {
                 "format": "carousel_slides",
-                "title": data.get("title", f"Carousel: {topic}"),
+                "title": self._strip_markdown(data.get("title")) or f"Carousel: {topic}",
                 "slides": slides,
                 "formatted_output": self._format_carousel_text(slides)
             }
@@ -139,21 +166,46 @@ Generate a high-converting, viral carousel now. Remember: feature SPECIFIC named
             }
 
     def _generate_reel_script(self, topic: str, content: str, claims: str) -> Dict[str, Any]:
-        system_prompt = """You are a viral YouTube Shorts and Instagram Reels producer with 1M+ subscribers.
-Write a high-energy, 45-to-60 second video script for tech builders and creators.
-MANDATORY: Name specific tools, commands, or dramatic facts in the voiceover — do not speak in vague abstractions!
+        system_prompt = """You are a short-form video director writing a tight 45-55 second spoken script for YouTube Shorts / Instagram Reels.
+Write for how people actually speak out loud: short sentences, natural contractions, zero corporate or narrator clichés.
+Include specific names, metrics, or tools from the verified context—never vague summaries.
 
-Format:
-- [0:00 - 0:03] HOOK: Visual cue + Voiceover line that stops the scroll immediately.
-- [0:03 - 0:15] THE PROBLEM / CONFLICT: Why most people are doing it wrong, or the shocking security risk discovered.
-- [0:15 - 0:40] THE TACTICAL BREAKDOWN: 2-3 specific named tools, commands, or steps that solve it.
-- [0:40 - 0:50] PRO TIP / WARNING: Essential safety or optimization trick.
-- [0:50 - 0:60] CTA: Save this reel & comment your stack.
+EXACT OUTPUT FORMAT (separate every scene with `---` on its own line; NEVER use markdown pipe tables):
+[0:00 - 0:03] HOOK
+VISUAL CUE: Dynamic movement or striking UI/visual event on frame 0 (never a static logo or talking-head warmup).
+VOICEOVER: One punchy spoken hook line (<= 12 words) that lands tension or curiosity on frame 0 with zero slow greeting.
+ON-SCREEN TEXT: 3-5 bold words.
 
-Format with clear headers [TIMESTAMP] | [VISUAL CUE] | [VOICEOVER] | [ON-SCREEN TEXT]."""
+---
+
+[0:03 - 0:15] THE PROBLEM
+VISUAL CUE: Concrete B-roll or UI cutaway.
+VOICEOVER: 2 short spoken sentences explaining what changed or why people get this wrong.
+ON-SCREEN TEXT: Short visual callout.
+
+---
+
+[0:15 - 0:38] THE BREAKDOWN
+VISUAL CUE: Screen recording, terminal/code, or side-by-side comparison.
+VOICEOVER: 3-4 crisp spoken sentences walking through the concrete facts, tools, or numbers.
+ON-SCREEN TEXT: Key metric or tool name.
+
+---
+
+[0:38 - 0:48] REALITY CHECK
+VISUAL CUE: Close-up or highlighted source snippet.
+VOICEOVER: One practical caveat, trade-off, or pro tip.
+ON-SCREEN TEXT: Key warning or takeaway.
+
+---
+
+[0:48 - 0:55] CTA
+VISUAL CUE: End-card or creator to camera.
+VOICEOVER: One natural spoken CTA tied to the topic (e.g., save/comment question).
+ON-SCREEN TEXT: SAVE THIS + 2-word topic cue."""
 
         user_prompt = f"Topic: {topic}\n\nVerified Claims:\n{claims}\n\nTechnical Intelligence Context:\n{content[:3000]}"
-        script_text = call_llm(system_prompt, user_prompt, role="writer")
+        script_text = call_llm(self._creator_preferences(system_prompt), user_prompt, role="repurposer")
         return {
             "format": "viral_reel_script",
             "title": "Viral Reel / Short Video Script",
@@ -161,28 +213,70 @@ Format with clear headers [TIMESTAMP] | [VISUAL CUE] | [VOICEOVER] | [ON-SCREEN 
         }
 
     def _generate_infometry_blog(self, topic: str, content: str, claims: str) -> Dict[str, Any]:
-        system_prompt = """You are a principal technical architect and lead investigative editor at an elite engineering publication.
-Transform this verified report into an in-depth, production-grade Infometry Technical Guide and Analysis.
+        system_prompt = """You are a senior technical editor writing a crisp, deeply useful Infometry Field Guide.
+Adapt sections naturally to the topic—do not force irrelevant boilerplate headings or repeat points from the summary.
 
 Structure:
-# Title
-## Executive TL;DR
-## Technical Problem Space & Architectural Context
-## Concrete Tooling & Ecosystem Breakdown (Name specific tools, commands, integrations, and benchmarks)
-## Multi-Source Security & Verification Analysis
-## Production Implementation Playbook
-## Strategic Takeaways for Engineering Leaders
-## Primary Source Attribution Matrix
+# Clear, Specific Title
+## TL;DR (3 concrete takeaways)
+## What Actually Changed & Why It Matters
+## Technical / Practical Breakdown (concrete tools, workflows, figures, or comparisons grounded in the sources)
+## Verification, Limits & Trade-offs (distinguish >=2-source verified facts from single-source claims)
+## Actionable Next Steps
+## Sources
 
-Maintain deep technical rigor, naming concrete frameworks, CLI utilities, security scanners, and architecture decisions."""
+Cite facts inline with [Source X: domain.com] where appropriate."""
 
         user_prompt = f"Topic: {topic}\n\nVerified Claims:\n{claims}\n\nTechnical Intelligence Context:\n{content[:3500]}"
-        blog_text = call_llm(system_prompt, user_prompt, role="writer")
+        blog_text = call_llm(self._creator_preferences(system_prompt), user_prompt, role="repurposer")
         return {
             "format": "infometry_blog",
             "title": "Infometry In-Depth Technical Blog",
             "formatted_output": blog_text
         }
+
+    @staticmethod
+    def _strip_markdown(value: Any) -> str:
+        text = str(value or "").strip()
+        text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
+        text = re.sub(r"__([^_]+)__", r"\1", text)
+        text = re.sub(r"`([^`]+)`", r"\1", text)
+        text = re.sub(r"^#{1,6}\s+", "", text, flags=re.MULTILINE)
+        return text.replace("**", "").strip()
+
+    @classmethod
+    def _normalize_slides(cls, raw_slides: Any) -> List[Dict[str, Any]]:
+        if not isinstance(raw_slides, list):
+            return []
+        valid_types = {"hook", "step", "metric", "source", "checklist", "cta"}
+        slides = []
+        total = len(raw_slides)
+        for idx, raw in enumerate(raw_slides):
+            if not isinstance(raw, dict):
+                continue
+            slide_type = str(raw.get("type") or "").strip().lower()
+            if slide_type not in valid_types:
+                slide_type = "hook" if idx == 0 else ("cta" if idx == total - 1 else "step")
+            headline = cls._strip_markdown(raw.get("headline"))
+            body = cls._strip_markdown(raw.get("body"))
+            if not headline and not body:
+                continue
+            badge = cls._strip_markdown(raw.get("badge")).upper() or (
+                "INSIGHT" if idx == 0 else ("SAVE THIS" if idx == total - 1 else f"POINT {idx + 1:02d}")
+            )
+            highlight = cls._strip_markdown(raw.get("highlight_word"))
+            if highlight and highlight.lower() not in headline.lower():
+                highlight = ""
+            slides.append({
+                "slide_number": int(raw.get("slide_number") or (idx + 1)),
+                "type": slide_type,
+                "badge": badge[:32],
+                "headline": headline[:140],
+                "highlight_word": highlight[:40],
+                "body": body[:420],
+                "source_tag": cls._strip_markdown(raw.get("source_tag"))[:60],
+            })
+        return slides
 
     @staticmethod
     def _clean_json(text: str) -> str:
@@ -194,6 +288,10 @@ Maintain deep technical rigor, naming concrete frameworks, CLI utilities, securi
             if lines and lines[-1].startswith("```"):
                 lines = lines[:-1]
             text = "\n".join(lines).strip()
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end > start:
+            return text[start:end + 1]
         return text
 
     @staticmethod

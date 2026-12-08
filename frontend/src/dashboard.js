@@ -1,10 +1,11 @@
 import { API_URL, apiFetch, apiPost, checkAuth, logout } from './api.js';
+import { bindCreatorTools } from './creator_tools.js';
 
 // --- APPLICATION STATE ---
 const state = {
   docs: [],
   showAll: false,
-  activeWorkspace: 'studio', // 'studio' | 'docs' | 'live' | 'guard'
+  activeWorkspace: 'today',
   activeDockFormat: 'article',
   cachedPipelineAssets: {},
   latestPipelineData: null,
@@ -19,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initUserSession();
   bindSidebarAndNavigation();
   bindCreatorStudio();
+  bindCreatorTools();
   bindDocumentLibrary();
   bindLiveFactCheck();
   bindAgentPrahari();
@@ -38,6 +40,8 @@ function initUserSession() {
   
   const userGreeting = document.getElementById('user-greeting');
   if (userGreeting) userGreeting.textContent = `Good Morning, ${capitalized}`;
+  const todayGreeting = document.getElementById('today-greeting');
+  if (todayGreeting) todayGreeting.textContent = `Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, ${capitalized}`;
   
   const userPill = document.getElementById('user-greeting-pill');
   if (userPill) {
@@ -50,17 +54,21 @@ function initUserSession() {
 function resolveInitialWorkspace() {
   const params = new URLSearchParams(window.location.search);
   const tab = params.get('tab');
-  const targetTab = (tab && ['studio', 'docs', 'live'].includes(tab)) ? tab : 'studio';
+  const legacyTabs = { studio: 'create', docs: 'library', live: 'fact-check', profile: 'collection' };
+  const knownTabs = ['today', 'create', 'trends', 'competitors', 'calendar', 'voice', 'clips', 'collection', 'library', 'fact-check', 'settings'];
+  const targetTab = legacyTabs[tab] || (knownTabs.includes(tab) ? tab : 'today');
   switchWorkspace(targetTab, false);
 
   const topicParam = params.get('topic');
   if (topicParam) {
+    if (!tab) switchWorkspace('create', false);
     const topicInput = document.getElementById('pipeline-topic-input');
     if (topicInput) topicInput.value = topicParam;
   }
 
   const pdfParam = params.get('pdf');
   if (pdfParam) {
+    if (!tab && !topicParam) switchWorkspace('library', false);
     const usePdfCheckbox = document.getElementById('pipeline-use-pdf-context');
     if (usePdfCheckbox) {
       usePdfCheckbox.checked = true;
@@ -74,56 +82,51 @@ function resolveInitialWorkspace() {
 }
 
 function switchWorkspace(workspaceKey, updateUrl = true) {
+  const aliases = { studio: 'create', docs: 'library', live: 'fact-check', profile: 'collection' };
+  workspaceKey = aliases[workspaceKey] || workspaceKey;
   state.activeWorkspace = workspaceKey;
-
-  // Workspace DOM mapping
-  const workspaces = {
-    studio: {
-      section: document.getElementById('workspace-studio'),
-      navBtn: document.getElementById('nav-studio-btn'),
-      title: 'Autonomous 4-Agent Pipeline',
-      crumb: '/ Creator Studio'
-    },
-    docs: {
-      section: document.getElementById('workspace-docs'),
-      navBtn: document.getElementById('nav-docs-btn'),
-      title: 'Document Knowledge Base & PDF RAG',
-      crumb: '/ Document Library'
-    },
-    live: {
-      section: document.getElementById('workspace-live'),
-      navBtn: document.getElementById('nav-live-btn'),
-      title: 'Live Fact-Checking & News Radar',
-      crumb: '/ Live Fact-Check'
-    }
+  const routes = {
+    today: ['workspace-today', 'Today', 'Studio / Today'],
+    create: ['workspace-studio', 'Create', 'Studio / Create'],
+    trends: ['creator-tools', 'Trends & Ideas', 'Studio / Trends & Ideas'],
+    competitors: ['creator-tools', 'Competitors', 'Studio / Competitors'],
+    calendar: ['creator-tools', 'Calendar', 'Studio / Calendar'],
+    voice: ['creator-tools', 'Voice', 'Studio / Voice'],
+    clips: ['creator-tools', 'Video Clips', 'Studio / Video Clips'],
+    collection: ['workspace-collection', 'Profile & Collection', 'Studio / Profile & Collection'],
+    library: ['workspace-docs', 'Document Library', 'Studio / Library'],
+    'fact-check': ['workspace-live', 'Fact-Check', 'Studio / Fact-Check'],
+    settings: ['workspace-settings', 'Settings', 'Studio / Settings']
   };
-
-  // Toggle Visibility
-  Object.keys(workspaces).forEach(key => {
-    const item = workspaces[key];
-    if (!item || !item.section) return;
-
-    if (key === workspaceKey) {
-      item.section.classList.remove('hidden');
-      if (item.navBtn) {
-        item.navBtn.className = 'nav-tab-btn w-full flex items-center gap-3 bg-forgeSoft border-4 border-ink shadow-sm-brutal p-3 font-black text-sm text-left transition';
-      }
-      // Update sticky header
-      document.getElementById('header-title').textContent = item.title;
-      document.getElementById('header-breadcrumb').textContent = item.crumb;
-    } else {
-      item.section.classList.add('hidden');
-      if (item.navBtn) {
-        item.navBtn.className = 'nav-tab-btn w-full flex items-center gap-3 border-4 border-transparent hover:border-ink hover:bg-soft p-3 font-bold text-sm text-left transition';
-      }
-    }
+  const route = routes[workspaceKey] || routes.today;
+  const visibleId = route[0];
+  ['workspace-today', 'workspace-studio', 'creator-tools', 'workspace-collection', 'workspace-docs', 'workspace-live', 'workspace-settings'].forEach(id => {
+    document.getElementById(id)?.classList.toggle('hidden', id !== visibleId);
   });
+  const toolsGrid = document.getElementById('creator-tool-grid');
+  if (toolsGrid) {
+    toolsGrid.className = workspaceKey === 'trends'
+      ? 'grid grid-cols-1 xl:grid-cols-2 gap-5 items-start'
+      : 'grid grid-cols-1 gap-5';
+    toolsGrid.querySelectorAll('[data-creator-screen]').forEach(card => {
+      card.classList.toggle('hidden', !['trends', 'competitors', 'calendar', 'voice', 'clips'].includes(workspaceKey) || card.dataset.creatorScreen !== workspaceKey);
+    });
+  }
+  document.getElementById('header-title').textContent = route[1];
+  document.getElementById('header-breadcrumb').textContent = `/ ${route[2]}`;
+  document.querySelectorAll('.nav-tab-btn[data-workspace]').forEach(btn => {
+    const active = btn.dataset.workspace === workspaceKey;
+    btn.className = `nav-tab-btn w-full flex items-center gap-3 ${active ? 'bg-forgeSoft border-2 border-ink font-black' : 'border-2 border-transparent hover:border-ink hover:bg-soft font-bold'} p-2.5 text-sm text-left transition`;
+    btn.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+  window.dispatchEvent(new CustomEvent('kiln-screen-change', { detail: { screen: workspaceKey } }));
 
   if (updateUrl) {
     const newUrl = new URL(window.location);
     newUrl.searchParams.set('tab', workspaceKey);
     window.history.pushState({}, '', newUrl);
   }
+  window.kilnNavigate = switchWorkspace;
 
   // Close mobile sidebar on selection
   const sidebar = document.getElementById('sidebar');
@@ -188,6 +191,10 @@ function bindSidebarAndNavigation() {
 
   // Quick switch buttons in UI
   document.getElementById('studio-switch-to-docs')?.addEventListener('click', () => switchWorkspace('docs'));
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.creator-screen-link');
+    if (link) switchWorkspace(link.dataset.target);
+  });
   document.getElementById('quick-creator-dock')?.addEventListener('click', () => switchWorkspace('studio'));
   document.getElementById('header-quick-upload')?.addEventListener('click', () => {
     switchWorkspace('docs');
@@ -269,6 +276,76 @@ function bindCreatorStudio() {
     });
   });
 
+  // Save Active Asset to 7-Day Local Collection (avoiding repeat API calls)
+  const dockSaveBtn = document.getElementById('studio-dock-save-collection-btn');
+  dockSaveBtn?.addEventListener('click', async () => {
+    const active = state.activeDockFormat;
+    const topic = state.latestPipelineData?.topic || document.getElementById('pipeline-topic-input')?.value.trim() || 'Creator Studio Draft';
+    let text = '';
+    const metadata = {};
+    if (active === 'article') {
+      text = state.cachedPipelineAssets.article || '';
+    } else if (state.cachedPipelineAssets[active]) {
+      const asset = state.cachedPipelineAssets[active];
+      if (asset.slides && Array.isArray(asset.slides) && asset.slides.length > 0) {
+        metadata.slides = asset.slides;
+        text = asset.formatted_output || asset.slides.map(s => `SLIDE ${s.slide_number}: ${s.headline}\n${s.body}`).join('\n\n');
+      } else {
+        text = asset.formatted_output || '';
+      }
+    }
+    if (!text.trim()) {
+      showToast('Generate or select an asset first before saving.');
+      return;
+    }
+    dockSaveBtn.disabled = true;
+    const original = dockSaveBtn.innerHTML;
+    dockSaveBtn.textContent = 'Saving…';
+    try {
+      await apiPost('/api/creator/collection/content', {
+        topic,
+        caption: text,
+        format_type: active,
+        metadata
+      });
+      window.dispatchEvent(new CustomEvent('kiln-collection-updated'));
+      showToast('Saved to Profile & Collection for 7 days!');
+    } catch (error) {
+      showToast(`Could not save to collection: ${error.message}`);
+    } finally {
+      dockSaveBtn.disabled = false;
+      dockSaveBtn.innerHTML = original;
+    }
+  });
+
+  window.kilnLoadSavedDraft = (asset) => {
+    const topicInputEl = document.getElementById('pipeline-topic-input');
+    if (topicInputEl && asset.title) topicInputEl.value = asset.title;
+    const format = asset.metadata?.format_type || 'article';
+    const fullText = asset.metadata?.full_content || asset.caption || '';
+    state.latestPipelineData = { topic: asset.title || 'Saved Draft', final_article: fullText, verified_claims: [] };
+    if (format === 'article') {
+      state.cachedPipelineAssets = { article: fullText };
+    } else if (format === 'carousel_slides' && Array.isArray(asset.metadata?.slides)) {
+      state.cachedPipelineAssets = {
+        article: fullText,
+        carousel_slides: { format: 'carousel_slides', title: asset.title, slides: asset.metadata.slides, formatted_output: fullText }
+      };
+    } else {
+      state.cachedPipelineAssets = {
+        article: fullText,
+        [format]: { format, title: asset.title, formatted_output: fullText }
+      };
+    }
+    document.getElementById('pipeline-output-container')?.classList.remove('hidden');
+    const igCaption = document.getElementById('create-instagram-caption');
+    if (igCaption) igCaption.value = fullText.slice(0, 2200);
+    switchWorkspace('create');
+    updateFormatDockButtons(format);
+    renderActiveDockFormat(format);
+    showToast('Loaded saved draft without calling any API!');
+  };
+
   // Launch Pipeline Button
   startBtn?.addEventListener('click', async () => {
     const topic = topicInput?.value.trim();
@@ -278,6 +355,7 @@ function bindCreatorStudio() {
     }
 
     if (state.isPipelineRunning) return;
+    document.getElementById('pipeline-trace-card')?.classList.remove('hidden');
     state.isPipelineRunning = true;
     startBtn.disabled = true;
     startBtn.innerHTML = '<span class="animate-spin inline-block mr-1">⏳</span> ●○○○ [Step 1/4] Researcher scraping web intelligence...';
@@ -302,59 +380,82 @@ function bindCreatorStudio() {
         topic: topic,
         target_audience: audienceSelect?.value || 'General Tech & Media Community',
         editorial_tone: toneSelect?.value || 'Authoritative Thought Leadership',
+        language: document.getElementById('pipeline-language-select')?.value || 'English',
+        depth: document.getElementById('pipeline-depth-select')?.value || 'standard',
         max_revisions: 1,
         enriched_pdf: selectedPdf
       };
 
-      // Step progression ticker with dots & step numbers
       let elapsed = 0;
-      updateAgentBadges('RESEARCH');
-      addPipelineLog('Supervisor: Ingesting live RSS feeds and open-web intelligence...');
-      
+      addPipelineLog('Streaming live agent steps from pipeline…');
+
       const progressTimer = setInterval(() => {
         elapsed += 1;
-        if (elapsed < 2) {
-          startBtn.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> ●○○○ [Step 1/4] Researcher scraping sources (${elapsed}s)...`;
-        } else if (elapsed >= 2 && elapsed < 8) {
-          updateAgentBadges('VERIFY');
-          startBtn.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> ●●○○ [Step 2/4] Verifier checking sources (${elapsed}s)...`;
-          if (elapsed === 2) {
-            addPipelineLog('VerifierAgent: Cross-checking claims across independent domains with AgentPrahari guard...');
-          }
-        } else if (elapsed >= 8 && elapsed < 18) {
-          updateAgentBadges('WRITE');
-          startBtn.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> ●●●○ [Step 3/4] Writer drafting narrative (${elapsed}s)...`;
-          if (elapsed === 8) {
-            addPipelineLog('WriterAgent: Synthesizing verified claims with strict citations...');
-          }
-        } else if (elapsed >= 18) {
-          updateAgentBadges('EDIT');
-          startBtn.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> ●●●● [Step 4/4] Editor reviewing groundedness (${elapsed}s)...`;
-          if (elapsed === 18) {
-            addPipelineLog('EditorAgent: Evaluating draft groundedness, rubric scoring, and citation density...');
-          } else if (elapsed > 18 && elapsed % 5 === 0) {
-            addPipelineLog(`Supervisor: Consensus refinement active (${elapsed}s elapsed)...`);
-          }
-        }
+        startBtn.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> Pipeline running (${elapsed}s)…`;
       }, 1000);
 
       try {
-        const res = await apiPost('/api/live-rag/research-pipeline', payload);
-        clearInterval(progressTimer);
-
-        if (res.success && res.data) {
-          updateAgentBadges('COMPLETED');
-          addPipelineLog('All 4 agents completed successfully. Editorial consensus achieved.');
-          renderPipelineOutput(res.data);
-          showToast('Autonomous 4-Agent Pipeline Finished!');
-        } else {
-          throw new Error(res.message || 'Pipeline execution failed');
+        const headers = { 'Content-Type': 'application/json' };
+        const activeSessionId = localStorage.getItem('session_id') || sessionId;
+        if (activeSessionId) headers['x-session-id'] = activeSessionId;
+        let finalData = null;
+        let streamResp = null;
+        try {
+          streamResp = await fetch(`${API_URL}/api/live-rag/research-pipeline/stream`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload),
+          });
+        } catch (streamNetErr) {
+          addPipelineLog(`Stream connection interrupted (${streamNetErr.message}); falling back to standard request…`);
         }
+
+        if (streamResp && streamResp.ok && streamResp.body) {
+          const reader = streamResp.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const frames = buf.split('\n\n');
+            buf = frames.pop() || '';
+            for (const frame of frames) {
+              const line = frame.split('\n').find(l => l.startsWith('data: '));
+              if (!line) continue;
+              const evt = JSON.parse(line.slice(6));
+              if (evt.event === 'step') {
+                const stepName = String(evt.data?.step || '').toUpperCase();
+                if (stepName) updateAgentBadges(stepName);
+                if (evt.data?.summary) addPipelineLog(evt.data.summary);
+              } else if (evt.event === 'error') {
+                throw new Error(evt.data?.message || 'Pipeline stream error');
+              } else if (evt.event === 'done') {
+                finalData = evt.data;
+              }
+            }
+          }
+        } else {
+          const res = await apiPost('/api/live-rag/research-pipeline', payload);
+          if (!res.success || !res.data) throw new Error(res.message || 'Pipeline execution failed');
+          finalData = res.data;
+        }
+        clearInterval(progressTimer);
+        if (!finalData) throw new Error('Pipeline finished without output');
+        updateAgentBadges('COMPLETED');
+        addPipelineLog('All 4 agents completed successfully. Editorial consensus achieved.');
+        renderPipelineOutput(finalData);
+        showToast('Autonomous 4-Agent Pipeline Finished!');
       } catch (pipelineErr) {
         clearInterval(progressTimer);
+        const rawMsg = String(pipelineErr?.message || 'Unknown error');
+        if (/failed to fetch|networkerror|load failed/i.test(rawMsg)) {
+          throw new Error(`Could not reach Kiln backend at ${API_URL}. Confirm the backend server is running and retry.`);
+        }
         throw pipelineErr;
       }
     } catch (err) {
+      resetAgentBadges();
       addPipelineLog(`ERROR: ${err.message}`);
       showToast(`Pipeline execution failed: ${err.message}`);
     } finally {
@@ -385,26 +486,33 @@ function updateAgentBadges(stage) {
   const stages = ['researcher', 'verifier', 'writer', 'editor'];
   const mapping = {
     'RESEARCH': 0,
+    'RESEARCHING': 0,
     'VERIFY': 1,
+    'VERIFIED_PREP': 1,
+    'VERIFYING': 1,
     'WRITE': 2,
+    'WRITING': 2,
     'EDIT': 3,
-    'COMPLETED': 4
+    'EDITING': 3,
+    'REVISING': 3,
+    'COMPLETED': 4,
+    'DONE': 4
   };
 
-  const currentIndex = mapping[stage] ?? -1;
-  const pillBase = 'px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink shadow-xs';
+  const currentIndex = mapping[String(stage || '').toUpperCase()] ?? -1;
+  const pillBase = 'px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink shrink-0 shadow-xs';
 
   stages.forEach((st, idx) => {
     const badge = document.getElementById(`badge-${st}`);
     const card = document.getElementById(`step-${st}`);
     if (!badge || !card) return;
 
-    if (idx < currentIndex || stage === 'COMPLETED') {
+    if (idx < currentIndex || currentIndex === 4) {
       badge.className = `${pillBase} bg-successSoft text-success`;
       badge.textContent = 'DONE';
       card.classList.remove('pulse-step');
     } else if (idx === currentIndex) {
-      badge.className = `${pillBase} bg-yellow text-ink`;
+      badge.className = `${pillBase} bg-amberSoft text-ink`;
       badge.textContent = 'RUNNING';
       card.classList.add('pulse-step');
     } else {
@@ -416,7 +524,7 @@ function updateAgentBadges(stage) {
 }
 
 function resetAgentBadges() {
-  const pillBase = 'px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink shadow-xs';
+  const pillBase = 'px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink shrink-0 shadow-xs';
   ['researcher', 'verifier', 'writer', 'editor'].forEach(st => {
     const badge = document.getElementById(`badge-${st}`);
     const card = document.getElementById(`step-${st}`);
@@ -486,18 +594,24 @@ function renderPipelineOutput(result) {
   state.cachedPipelineAssets = {
     article: result.final_article || ''
   };
+  const instagramCaption = document.getElementById('create-instagram-caption');
+  if (instagramCaption && result.final_article) instagramCaption.value = String(result.final_article).trim().slice(0, 2200);
 
   const outputContainer = document.getElementById('pipeline-output-container');
   outputContainer?.classList.remove('hidden');
 
   // Populate Scorecard
-  const latestCritique = (result.revision_history && result.revision_history.length > 0)
-    ? result.revision_history[result.revision_history.length - 1]
-    : { overall_score: 92, feedback: 'Approved by Editor. Verified claims grounded in primary citations.', groundedness_score: 0.95 };
+  const critiquesList = result.revision_history?.length
+    ? result.revision_history
+    : (result.critiques?.length ? result.critiques : []);
+  const latestCritique = critiquesList.length > 0
+    ? critiquesList[critiquesList.length - 1]
+    : { score: 92, overall_score: 92, feedback: 'Approved by Editor. Verified claims grounded in primary citations.', groundedness_score: 0.95 };
+  const finalScore = latestCritique.score ?? latestCritique.overall_score ?? 92;
 
   const scoreSummary = document.getElementById('scorecard-summary');
   if (scoreSummary) {
-    scoreSummary.innerHTML = `<span>Approved by Editor (Score: ${latestCritique.overall_score || 92}/100)</span><span class="material-symbols-outlined text-base text-muted group-hover:text-purple transition ml-2 align-middle" title="Scored by Editor Critic: 40% Groundedness & Source Citations, 30% Multi-Domain Corroboration, 30% Narrative Clarity & Structure">info</span>`;
+    scoreSummary.innerHTML = `<span>Approved by Editor (Score: ${finalScore}/100)</span><span class="material-symbols-outlined text-base text-muted group-hover:text-purple transition ml-2 align-middle" title="Scored by Editor Critic: 40% Groundedness & Source Citations, 30% Multi-Domain Corroboration, 30% Narrative Clarity & Structure">info</span>`;
     scoreSummary.title = 'Scored by Editor Critic: 40% Groundedness & Source Citations, 30% Multi-Domain Corroboration, 30% Narrative Clarity & Structure';
   }
   
@@ -575,7 +689,8 @@ async function renderActiveDockFormat(format) {
       format_type: format,
       topic: state.latestPipelineData?.topic || 'Verified Topic',
       content: state.latestPipelineData?.final_article || '',
-      claims: state.latestPipelineData?.verified_claims || []
+      claims: state.latestPipelineData?.verified_claims || [],
+      language: document.getElementById('pipeline-language-select')?.value || 'English'
     });
 
     if (res.success && res.data) {
@@ -664,6 +779,40 @@ function renderDockPayload(format, payload) {
       });
     });
 
+  } else if (format === 'viral_reel_script') {
+    const rawScript = String(payload.formatted_output || '');
+    const cleanedLines = rawScript
+      .split(/\r?\n/)
+      .map(l => l.trim().replace(/^[-*#>]+\s*/, '').replace(/\*\*/g, ''))
+      .filter(Boolean);
+    const voOnly = cleanedLines
+      .filter(l => /\b(?:VOICEOVER|VOICE-OVER|VO|SPOKEN|DIALOGUE|NARRATOR)\b/i.test(l))
+      .map(l => l.replace(/^(?:VOICEOVER|VOICE-OVER|VO|SPOKEN|DIALOGUE|NARRATOR)\s*[:\-–]\s*/i, '').trim())
+      .filter(Boolean);
+    const fallbackLines = cleanedLines
+      .filter(l => !/^(?:VISUAL|ON[- ]SCREEN|B[- ]ROLL|TEXT OVERLAY|SHOT|CAMERA|SCENE|CAPTION|HASHTAGS)\s*[:\-–]/i.test(l));
+    const spokenLines = (voOnly.length ? voOnly : fallbackLines).join(' ').slice(0, 1400);
+    const facelessBtnBanner = `
+      <div class="border-4 border-ink bg-forgeSoft p-4 shadow-sm-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">Phase 2 · VoiceFinder + Captions</span>
+          <h5 class="text-sm font-black text-ink mt-1">Turn this Reel Script into a Finished 9:16 Video</h5>
+          <p class="text-[11px] font-bold text-muted">Bernard narrates the spoken script with synced Hinglish/English captions &amp; animated visuals.</p>
+        </div>
+        <button id="open-faceless-from-create-btn" type="button" class="press border-2 border-ink bg-forge text-white hover:bg-ink px-4 py-2 text-xs font-black shadow-xs shrink-0">
+          Generate Faceless Reel (Bernard)
+        </button>
+      </div>
+    `;
+    viewport.innerHTML = facelessBtnBanner + `<div class="prose max-w-none text-sm md:text-base leading-relaxed space-y-4 text-ink">${renderMarkdown(rawScript, format)}</div>`;
+    document.getElementById('open-faceless-from-create-btn')?.addEventListener('click', () => {
+      if (window.kilnOpenFacelessReel) {
+        window.kilnOpenFacelessReel({
+          title: state.latestPipelineData?.topic || 'Verified Reel Script',
+          script_text: spokenLines || rawScript.slice(0, 1400),
+        });
+      }
+    });
   } else {
     viewport.innerHTML = `<div class="prose max-w-none text-sm md:text-base leading-relaxed space-y-4 text-ink">${renderMarkdown(payload.formatted_output || '', format)}</div>`;
   }
@@ -718,6 +867,24 @@ function bindDocumentLibrary() {
       const doc = state.docs[0];
       window.location.href = `/chat?pdf=${encodeURIComponent(doc.filename)}&action=${encodeURIComponent(button.dataset.action)}`;
     });
+  });
+
+  // 1-Click PDF -> 60s Audio Reel
+  document.getElementById('quick-pdf-reel-btn')?.addEventListener('click', () => {
+    if (!state.docs.length) {
+      showToast('Upload a PDF first, then click 1-Click PDF -> 60s Reel.');
+      fileInput?.click();
+      return;
+    }
+    const doc = state.docs[0];
+    if (window.kilnStartResearchReel) {
+      window.kilnStartResearchReel({
+        source_type: 'pdf',
+        title: doc.filename.replace(/\.pdf$/i, ''),
+        document_filename: doc.filename,
+        summary_text: doc.summary || doc.overview || '',
+      });
+    }
   });
 }
 
@@ -832,10 +999,45 @@ function populatePdfSelectDropdown() {
   }
 }
 
-let activePollInterval = null;
+let activePollTimer = null;
+let activePollGeneration = 0;
+let activePollJobId = '';
+
+function stopJobPolling({ clearSaved = false } = {}) {
+  if (activePollTimer) clearTimeout(activePollTimer);
+  activePollTimer = null;
+  activePollGeneration += 1;
+  activePollJobId = '';
+  document.getElementById('upload-cancel')?.classList.add('hidden');
+  if (clearSaved) sessionStorage.removeItem('docmind_active_job');
+}
+
+window.addEventListener('kiln-screen-change', event => {
+  if (event.detail?.screen === 'docs') checkActiveIndexingJob();
+  else stopJobPolling();
+});
+
+document.getElementById('upload-cancel')?.addEventListener('click', async event => {
+  const saved = JSON.parse(sessionStorage.getItem('docmind_active_job') || 'null');
+  if (!saved?.jobId) return;
+  event.currentTarget.disabled = true;
+  try {
+    await apiFetch(`/api/upload/status/${encodeURIComponent(saved.jobId)}/cancel`, { method: 'POST' });
+    const feedback = document.getElementById('upload-feedback');
+    if (feedback) feedback.textContent = 'Cancellation requested. The current batch will stop at its next checkpoint.';
+  } catch (error) {
+    const feedback = document.getElementById('upload-feedback');
+    if (feedback) feedback.textContent = `Could not cancel indexing: ${error.message}`;
+  } finally {
+    event.currentTarget.disabled = false;
+  }
+});
 
 function trackJobProgress(jobId, filename) {
-  if (activePollInterval) clearInterval(activePollInterval);
+  if (activePollJobId === jobId) return;
+  stopJobPolling();
+  activePollJobId = jobId;
+  const generation = activePollGeneration;
 
   const feedback = document.getElementById('upload-feedback');
   if (feedback) {
@@ -843,26 +1045,23 @@ function trackJobProgress(jobId, filename) {
     feedback.textContent = `Indexing ${filename}...`;
   }
   sessionStorage.setItem('docmind_active_job', JSON.stringify({ jobId, filename }));
-
-  activePollInterval = setInterval(async () => {
+  document.getElementById('upload-cancel')?.classList.remove('hidden');
+  let delay = 10000;
+  const poll = async () => {
+    if (generation !== activePollGeneration || activePollJobId !== jobId) return;
     try {
-      const statusRes = await apiFetch(`/api/upload/status/${jobId}`);
+      const statusRes = await apiFetch(`/api/upload/status/${encodeURIComponent(jobId)}`);
       const job = statusRes.data;
-      if (!job) return;
+      if (!job) { stopJobPolling({ clearSaved: true }); return; }
 
       const fb = document.getElementById('upload-feedback');
       if (fb) fb.classList.remove('hidden');
 
       if (job.status === 'processing' || job.status === 'queued' || job.status === 'rate_limited') {
-        if (fb) {
-          const pct = job.progress || 0;
-          const detailMsg = job.error ? ` — ${job.error}` : '';
-          fb.textContent = `Indexing ${filename}: ${pct}%${detailMsg}`;
-        }
+        if (fb) fb.textContent = `Indexing ${filename}: ${job.progress || 0}% · ${job.status}${job.error ? ` — ${job.error}` : ''}`;
+        delay = 10000;
       } else if (job.status === 'completed') {
-        clearInterval(activePollInterval);
-        activePollInterval = null;
-        sessionStorage.removeItem('docmind_active_job');
+        stopJobPolling({ clearSaved: true });
         if (fb) {
           fb.textContent = `Indexed ${filename} successfully (${job.pages || 1} pages)!`;
         }
@@ -872,22 +1071,41 @@ function trackJobProgress(jobId, filename) {
           loadDocuments();
         }, 1500);
       } else if (job.status === 'failed') {
-        clearInterval(activePollInterval);
-        activePollInterval = null;
-        sessionStorage.removeItem('docmind_active_job');
+        stopJobPolling({ clearSaved: true });
         const errMsg = job.error || 'Indexing failed';
         if (fb) {
           fb.textContent = `Indexing failed: ${errMsg}`;
         }
         showToast(`Indexing failed: ${errMsg}`);
+      } else if (job.status === 'cancelled' || job.status === 'not_found') {
+        stopJobPolling({ clearSaved: true });
+        if (fb) fb.textContent = job.status === 'cancelled' ? 'Indexing cancelled.' : 'Indexing job was not found. Upload the document again.';
+      } else {
+        if (fb) fb.textContent = `Indexing ${filename}: ${job.status || 'unknown'} · ${job.progress || 0}%`;
+        delay = 10000;
       }
     } catch (pollErr) {
-      console.warn('Status poll error:', pollErr);
+      if (/404|not found/i.test(pollErr.message || '')) {
+        stopJobPolling({ clearSaved: true });
+        const fb = document.getElementById('upload-feedback');
+        if (fb) fb.textContent = 'This indexing job no longer exists. Upload the document again.';
+        return;
+      }
+      delay = Math.min(30000, delay + 10000);
+      if (generation === activePollGeneration) {
+        const fb = document.getElementById('upload-feedback');
+        if (fb) fb.textContent = `Cannot reach indexing status; retrying in ${Math.round(delay / 1000)} seconds.`;
+      }
     }
-  }, 2000);
+    if (generation === activePollGeneration && activePollJobId === jobId) {
+      activePollTimer = setTimeout(poll, delay);
+    }
+  };
+  activePollTimer = setTimeout(poll, 0);
 }
 
 async function checkActiveIndexingJob() {
+  if (state.activeWorkspace !== 'docs') return;
   try {
     const saved = JSON.parse(sessionStorage.getItem('docmind_active_job') || 'null');
     if (saved && saved.jobId) {
@@ -1083,6 +1301,22 @@ function bindLiveFactCheck() {
       }
     });
   });
+
+  // Fact-Check -> 1-Click 60s Audio Reel
+  document.getElementById('live-rag-reel-btn')?.addEventListener('click', () => {
+    if (!state.latestLiveRagData) {
+      showToast('Run a Live Verified Search first.');
+      return;
+    }
+    if (window.kilnStartResearchReel) {
+      window.kilnStartResearchReel({
+        source_type: 'factcheck',
+        title: state.latestLiveRagData.query || 'Verified Fact-Check',
+        summary_text: state.latestLiveRagData.answer || '',
+        claims: (state.latestLiveRagData.verification && state.latestLiveRagData.verification.claims) || [],
+      });
+    }
+  });
 }
 
 function renderLiveRagResults(data) {
@@ -1256,6 +1490,7 @@ function bindSharedModals() {
 
   modalClose?.addEventListener('click', () => modal?.classList.add('hidden'));
   settingsBtn?.addEventListener('click', () => modal?.classList.remove('hidden'));
+  document.getElementById('settings-open-modal')?.addEventListener('click', () => modal?.classList.remove('hidden'));
   upgradeBtn?.addEventListener('click', () => showToast('KILN Studio Pro features are fully unlocked in this workspace!'));
   logoutBtn?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -1294,6 +1529,7 @@ function openCreatorModal(data) {
   const creatorTextView = document.getElementById('creator-text-view');
   const creatorRawView = document.getElementById('creator-raw-view');
   const creatorCopyBtn = document.getElementById('creator-copy-btn');
+  const creatorSaveBtn = document.getElementById('creator-modal-save-btn');
   const modalViewSwitcher = document.getElementById('modal-view-switcher');
 
   if (!creatorModal) return;
@@ -1349,6 +1585,31 @@ function openCreatorModal(data) {
     if (creatorRawView) creatorRawView.value = data.formatted_output || '';
   }
 
+  if (creatorSaveBtn) {
+    creatorSaveBtn.onclick = async () => {
+      const fullText = data.formatted_output || (Array.isArray(data.slides) ? data.slides.map(s => `${s.headline}\n${s.body}`).join('\n\n') : '');
+      if (!fullText.trim()) return;
+      creatorSaveBtn.disabled = true;
+      const orig = creatorSaveBtn.innerHTML;
+      creatorSaveBtn.textContent = 'Saving…';
+      try {
+        await apiPost('/api/creator/collection/content', {
+          topic: state.latestLiveRagData?.query || data.title || 'Fact-Check Draft',
+          caption: fullText,
+          format_type: data.format || 'article',
+          metadata: data.slides ? { slides: data.slides } : {}
+        });
+        window.dispatchEvent(new CustomEvent('kiln-collection-updated'));
+        showToast('Saved to Profile & Collection for 7 days!');
+      } catch (err) {
+        showToast(`Save failed: ${err.message}`);
+      } finally {
+        creatorSaveBtn.disabled = false;
+        creatorSaveBtn.innerHTML = orig;
+      }
+    };
+  }
+
   if (creatorCopyBtn) {
     creatorCopyBtn.onclick = () => {
       const fullText = data.formatted_output || '';
@@ -1366,9 +1627,14 @@ function openCreatorModal(data) {
 function showToast(msg) {
   const toast = document.getElementById('toast');
   if (!toast) return;
+  const isError = /failed|error|unable|could not|invalid/i.test(String(msg || ''));
+  toast.className = `fixed bottom-5 right-5 z-50 max-w-sm border-2 border-ink shadow-sm-brutal px-4 py-3 text-xs font-black transition ${
+    isError ? 'bg-dangerSoft text-danger' : 'bg-card text-ink'
+  }`;
   toast.textContent = msg;
   toast.classList.remove('hidden');
-  setTimeout(() => toast.classList.add('hidden'), 3200);
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.add('hidden'), isError ? 5000 : 3200);
 }
 
 // ======================================================================

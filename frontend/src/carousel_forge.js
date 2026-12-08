@@ -7,6 +7,7 @@
 import html2canvas from 'html2canvas';
 import * as htmlToImage from 'html-to-image';
 import JSZip from 'jszip';
+import { apiFetch, apiPost } from './api.js';
 import { 
   CANVAS_SIZES, 
   TEMPLATE_THEMES, 
@@ -47,6 +48,7 @@ export function initCarouselForge() {
 
   // Bind all interactive elements
   bindThemePickers();
+  bindThemeFilters();
   bindAspectRatioToggles();
   bindSlideNavigation();
   bindContentEditor();
@@ -100,6 +102,25 @@ function loadTransferredStudioContent() {
     if (data.topic) {
       const topicEl = document.getElementById('deck-topic-title');
       if (topicEl) topicEl.textContent = data.topic;
+    }
+
+    if (data.theme && TEMPLATE_THEMES[data.theme]) {
+      state.activeTheme = data.theme;
+      document.querySelectorAll('[data-theme-id]').forEach(card => {
+        if (card.getAttribute('data-theme-id') === data.theme) {
+          card.classList.add('ring-2', 'ring-forge', 'active-template');
+        } else {
+          card.classList.remove('ring-2', 'ring-forge', 'active-template', 'active-theme');
+        }
+      });
+    }
+
+    if (data.aspectRatio && CANVAS_SIZES[data.aspectRatio]) {
+      state.aspectRatio = data.aspectRatio;
+    }
+
+    if (data.authorHandle) {
+      state.authorHandle = data.authorHandle;
     }
   } catch (err) {
     console.warn('Failed to parse transferred carousel data:', err);
@@ -248,6 +269,27 @@ function bindThemePickers() {
   });
 }
 
+function bindThemeFilters() {
+  const btns = document.querySelectorAll('.theme-filter-btn');
+  if (!btns.length) return;
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.getAttribute('data-theme-filter') || 'all';
+      btns.forEach(b => {
+        b.classList.toggle('bg-ink', b === btn);
+        b.classList.toggle('text-white', b === btn);
+        b.classList.toggle('bg-paper', b !== btn);
+        b.classList.toggle('text-ink', b !== btn);
+      });
+      document.querySelectorAll('[data-theme-id]').forEach(card => {
+        const cardGroup = card.getAttribute('data-theme-group') || 'classic11';
+        const show = group === 'all' || cardGroup === group;
+        card.classList.toggle('hidden', !show);
+      });
+    });
+  });
+}
+
 /**
  * Binds aspect ratio toggle (1080x1350 vs 1080x1080)
  */
@@ -273,6 +315,12 @@ function bindAspectRatioToggles() {
     showToast(`Aspect ratio switched to ${CANVAS_SIZES[ratio].label}`);
   };
 
+  if (state.aspectRatio === 'square') {
+    toggleSquare?.classList.add('bg-forge', 'text-white');
+    toggleSquare?.classList.remove('bg-card', 'text-ink');
+    togglePortrait?.classList.remove('bg-forge', 'text-white');
+    togglePortrait?.classList.add('bg-card', 'text-ink');
+  }
   togglePortrait?.addEventListener('click', () => setRatio('portrait'));
   toggleSquare?.addEventListener('click', () => setRatio('square'));
 }
@@ -422,6 +470,202 @@ function bindExportActions() {
   document.getElementById('copy-slide-clipboard-btn')?.addEventListener('click', async () => {
     await copySlideToClipboard();
   });
+
+  document.getElementById('post-carousel-instagram-btn')?.addEventListener('click', () => openCarouselActionModal('post'));
+  document.getElementById('save-carousel-collection-btn')?.addEventListener('click', () => openCarouselActionModal('save'));
+  bindCarouselActionModal();
+}
+
+function canvasToJpeg(canvas) {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => {
+    if (blob) resolve(blob);
+    else reject(new Error('Could not encode a carousel slide as JPEG.'));
+  }, 'image/jpeg', 0.92));
+}
+
+async function buildCarouselFormData(topic, caption, includeMetadata = false, statusEl = null) {
+  const form = new FormData();
+  form.append('topic', topic);
+  form.append('caption', caption);
+  if (includeMetadata) {
+    form.append('metadata_json', JSON.stringify({
+      slides: state.slides,
+      theme: state.activeTheme,
+      aspect_ratio: state.aspectRatio,
+      author_handle: state.authorHandle
+    }));
+  }
+  for (let index = 0; index < state.slides.length; index += 1) {
+    if (statusEl) statusEl.textContent = `Rendering slide ${index + 1} of ${state.slides.length}…`;
+    const canvas = await captureSlideCanvas(state.slides[index], index);
+    const blob = await canvasToJpeg(canvas);
+    form.append('slides', blob, `slide-${String(index + 1).padStart(2, '0')}.jpg`);
+  }
+  return form;
+}
+
+async function openCarouselActionModal(mode = 'save') {
+  if (state.slides.length < 2 || state.slides.length > 10) {
+    showToast('Instagram carousel posts need 2–10 slides.');
+    return;
+  }
+  if (state.isExporting) {
+    showToast('Wait for the current export to finish, then try again.');
+    return;
+  }
+
+  const modal = document.getElementById('carousel-action-modal');
+  const titleEl = document.getElementById('carousel-action-title');
+  const topicInput = document.getElementById('carousel-action-topic');
+  const captionInput = document.getElementById('carousel-action-caption');
+  const scheduleToggle = document.getElementById('carousel-schedule-toggle');
+  const scheduleWrap = document.getElementById('carousel-schedule-dt-wrap');
+  const scheduleDt = document.getElementById('carousel-schedule-datetime');
+  const errEl = document.getElementById('carousel-action-error');
+  const status = document.getElementById('carousel-instagram-status');
+
+  const subject = (document.getElementById('deck-topic-title')?.textContent || state.slides[0]?.headline || 'Carousel').trim();
+  const sourceText = state.slides.map(slide => `${slide.headline || ''}\n${slide.body || ''}`).join('\n\n').slice(0, 3000);
+
+  if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+  if (titleEl) titleEl.textContent = mode === 'post' ? 'Review & Post Carousel to Instagram' : 'Save Carousel to 7-Day Collection';
+  if (topicInput) topicInput.value = subject;
+  if (scheduleToggle) scheduleToggle.checked = false;
+  if (scheduleWrap) scheduleWrap.classList.add('hidden');
+  if (scheduleDt) {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    tomorrow.setHours(10, 0, 0, 0);
+    scheduleDt.value = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    scheduleDt.min = new Date(Date.now() + 2 * 60000 - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+  if (captionInput) captionInput.value = 'Generating caption & hashtags…';
+  modal?.classList.remove('hidden');
+
+  try {
+    const preview = await apiPost('/api/creator/instagram/caption-preview', { subject, source_text: sourceText });
+    if (captionInput) captionInput.value = preview.data.caption;
+  } catch (error) {
+    if (captionInput) captionInput.value = `${subject}\n\n#kilnstudio`;
+    if (status) status.textContent = `Caption preview fallback: ${error.message}`;
+  }
+}
+
+function bindCarouselActionModal() {
+  const modal = document.getElementById('carousel-action-modal');
+  const closeModal = () => modal?.classList.add('hidden');
+  document.getElementById('carousel-action-close')?.addEventListener('click', closeModal);
+  document.getElementById('carousel-action-cancel')?.addEventListener('click', closeModal);
+
+  const scheduleToggle = document.getElementById('carousel-schedule-toggle');
+  const scheduleWrap = document.getElementById('carousel-schedule-dt-wrap');
+  const saveBtn = document.getElementById('carousel-action-save-btn');
+  scheduleToggle?.addEventListener('change', () => {
+    scheduleWrap?.classList.toggle('hidden', !scheduleToggle.checked);
+    if (saveBtn) saveBtn.textContent = scheduleToggle.checked ? 'Save & Confirm Schedule' : 'Save to Collection (7d)';
+  });
+
+  const showModalError = msg => {
+    const errEl = document.getElementById('carousel-action-error');
+    if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+  };
+
+  saveBtn?.addEventListener('click', async () => {
+    if (state.isExporting) return;
+    const topic = document.getElementById('carousel-action-topic')?.value.trim() || 'Saved Carousel';
+    const caption = document.getElementById('carousel-action-caption')?.value.trim() || '';
+    const status = document.getElementById('carousel-instagram-status');
+    const shouldSchedule = Boolean(scheduleToggle?.checked);
+    const rawDt = document.getElementById('carousel-schedule-datetime')?.value || '';
+    let scheduledDate = null;
+
+    if (!caption || caption.length > 2200) {
+      showModalError('Add a caption under 2,200 characters.');
+      return;
+    }
+    if (shouldSchedule) {
+      scheduledDate = new Date(rawDt);
+      if (!rawDt || Number.isNaN(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now() + 30000) {
+        showModalError('Choose a future date and time at least 1 minute from now.');
+        return;
+      }
+    }
+
+    state.isExporting = true;
+    saveBtn.disabled = true;
+    const orig = saveBtn.textContent;
+    saveBtn.textContent = 'Rendering slides…';
+    try {
+      const form = await buildCarouselFormData(topic, caption, true, status);
+      saveBtn.textContent = 'Saving locally…';
+      const saved = await apiFetch('/api/creator/collection/carousel', { method: 'POST', body: form });
+      const assetId = saved.data?.asset?.id;
+      let msg = 'Saved to your 7-day Collection.';
+      if (shouldSchedule && assetId) {
+        saveBtn.textContent = 'Scheduling…';
+        await apiPost(`/api/creator/collection/${encodeURIComponent(assetId)}/schedule`, {
+          scheduled_at: scheduledDate.toISOString(),
+          caption
+        });
+        msg = 'Saved to Collection and scheduled for Instagram autopost.';
+      }
+      if (status) {
+        status.innerHTML = `${escapeHtml(msg)} <a href="/dashboard.html?tab=collection" class="underline text-forge ml-1">Open Profile & Collection</a>`;
+      }
+      closeModal();
+      showToast(msg);
+    } catch (error) {
+      showModalError(error.message);
+      if (status) status.textContent = `Save failed: ${error.message}`;
+    } finally {
+      state.isExporting = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = orig;
+    }
+  });
+
+  const postBtn = document.getElementById('carousel-action-post-btn');
+  postBtn?.addEventListener('click', async () => {
+    if (state.isExporting) return;
+    const topic = document.getElementById('carousel-action-topic')?.value.trim() || 'Carousel';
+    const caption = document.getElementById('carousel-action-caption')?.value.trim() || '';
+    const status = document.getElementById('carousel-instagram-status');
+    if (!caption || caption.length > 2200) {
+      showModalError('Add a caption under 2,200 characters.');
+      return;
+    }
+    if (!window.confirm(`Publish this ${state.slides.length}-slide carousel to the connected Instagram account now?`)) return;
+
+    state.isExporting = true;
+    postBtn.disabled = true;
+    const orig = postBtn.textContent;
+    postBtn.textContent = 'Rendering & publishing…';
+    try {
+      const form = await buildCarouselFormData(topic, caption, false, status);
+      if (status) status.textContent = 'Uploading slides and publishing the carousel…';
+      const result = await apiFetch('/api/creator/instagram/post-carousel', { method: 'POST', body: form });
+      if (status) {
+        status.textContent = result.data.permalink ? 'Carousel published. Open it on Instagram.' : 'Carousel published to the connected Instagram account.';
+        if (result.data.permalink) {
+          const link = document.createElement('a');
+          link.href = result.data.permalink;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = 'Open Instagram post';
+          link.className = 'ml-2 underline';
+          status.append(link);
+        }
+      }
+      closeModal();
+      showToast('Carousel published to Instagram.');
+    } catch (error) {
+      showModalError(error.message);
+      if (status) status.textContent = `Instagram post failed: ${error.message}`;
+    } finally {
+      state.isExporting = false;
+      postBtn.disabled = false;
+      postBtn.textContent = orig;
+    }
+  });
 }
 
 /**
@@ -431,9 +675,17 @@ function bindExportActions() {
  */
 async function captureSlideCanvas(slideData, slideIdx) {
   const targetSize = CANVAS_SIZES[state.aspectRatio];
+  const activeThemeCfg = TEMPLATE_THEMES[state.activeTheme] || {};
 
-  // Wait for Google Fonts to ensure accurate font glyph rendering
-  await document.fonts.ready;
+  // Force-load active headline/body/mono fonts so Blink SVG rasterization matches preview 1:1
+  try {
+    await Promise.allSettled([
+      document.fonts.ready,
+      activeThemeCfg.fontHeadline ? document.fonts.load(`700 48px ${activeThemeCfg.fontHeadline}`) : Promise.resolve(),
+      activeThemeCfg.fontBody ? document.fonts.load(`500 28px ${activeThemeCfg.fontBody}`) : Promise.resolve(),
+      activeThemeCfg.fontMono ? document.fonts.load(`700 24px ${activeThemeCfg.fontMono}`) : Promise.resolve(),
+    ]);
+  } catch (_) {}
 
   const offscreen = document.createElement('div');
   offscreen.style.position = 'fixed';

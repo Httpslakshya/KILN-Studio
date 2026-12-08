@@ -1,0 +1,16 @@
+{
+  "name": "kiln-remotion-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Phase B Remotion high-motion Faceless Reel renderer for Kiln Studio",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts FacelessReel"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "^4.0.0"
+  }
+}

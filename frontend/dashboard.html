@@ -44,21 +44,21 @@
   </script>
   <style>
     body { font-family: 'Space Grotesk', sans-serif; }
-    ::-webkit-scrollbar { width: 12px; height: 12px; }
-    ::-webkit-scrollbar-track { background: #FDFBF7; border-left: 4px solid #1E1B2E; }
-    ::-webkit-scrollbar-thumb { background: #FF5B22; border: 3px solid #1E1B2E; }
-    .shadow-brutal { box-shadow: 8px 8px 0 #1E1B2E; }
-    .shadow-sm-brutal { box-shadow: 4px 4px 0 #1E1B2E; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #FDFBF7; border-left: 2px solid #1E1B2E; }
+    ::-webkit-scrollbar-thumb { background: #FF5B22; border: 2px solid #1E1B2E; }
+    .shadow-brutal { box-shadow: 5px 5px 0 #1E1B2E; }
+    .shadow-sm-brutal { box-shadow: 3px 3px 0 #1E1B2E; }
     .shadow-xs { box-shadow: 2px 2px 0 #1E1B2E; }
-    .press { transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
-    .press:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 #1E1B2E; }
-    .press:active { transform: translate(4px, 4px); box-shadow: 3px 3px 0 #1E1B2E; }
+    .press { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+    .press:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #1E1B2E; }
+    .press:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1E1B2E; }
     .card-reveal { animation: reveal .28s ease both; }
     @keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .pulse-step { animation: pulseBorder 1.5s infinite; }
     @keyframes pulseBorder {
       0%, 100% { border-color: #1E1B2E; }
-      50% { border-color: #FF5B22; box-shadow: 6px 6px 0 #FFA629; }
+      50% { border-color: #FF5B22; box-shadow: 4px 4px 0 #FFA629; }
     }
     /* Collapsible Sidebar (ChatGPT Style) */
     #sidebar {
@@ -85,233 +85,375 @@
     }
   </style>
 </head>
-<body class="bg-paper text-ink min-h-screen overflow-x-hidden selection:bg-forge selection:text-white">
+<body class="bg-paper text-ink min-h-screen overflow-x-clip selection:bg-forge selection:text-white">
   <div id="app-layout" class="min-h-screen flex w-full">
     <!-- Unified Master Navigation Sidebar -->
-    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-[300px] -translate-x-full md:translate-x-0 bg-card border-r-4 border-ink p-4 flex flex-col justify-between shrink-0 overflow-y-auto">
-      <div class="space-y-5">
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-[256px] -translate-x-full md:translate-x-0 bg-card border-r-2 border-ink p-4 flex flex-col justify-between shrink-0 overflow-y-auto">
+      <div class="space-y-4">
         <!-- Logo & Branding with Collapse Button -->
-        <div class="flex items-center justify-between border-b-4 border-ink pb-4">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="/static/kiln-logo.png" alt="KILN Studio" class="h-11 w-auto object-contain shrink-0" />
+        <div class="flex items-center justify-between border-b-2 border-ink pb-3.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="/static/kiln-logo.png" alt="KILN Studio" class="h-10 w-auto object-contain shrink-0" />
             <div class="min-w-0">
-              <h1 class="text-xl font-black leading-none tracking-tight truncate text-ink">KILN Studio</h1>
-              <p class="text-[9px] font-black uppercase tracking-wider text-violet mt-1 truncate">Intelligence & Content Forge</p>
+              <h1 class="text-lg font-black leading-none tracking-tight truncate text-ink">KILN Studio</h1>
+              <p class="text-[9px] font-black uppercase tracking-wider text-violet mt-1 truncate">Creator &amp; Content Forge</p>
             </div>
           </div>
-          <button id="sidebar-collapse-btn" class="hidden md:grid h-9 w-9 border-2 border-ink bg-card hover:bg-forge hover:text-white place-items-center shadow-xs transition shrink-0 ml-1" title="Collapse sidebar (Ctrl+B)">
+          <button id="sidebar-collapse-btn" class="hidden md:grid h-8 w-8 border-2 border-ink bg-card hover:bg-forge hover:text-white place-items-center shadow-xs transition shrink-0 ml-1" title="Collapse sidebar (Ctrl+B)">
             <span class="material-symbols-outlined text-base">dock_to_left</span>
           </button>
         </div>
 
         <!-- Master Workspace Navigation Tabs -->
-        <nav class="space-y-2">
-          <div class="px-2 py-1 text-[10px] font-black uppercase text-muted tracking-wider">Unified Workspaces</div>
+        <nav class="space-y-1" aria-label="Creator Studio sections">
+          <div class="px-2 py-1 text-[10px] font-black uppercase text-muted tracking-wider">Create &amp; Plan</div>
           
-          <button id="nav-studio-btn" class="nav-tab-btn w-full flex items-center gap-3 bg-forgeSoft border-4 border-ink shadow-sm-brutal p-3 font-black text-sm text-left transition" data-workspace="studio">
-            <span class="material-symbols-outlined text-xl text-forge">hub</span>
-            <div class="flex-1">
-              <span class="block leading-tight text-ink font-black">Creator Forge</span>
-              <span class="text-[10px] font-bold text-muted block">4-Agent Autonomous Loop</span>
-            </div>
+          <button id="nav-today-btn" class="nav-tab-btn w-full flex items-center gap-3 bg-forgeSoft border-2 border-ink p-2.5 font-black text-sm text-left transition" data-workspace="today"><span class="material-symbols-outlined text-lg shrink-0">today</span><span>Today</span></button>
+          <button id="nav-create-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="create"><span class="material-symbols-outlined text-lg shrink-0">edit_square</span><span>Create</span></button>
+          <button id="nav-trends-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="trends"><span class="material-symbols-outlined text-lg shrink-0">trending_up</span><span>Trends &amp; Ideas</span></button>
+          <button id="nav-competitors-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="competitors"><span class="material-symbols-outlined text-lg shrink-0">groups</span><span>Competitors</span></button>
+          <button id="nav-calendar-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="calendar"><span class="material-symbols-outlined text-lg shrink-0">calendar_month</span><span>Calendar</span></button>
+
+          <div class="px-2 pt-2.5 pb-1 text-[10px] font-black uppercase text-muted tracking-wider">Clips &amp; Vault</div>
+          <button id="nav-voice-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="voice"><span class="material-symbols-outlined text-lg shrink-0">record_voice_over</span><span>Voice &amp; Series</span></button>
+          <button id="nav-clips-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="clips"><span class="material-symbols-outlined text-lg shrink-0">movie</span><span>Video Clips</span></button>
+          <button id="nav-collection-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="collection"><span class="material-symbols-outlined text-lg shrink-0">collections_bookmark</span><span>Profile &amp; Vault</span></button>
+
+          <div class="px-2 pt-2.5 pb-1 text-[10px] font-black uppercase text-muted tracking-wider">Knowledge &amp; System</div>
+          <button id="nav-docs-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="library">
+            <span class="material-symbols-outlined text-lg shrink-0">library_books</span>
+            <span>Library</span>
           </button>
 
-          <button id="nav-docs-btn" class="nav-tab-btn w-full flex items-center gap-3 border-4 border-transparent hover:border-ink hover:bg-soft p-3 font-bold text-sm text-left transition" data-workspace="docs">
-            <span class="material-symbols-outlined text-xl">library_books</span>
-            <div class="flex-1">
-              <span class="block leading-tight font-black">Document Library</span>
-              <span class="text-[10px] font-bold text-muted block">PDF RAG & Cited Chat</span>
-            </div>
+          <button id="nav-live-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="fact-check">
+            <span class="material-symbols-outlined text-lg shrink-0">travel_explore</span>
+            <span>Fact-Check</span>
           </button>
 
-          <button id="nav-live-btn" class="nav-tab-btn w-full flex items-center gap-3 border-4 border-transparent hover:border-ink hover:bg-soft p-3 font-bold text-sm text-left transition" data-workspace="live">
-            <span class="material-symbols-outlined text-xl">travel_explore</span>
-            <div class="flex-1">
-              <span class="block leading-tight font-black">Live Fact-Check</span>
-              <span class="text-[10px] font-bold text-muted block">Real-time Multi-Domain Radar</span>
-            </div>
-          </button>
-
-          <a href="/carousel.html" id="nav-carousel-btn" class="nav-tab-btn w-full flex items-center gap-3 border-4 border-transparent hover:border-ink hover:bg-amberSoft p-3 font-bold text-sm text-left transition group">
-            <span class="material-symbols-outlined text-xl text-amber group-hover:text-forge">view_carousel</span>
-            <div class="flex-1">
-              <div class="flex items-center justify-between">
-                <span class="block leading-tight font-black text-ink">Carousel Forge</span>
-                <span class="px-1.5 py-0.5 bg-forge text-white text-[9px] font-black uppercase">1080px</span>
-              </div>
-              <span class="text-[10px] font-bold text-muted block">Slide Template Exporter</span>
-            </div>
-          </a>
+          <button id="nav-settings-btn" class="nav-tab-btn w-full flex items-center gap-3 border-2 border-transparent hover:border-ink hover:bg-soft p-2.5 font-bold text-sm text-left transition" data-workspace="settings"><span class="material-symbols-outlined text-lg shrink-0">settings</span><span>Settings</span></button>
         </nav>
       </div>
 
       <!-- AgentPrahari & Account Controls in Sidebar Footer -->
-      <div class="space-y-3">
-        <div class="border-4 border-ink bg-violet/10 p-3 shadow-sm-brutal space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-xs flex items-center gap-1.5 text-violet">
-              <span class="material-symbols-outlined text-base">shield</span> AgentPrahari Active
+      <div class="space-y-2.5 pt-3">
+        <div class="border-2 border-ink bg-violetSoft p-2.5 shadow-xs space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-black text-[11px] flex items-center gap-1 text-violet">
+              <span class="material-symbols-outlined text-sm">shield</span> AgentPrahari Active
             </span>
             <a href="https://pypi.org/project/agentprahari/" target="_blank" class="px-1.5 py-0.5 bg-violet text-white text-[9px] font-black hover:underline">v0.1.0</a>
           </div>
-          <p class="text-[11px] text-muted font-bold leading-tight">
-            Enterprise guardrail on PyPI. PII, prompt-injection defense & groundedness verified.
+          <p class="text-[10px] text-muted font-semibold leading-snug">
+            PII, prompt-injection defense &amp; groundedness verified.
           </p>
         </div>
 
-        <div class="border-t-4 border-ink pt-3 space-y-2">
-          <button id="upgrade-btn" class="press shadow-sm-brutal w-full bg-forge text-white border-4 border-ink p-2 font-black text-xs flex items-center justify-center gap-1.5 hover:bg-forge/90">
-            <span class="material-symbols-outlined text-base">local_fire_department</span> KILN Pro Active
-          </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="settings-btn" class="border-2 border-ink bg-card hover:bg-soft p-2 font-black text-xs flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-sm">settings</span> Settings
-            </button>
-            <button id="logout-btn" class="border-2 border-ink bg-card hover:bg-dangerSoft p-2 font-black text-xs flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-sm">logout</span> Logout
-            </button>
-          </div>
-        </div>
+        <button id="logout-btn" class="border-2 border-ink bg-card hover:bg-dangerSoft p-2 font-black text-xs flex items-center justify-center gap-1.5 w-full transition">
+          <span class="material-symbols-outlined text-sm">logout</span> Logout
+        </button>
       </div>
     </aside>
 
     <!-- Master Content Area -->
     <main class="min-h-screen flex flex-col flex-1 min-w-0 transition-all duration-300">
       <!-- Unified Sticky Header -->
-      <header class="sticky top-0 z-30 bg-card/95 backdrop-blur border-b-4 border-ink px-4 sm:px-6 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <header class="sticky top-0 z-30 bg-card/95 backdrop-blur border-b-2 border-ink px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
           <!-- Sidebar Toggle (ChatGPT Style) -->
           <button id="header-sidebar-toggle" class="border-2 border-ink bg-card hover:bg-forge hover:text-white shadow-xs h-9 w-9 grid place-items-center transition shrink-0" title="Toggle sidebar (Ctrl+B)">
             <span class="material-symbols-outlined text-lg">dock_to_left</span>
           </button>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-violet px-1.5 py-0.5 bg-violet/10 border border-ink">The Intelligence Forge</span>
-              <span id="header-breadcrumb" class="text-xs font-black uppercase tracking-widest text-muted truncate">/ Creator Forge</span>
+              <span class="text-[10px] font-black uppercase tracking-wider text-violet px-1.5 py-0.5 bg-violetSoft border border-ink shrink-0">KILN Forge</span>
+              <span id="header-breadcrumb" class="text-[11px] font-black uppercase tracking-widest text-muted truncate">/ Studio / Today</span>
             </div>
-            <h2 id="header-title" class="text-lg sm:text-2xl font-black leading-tight text-ink truncate">Autonomous 4-Agent Pipeline</h2>
+            <h2 id="header-title" class="text-lg sm:text-xl font-black leading-tight text-ink truncate">Today</h2>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button id="header-quick-upload" class="press border-2 border-ink bg-forge text-white hover:bg-forge/90 px-3 py-1.5 font-black text-xs shadow-sm-brutal flex items-center gap-1">
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="header-quick-upload" class="border-2 border-ink bg-card hover:bg-soft px-3 py-1.5 font-black text-xs flex items-center gap-1.5 shadow-xs transition">
             <span class="material-symbols-outlined text-sm">upload_file</span> Quick Upload PDF
           </button>
-          <div class="border-2 border-ink bg-card px-3 py-1 font-bold text-xs shadow-xs hidden sm:flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-success animate-pulse"></span>
-            <span id="user-greeting-pill" class="font-black text-ink">KILN Pro Active</span>
-          </div>
         </div>
       </header>
 
       <!-- Main Dynamic Workspace Containers -->
-      <div class="p-4 sm:p-8 flex-1 max-w-7xl w-full mx-auto space-y-8">
+      <div class="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
+        <section id="workspace-today" class="space-y-5">
+          <!-- Today Executive Hero -->
+          <div class="border-2 border-ink bg-card shadow-brutal overflow-hidden">
+            <div class="bg-forgeSoft border-b-2 border-ink px-5 py-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-ink text-white text-[10px] font-black uppercase tracking-wider mb-1.5">
+                  <span class="material-symbols-outlined text-xs text-forge">today</span> Daily Creator Briefing
+                </div>
+                <h1 id="today-greeting" class="text-2xl sm:text-3xl font-black leading-tight">Good morning</h1>
+                <p class="mt-1 text-xs sm:text-sm font-semibold text-muted">Pick a fresh trend signal, review upcoming calendar slots, or decode saved ideas.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <label for="today-region" class="text-[10px] font-black uppercase text-muted">Region</label>
+                <select id="today-region" class="creator-trends-region border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold shadow-xs" aria-label="Trend region"><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="SG">Singapore</option><option value="DE">Germany</option><option value="FR">France</option><option value="JP">Japan</option><option value="BR">Brazil</option><option value="MX">Mexico</option><option value="ID">Indonesia</option><option value="MY">Malaysia</option><option value="PH">Philippines</option><option value="NG">Nigeria</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="NL">Netherlands</option><option value="AE">United Arab Emirates</option><option value="TR">Türkiye</option><option value="NZ">New Zealand</option></select>
+                <button id="today-refresh" class="press border-2 border-ink bg-forge text-white px-4 py-1.5 font-black text-xs shadow-xs flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">refresh</span> Refresh trends
+                </button>
+              </div>
+            </div>
+            <div class="px-5 py-2.5 bg-paper flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-muted">Quick jump:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="window.kilnNavigate?.('studio')" class="border border-ink bg-white hover:bg-forgeSoft px-2.5 py-1 text-[11px] font-black">4-Agent Create</button>
+                <button type="button" onclick="window.kilnNavigate?.('clips')" class="border border-ink bg-white hover:bg-amberSoft px-2.5 py-1 text-[11px] font-black">Cut Video Clips</button>
+                <button type="button" onclick="window.kilnNavigate?.('calendar')" class="border border-ink bg-white hover:bg-soft px-2.5 py-1 text-[11px] font-black">Editorial Calendar</button>
+                <a href="/carousel.html" class="border border-ink bg-white hover:bg-amberSoft px-2.5 py-1 text-[11px] font-black">Carousel Forge &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Column Daily Command Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+            <article class="border-2 border-ink bg-card shadow-xs overflow-hidden">
+              <div class="border-b-2 border-ink bg-forgeSoft/70 px-4 py-2.5 flex justify-between items-center">
+                <h2 class="text-sm font-black flex items-center gap-1.5 uppercase tracking-wide"><span class="material-symbols-outlined text-base text-forge">trending_up</span> Top Trends</h2>
+                <span class="text-[10px] font-black uppercase text-muted">Write or plan</span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div id="today-trends" class="space-y-3 text-sm"><p class="text-xs text-muted">Refresh trends to find a starting topic.</p></div>
+                <div id="today-source-status" class="border-t border-ink/20 pt-2 text-[11px] leading-relaxed text-muted">Source status appears after refresh.</div>
+              </div>
+            </article>
+
+            <article class="border-2 border-ink bg-card shadow-xs overflow-hidden">
+              <div class="border-b-2 border-ink bg-violetSoft px-4 py-2.5 flex justify-between items-center">
+                <h2 class="text-sm font-black flex items-center gap-1.5 uppercase tracking-wide"><span class="material-symbols-outlined text-base text-violet">calendar_month</span> Next Calendar Slots</h2>
+                <button class="creator-screen-link text-[11px] font-black underline hover:text-forge" data-target="calendar">Open calendar</button>
+              </div>
+              <div class="p-4">
+                <div id="today-calendar" class="space-y-2 text-sm"><p class="text-xs text-muted">Loading your schedule…</p></div>
+              </div>
+            </article>
+
+            <article class="border-2 border-ink bg-card shadow-xs overflow-hidden">
+              <div class="border-b-2 border-ink bg-amberSoft px-4 py-2.5 flex justify-between items-center">
+                <h2 class="text-sm font-black flex items-center gap-1.5 uppercase tracking-wide"><span class="material-symbols-outlined text-base text-ink">lightbulb</span> Ideas to Decode</h2>
+                <button class="creator-screen-link text-[11px] font-black underline hover:text-forge" data-target="trends">Open idea bank</button>
+              </div>
+              <div class="p-4">
+                <div id="today-ideas" class="space-y-2 text-sm"><p class="text-xs text-muted">Loading your saved ideas…</p></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Studio Readiness Checklist -->
+          <article class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-black uppercase tracking-wider text-ink">Studio Readiness Checklist</h2>
+              <button type="button" onclick="window.kilnNavigate?.('settings')" class="text-[11px] font-black underline text-muted hover:text-ink">Manage providers &rarr;</button>
+            </div>
+            <div id="today-setup" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm"><p class="text-xs text-muted">Checking your local setup…</p></div>
+          </article>
+        </section>
+
+        <section id="workspace-settings" class="hidden space-y-5">
+          <!-- Provider Setup Header Card -->
+          <div class="border-2 border-ink bg-card p-5 sm:p-6 shadow-brutal space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-3">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-forge">Local first · $0 services</p>
+                <h2 class="text-2xl sm:text-3xl font-black mt-0.5">Studio Settings &amp; Providers</h2>
+                <p class="mt-1 text-xs font-semibold text-muted">API keys stay in your local <code>.env</code> file. Secrets are never exposed here.</p>
+              </div>
+              <button id="settings-open-modal" class="press border-2 border-ink bg-white hover:bg-soft px-3.5 py-2 text-xs font-black shadow-xs">More app settings</button>
+            </div>
+            <div id="settings-provider-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <!-- Left: Instagram Integration & Learnings -->
+            <div class="space-y-4">
+              <div class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2.5">
+                  <div>
+                    <h3 class="font-black text-base">Instagram Integration</h3>
+                    <p class="text-[11px] font-semibold text-muted">Publishing requires an approved slot with an attached clip.</p>
+                  </div>
+                  <button id="instagram-check" class="press border-2 border-ink bg-white hover:bg-soft px-3 py-1.5 text-xs font-black shadow-xs">Check connection</button>
+                </div>
+                <p id="instagram-connection-status" class="text-xs font-semibold text-muted">Click Check connection to verify the configured account and public URL.</p>
+              </div>
+
+              <div class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2.5">
+                  <h3 class="font-black text-base">Instagram Posts &amp; Learnings</h3>
+                  <button id="instagram-refresh-insights" class="border-2 border-ink bg-amberSoft hover:bg-amber px-3 py-1 text-xs font-black">Refresh insights</button>
+                </div>
+                <p id="instagram-posts-status" class="text-xs text-muted">Posts published through Kiln appear here.</p>
+                <div id="instagram-learnings-box" class="border border-ink/30 bg-paper p-3 text-xs text-muted leading-relaxed">Click Refresh insights to learn winning hooks, formats, and best posting times.</div>
+                <div id="instagram-posts-table" class="overflow-x-auto"></div>
+              </div>
+            </div>
+
+            <!-- Right: YouTube Runtime, System Health & Backups -->
+            <div class="space-y-4">
+              <div class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-2">
+                <h3 class="font-black text-base">YouTube Extraction Runtime</h3>
+                <p id="settings-youtube-status" class="text-xs font-semibold text-muted leading-relaxed">Checking yt-dlp, Deno, and caption support…</p>
+              </div>
+
+              <div class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2.5">
+                  <div>
+                    <h3 class="font-black text-base">System Health &amp; Backups</h3>
+                    <p class="text-[11px] font-semibold text-muted">Ollama, FFmpeg, API keys, Tunnel, Cloud &amp; SQLite snapshots.</p>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button id="settings-health-refresh" class="border-2 border-ink bg-white hover:bg-soft px-2.5 py-1 text-[11px] font-black">Refresh</button>
+                    <button id="settings-backup-now" class="border-2 border-ink bg-amberSoft hover:bg-amber px-2.5 py-1 text-[11px] font-black">Backup DB</button>
+                  </div>
+                </div>
+                <div id="settings-system-health" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><p class="text-muted">Checking local services…</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-2 border-ink bg-card p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2.5">
+              <div>
+                <h3 class="font-black text-base">Usage, AI Quotas &amp; Job History</h3>
+                <p class="text-[11px] font-semibold text-muted">Groq/Gemini remaining quota, latency per phase, and resumable background jobs.</p>
+              </div>
+              <button id="settings-usage-refresh" class="border-2 border-ink bg-white hover:bg-soft px-3 py-1.5 text-xs font-black">Refresh usage</button>
+            </div>
+            <div id="settings-usage-metrics" class="space-y-2 text-xs"><p class="text-muted">Loading usage metrics…</p></div>
+          </div>
+        </section>
         
         <!-- ====================================================================== -->
         <!-- WORKSPACE 1: AUTONOMOUS CREATOR STUDIO (4-Agent Closed-Loop Engine)   -->
         <!-- ====================================================================== -->
-        <section id="workspace-studio" class="space-y-6">
+        <section id="workspace-studio" class="hidden space-y-5">
           <!-- Top Studio Hero Banner with KILN Ember Palette -->
-          <div class="border-4 border-ink bg-forgeSoft p-6 sm:p-8 shadow-brutal flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 bg-ink text-forge border border-ink text-xs font-black mb-2 shadow-xs uppercase tracking-wider">
-                <span class="material-symbols-outlined text-sm">local_fire_department</span> KILN INTELLIGENCE FORGE
+          <div class="border-2 border-ink bg-forgeSoft p-5 sm:p-6 shadow-brutal flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="min-w-0 space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-ink text-forge border border-ink text-[10px] font-black shadow-xs uppercase tracking-wider">
+                <span class="material-symbols-outlined text-xs">local_fire_department</span> KILN Intelligence Forge
               </div>
-              <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-ink">Autonomous Content & Intelligence Forge</h2>
-              <p class="text-xs sm:text-sm font-bold text-ink/80 mt-1 max-w-2xl leading-relaxed">
-                Transform raw web & document intelligence into fire-tested, publication-ready assets. 
-                Researcher &rarr; Verifier &rarr; Writer &rarr; Editor closed-loop consensus with AgentPrahari safety.
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-ink leading-tight">Autonomous Content &amp; Intelligence Forge</h2>
+              <p class="text-xs sm:text-sm font-semibold text-ink/80 max-w-2xl leading-relaxed">
+                Transform live web &amp; document research into cited, publication-ready assets via Researcher &rarr; Verifier &rarr; Writer &rarr; Editor closed-loop consensus.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-              <div class="border-2 border-ink bg-card px-3.5 py-2 text-center shadow-xs">
-                <span class="block text-[10px] font-black uppercase text-muted">Architecture</span>
-                <span class="text-xs font-black text-violet">4-Agent Consensus Forge</span>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div class="border-2 border-ink bg-card px-3 py-1.5 text-left shadow-xs">
+                <span class="block text-[9px] font-black uppercase text-muted">Architecture</span>
+                <span class="text-xs font-black text-violet">4-Agent Consensus</span>
               </div>
-              <button id="studio-switch-to-docs" class="press border-4 border-ink bg-card px-4 py-2 font-black text-xs shadow-sm-brutal flex items-center gap-1.5 hover:bg-forgeSoft">
-                <span class="material-symbols-outlined text-sm">library_books</span> PDF Knowledge Base
+              <button id="studio-switch-to-docs" class="press border-2 border-ink bg-card px-3.5 py-2 font-black text-xs shadow-xs flex items-center gap-1.5 hover:bg-soft">
+                <span class="material-symbols-outlined text-sm">library_books</span> PDF Library
               </button>
+              <a href="/carousel.html" class="press border-2 border-ink bg-white px-3.5 py-2 font-black text-xs shadow-xs hover:bg-amberSoft">Carousel Forge &rarr;</a>
             </div>
           </div>
 
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <!-- Studio Configuration & Input Card -->
-          <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-4 border-ink pb-3 gap-2">
-              <div>
-                <h3 class="text-2xl font-black flex items-center gap-2 text-ink">
+          <div class="xl:col-span-7 border-2 border-ink bg-card p-5 sm:p-6 shadow-brutal space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between border-b-2 border-ink pb-3 gap-2">
+              <div class="min-w-0">
+                <h3 class="text-xl font-black flex items-center gap-2 text-ink">
                   <span class="material-symbols-outlined text-purple">supervised_user_circle</span>
                   Pipeline Configuration
                 </h3>
-                <p class="text-xs font-bold text-muted mt-0.5">
-                  Launch the 4-agent consensus loop. Enforce strict citations and cross-domain verification.
+                <p class="text-xs font-semibold text-muted mt-0.5">
+                  Launch the 4-agent consensus loop with citations and cross-domain verification.
                 </p>
               </div>
-              <span class="px-3 py-1 bg-forge text-white border-2 border-ink text-xs font-black shadow-xs self-start sm:self-auto">Supervisor Closed Loop</span>
+              <span class="px-2.5 py-1 bg-forge text-white border-2 border-ink text-[11px] font-black shadow-xs whitespace-nowrap shrink-0">Supervisor Closed Loop</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div class="md:col-span-2">
-                <label class="block text-xs font-black uppercase mb-1">Research Subject / Topic</label>
+            <div class="space-y-4">
+              <div>
+                <label for="pipeline-topic-input" class="block text-[11px] font-black uppercase tracking-wide text-muted mb-1">Research Subject / Topic</label>
                 <input 
                   id="pipeline-topic-input" 
                   type="text" 
                   value="Frontier AI Reasoning Models 2025"
-                  placeholder="Enter any topic or subject to research..."
-                  class="w-full border-4 border-ink p-3 font-bold text-base bg-paper shadow-sm-brutal focus:outline-none"
+                  placeholder="Enter any topic, trend, or subject to research..."
+                  class="w-full border-2 border-ink p-2.5 font-bold text-sm sm:text-base bg-paper shadow-xs focus:outline-none focus:ring-2 focus:ring-forge/30 focus:border-forge"
                 />
               </div>
-              <div>
-                <label class="block text-xs font-black uppercase mb-1 flex items-center justify-between">
-                  <span>Target Audience</span>
-                  <span class="text-[10px] text-purple font-black">12 Genuine Profiles</span>
-                </label>
-                <select id="pipeline-audience-select" class="w-full border-4 border-ink p-3 font-bold text-xs bg-paper shadow-sm-brutal focus:outline-none">
-                  <optgroup label="Creators & Influencers">
-                    <option value="Social Media & Tech Influencers (Viral Hook & High Engagement)">Social Media & Tech Influencers</option>
-                    <option value="Creative Storytellers & Reel Creators (Cinematic & Punchy)">Storytellers & Reel Creators</option>
-                    <option value="Journalists & Media Publishers (Objective & Fact-Check Focused)">Journalists & Media Publishers</option>
-                  </optgroup>
-                  <optgroup label="Engineering & Technology">
-                    <option value="AI & Software Engineers (Technical Rigor & Code Architecture)">AI & Software Engineers</option>
-                    <option value="Engineering Leaders & Architects (Scalability & System Design)">Engineering Leaders & Architects</option>
-                    <option value="Academic Researchers & Students (Methodology & Citations)">Academic Researchers & Students</option>
-                  </optgroup>
-                  <optgroup label="Business & Executive">
-                    <option value="Startup Founders & Early-Stage VCs (Market Signals & Growth)">Startup Founders & VCs</option>
-                    <option value="Enterprise C-Suite Executives (Governance, ROI & Risk)">Enterprise C-Suite Executives</option>
-                    <option value="Product Managers & Strategy Leads (UX, Trends & Use Cases)">Product Managers & Strategy</option>
-                    <option value="FinTech & Market Analysts (Data, Valuations & Economic Trends)">FinTech & Market Analysts</option>
-                  </optgroup>
-                  <optgroup label="General Audience">
-                    <option value="General Tech & Media Community" selected>General Tech & Media Community</option>
-                    <option value="General Public & Curious Beginners (EL5 / Zero Jargon / Analogy-Driven)">Curious Beginners (EL5 / Simple)</option>
-                  </optgroup>
-                </select>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="min-w-0">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="pipeline-audience-select" class="text-[11px] font-black uppercase tracking-wide text-muted">Target Audience</label>
+                    <span class="text-[10px] text-purple bg-violetSoft border border-purple/40 px-1.5 py-0.2 font-black whitespace-nowrap shrink-0">12 Profiles</span>
+                  </div>
+                  <select id="pipeline-audience-select" class="w-full border-2 border-ink p-2.5 font-bold text-xs sm:text-sm bg-paper shadow-xs focus:outline-none focus:border-forge">
+                    <optgroup label="Creators & Influencers">
+                      <option value="Social Media & Tech Influencers (Viral Hook & High Engagement)">Social Media &amp; Tech Influencers</option>
+                      <option value="Creative Storytellers & Reel Creators (Cinematic & Punchy)">Storytellers &amp; Reel Creators</option>
+                      <option value="Journalists & Media Publishers (Objective & Fact-Check Focused)">Journalists &amp; Media Publishers</option>
+                    </optgroup>
+                    <optgroup label="Engineering & Technology">
+                      <option value="AI & Software Engineers (Technical Rigor & Code Architecture)">AI &amp; Software Engineers</option>
+                      <option value="Engineering Leaders & Architects (Scalability & System Design)">Engineering Leaders &amp; Architects</option>
+                      <option value="Academic Researchers & Students (Methodology & Citations)">Academic Researchers &amp; Students</option>
+                    </optgroup>
+                    <optgroup label="Business & Executive">
+                      <option value="Startup Founders & Early-Stage VCs (Market Signals & Growth)">Startup Founders &amp; VCs</option>
+                      <option value="Enterprise C-Suite Executives (Governance, ROI & Risk)">Enterprise C-Suite Executives</option>
+                      <option value="Product Managers & Strategy Leads (UX, Trends & Use Cases)">Product Managers &amp; Strategy</option>
+                      <option value="FinTech & Market Analysts (Data, Valuations & Economic Trends)">FinTech &amp; Market Analysts</option>
+                    </optgroup>
+                    <optgroup label="General Audience">
+                      <option value="General Tech & Media Community" selected>General Tech &amp; Media Community</option>
+                      <option value="General Public & Curious Beginners (EL5 / Zero Jargon / Analogy-Driven)">Curious Beginners (EL5 / Simple)</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="pipeline-tone-select" class="text-[11px] font-black uppercase tracking-wide text-muted">Editorial Tone</label>
+                    <span class="text-[10px] text-purple bg-violetSoft border border-purple/40 px-1.5 py-0.2 font-black whitespace-nowrap shrink-0">Style Guide</span>
+                  </div>
+                  <select id="pipeline-tone-select" class="w-full border-2 border-ink p-2.5 font-bold text-xs sm:text-sm bg-paper shadow-xs focus:outline-none focus:border-forge">
+                    <option value="Authoritative Thought Leadership">Authoritative Thought Leadership</option>
+                    <option value="Viral & Punchy (High Hook Rate)">Viral &amp; Punchy (High Hook)</option>
+                    <option value="Educational & Beginner-Friendly (EL5)">Educational &amp; EL5</option>
+                    <option value="Objective & Investigative Fact-Check">Objective Fact-Check</option>
+                    <option value="Executive Brief (Actionable & Skimmable)">Executive Brief (Actionable)</option>
+                    <option value="Contrarian & Critical Analysis">Contrarian &amp; Critical</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-black uppercase mb-1 flex items-center justify-between">
-                  <span>Editorial Tone</span>
-                  <span class="text-[10px] text-purple font-black">Style Guide</span>
-                </label>
-                <select id="pipeline-tone-select" class="w-full border-4 border-ink p-3 font-bold text-xs bg-paper shadow-sm-brutal focus:outline-none">
-                  <option value="Authoritative Thought Leadership">Authoritative Thought Leadership</option>
-                  <option value="Viral & Punchy (High Hook Rate)">Viral & Punchy (High Hook)</option>
-                  <option value="Educational & Beginner-Friendly (EL5)">Educational & EL5</option>
-                  <option value="Objective & Investigative Fact-Check">Objective Fact-Check</option>
-                  <option value="Executive Brief (Actionable & Skimmable)">Executive Brief (Actionable)</option>
-                  <option value="Contrarian & Critical Analysis">Contrarian & Critical</option>
-                </select>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="min-w-0">
+                  <label for="pipeline-language-select" class="block text-[11px] font-black uppercase tracking-wide text-muted mb-1">Writing Language</label>
+                  <select id="pipeline-language-select" class="w-full border-2 border-ink p-2.5 font-bold text-xs sm:text-sm bg-paper shadow-xs focus:outline-none focus:border-forge">
+                    <option>English</option><option>Hindi</option><option>Hinglish</option>
+                  </select>
+                </div>
+                <div class="min-w-0">
+                  <label for="pipeline-depth-select" class="block text-[11px] font-black uppercase tracking-wide text-muted mb-1">Writing Depth</label>
+                  <select id="pipeline-depth-select" class="w-full border-2 border-ink p-2.5 font-bold text-xs sm:text-sm bg-paper shadow-xs focus:outline-none focus:border-forge">
+                    <option value="quick">Quick · ~150 words</option><option value="standard" selected>Standard · ~400 words</option><option value="deep">Deep · ~900 words</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <!-- PDF Enrichment Dropdown (Synergy between Old & New House!) -->
-            <div class="border-2 border-ink bg-soft p-3 rounded space-y-2">
-              <div class="flex items-center justify-between">
+            <!-- PDF Enrichment Dropdown -->
+            <div class="border-2 border-ink/70 bg-soft p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="flex items-center gap-2 text-xs font-black text-ink cursor-pointer">
                   <input type="checkbox" id="pipeline-use-pdf-context" class="rounded-none border-2 border-ink text-purple focus:ring-0" />
-                  <span>Enrich Research with Context from Document Library (PDF)</span>
+                  <span>Enrich Research with Document Library (PDF)</span>
                 </label>
-                <span class="text-[10px] font-black uppercase text-purple bg-purple/10 px-2 py-0.5 border border-purple">Library Synergy</span>
+                <span class="text-[10px] font-black uppercase text-purple bg-purple/10 px-2 py-0.5 border border-purple whitespace-nowrap">Library Synergy</span>
               </div>
               <div id="pipeline-pdf-selector-wrap" class="hidden">
                 <select id="pipeline-pdf-select" class="w-full border-2 border-ink p-2 font-bold text-xs bg-card focus:outline-none">
@@ -321,69 +463,69 @@
             </div>
 
             <!-- Inspiration Chips -->
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <span class="text-xs font-black text-muted uppercase">Inspiration:</span>
-              <button class="pipeline-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-yellow">Frontier AI Reasoning Models 2025</button>
-              <button class="pipeline-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-yellow">NVIDIA Blackwell B200 Benchmark Results</button>
-              <button class="pipeline-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-yellow">Quantum Computing breakthroughs</button>
-              <button class="pipeline-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-yellow">bigg boss 20 contestants</button>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] font-black text-muted uppercase tracking-wider mr-1">Inspiration:</span>
+              <button type="button" class="pipeline-chip border border-ink/60 bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forgeSoft hover:border-forge transition">Frontier AI Reasoning Models 2025</button>
+              <button type="button" class="pipeline-chip border border-ink/60 bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forgeSoft hover:border-forge transition">NVIDIA Blackwell B200 Benchmarks</button>
+              <button type="button" class="pipeline-chip border border-ink/60 bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forgeSoft hover:border-forge transition">AI Agents vs Traditional SaaS</button>
+              <button type="button" class="pipeline-chip border border-ink/60 bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forgeSoft hover:border-forge transition">ATS-Friendly Tech Resume Tips</button>
             </div>
 
-            <button id="pipeline-start-btn" class="press border-4 border-ink bg-purple text-white px-6 py-3.5 font-black text-base shadow-brutal flex items-center justify-center gap-2">
+            <button id="pipeline-start-btn" class="press w-full sm:w-auto border-2 border-ink bg-forge text-white px-6 py-3 font-black text-sm sm:text-base shadow-sm-brutal flex items-center justify-center gap-2">
               <span class="material-symbols-outlined">play_arrow</span> Launch 4-Agent Workflow
             </button>
           </div>
 
           <!-- Pipeline Live Stage Visualizer -->
-          <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-6">
-            <div class="flex items-center justify-between border-b-2 border-ink pb-2">
-              <h4 class="text-lg font-black flex items-center gap-2">
+          <div id="pipeline-trace-card" class="hidden xl:col-span-5 border-2 border-ink bg-card p-5 shadow-brutal space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between border-b-2 border-ink pb-2.5 gap-2">
+              <h4 class="text-base font-black flex items-center gap-2">
                 <span class="material-symbols-outlined text-purple">timeline</span>
-                Agent Workflow Execution Trace
+                Agent Execution Trace
               </h4>
-              <span class="text-xs font-bold text-muted">Auto-governed by AgentPrahari</span>
+              <span class="text-[11px] font-bold text-muted">Auto-governed by AgentPrahari</span>
             </div>
             
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <!-- Stage 1 -->
-              <div id="step-researcher" class="border-4 border-ink p-4 bg-paper shadow-sm-brutal space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-sm">1. Researcher</span>
-                  <span id="badge-researcher" class="px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shadow-xs">IDLE</span>
+              <div id="step-researcher" class="border-2 border-ink p-3 bg-paper shadow-xs space-y-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs sm:text-sm truncate">1. Researcher</span>
+                  <span id="badge-researcher" class="px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shrink-0 shadow-xs">IDLE</span>
                 </div>
-                <p class="text-xs text-muted font-bold">Scrapes live RSS & web intelligence.</p>
+                <p class="text-[11px] text-muted font-semibold leading-snug">Scrapes live RSS &amp; web intelligence.</p>
               </div>
 
               <!-- Stage 2 -->
-              <div id="step-verifier" class="border-4 border-ink p-4 bg-paper shadow-sm-brutal space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-sm">2. Verifier</span>
-                  <span id="badge-verifier" class="px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shadow-xs">IDLE</span>
+              <div id="step-verifier" class="border-2 border-ink p-3 bg-paper shadow-xs space-y-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs sm:text-sm truncate">2. Verifier</span>
+                  <span id="badge-verifier" class="px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shrink-0 shadow-xs">IDLE</span>
                 </div>
-                <p class="text-xs text-muted font-bold">&ge; 2 domain consensus & fact check.</p>
+                <p class="text-[11px] text-muted font-semibold leading-snug">&ge; 2 domain consensus &amp; fact check.</p>
               </div>
 
               <!-- Stage 3 -->
-              <div id="step-writer" class="border-4 border-ink p-4 bg-paper shadow-sm-brutal space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-sm">3. Writer</span>
-                  <span id="badge-writer" class="px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shadow-xs">IDLE</span>
+              <div id="step-writer" class="border-2 border-ink p-3 bg-paper shadow-xs space-y-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs sm:text-sm truncate">3. Writer</span>
+                  <span id="badge-writer" class="px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shrink-0 shadow-xs">IDLE</span>
                 </div>
-                <p class="text-xs text-muted font-bold">Drafts structured cited narrative.</p>
+                <p class="text-[11px] text-muted font-semibold leading-snug">Drafts structured cited narrative.</p>
               </div>
 
               <!-- Stage 4 -->
-              <div id="step-editor" class="border-4 border-ink p-4 bg-paper shadow-sm-brutal space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-sm">4. Editor Critic</span>
-                  <span id="badge-editor" class="px-2.5 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shadow-xs">IDLE</span>
+              <div id="step-editor" class="border-2 border-ink p-3 bg-paper shadow-xs space-y-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs sm:text-sm truncate">4. Editor Critic</span>
+                  <span id="badge-editor" class="px-2 py-0.5 text-[10px] font-black uppercase border-2 border-ink bg-soft text-muted shrink-0 shadow-xs">IDLE</span>
                 </div>
-                <p class="text-xs text-muted font-bold">Groundedness score & revision loop.</p>
+                <p class="text-[11px] text-muted font-semibold leading-snug">Groundedness score &amp; revision loop.</p>
               </div>
             </div>
 
             <!-- Execution Logs -->
-            <div class="border-2 border-ink bg-soft p-4 rounded text-xs font-mono space-y-1.5 max-h-56 overflow-y-auto" id="pipeline-logs-box">
+            <div class="border-2 border-ink bg-soft p-3.5 text-xs font-mono space-y-1.5 min-h-[140px] max-h-60 overflow-y-auto" id="pipeline-logs-box">
               <div class="flex items-center gap-2 text-muted">
                 <span class="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-card border border-ink">SYSTEM</span>
                 <span>Pipeline ready to launch. Supervisor standing by.</span>
@@ -391,6 +533,7 @@
             </div>
           </div>
 
+          </div>
           <!-- Pipeline Output: In-Place Creator Studio Suite -->
           <div id="pipeline-output-container" class="hidden space-y-6">
             <!-- Editor Score Card with Heavy 4px Border and Roomy Stat Boxes -->
@@ -429,10 +572,14 @@
                     </div>
                     <p class="text-xs font-bold text-muted mt-0.5">Switch instantly between publication-ready creator formats:</p>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <button id="studio-dock-copy-btn" class="press border-2 border-ink bg-forge text-white hover:bg-forge/90 px-4 py-2 text-xs font-black shadow-sm-brutal flex items-center gap-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="studio-dock-copy-btn" class="border-2 border-ink bg-white hover:bg-soft px-4 py-2 text-xs font-black flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-sm">content_copy</span> Copy Active Asset
                     </button>
+                    <button id="studio-dock-save-collection-btn" class="press border-2 border-ink bg-amberSoft hover:bg-amber px-3.5 py-2 text-xs font-black flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-sm">bookmark_add</span> Save to Collection (7d)
+                    </button>
+                    <button id="studio-dock-calendar-btn" class="border-2 border-ink bg-white px-3 py-2 text-xs font-black">Add topic to calendar</button>
                   </div>
                 </div>
 
@@ -466,72 +613,796 @@
               <div id="dock-content-viewport" class="space-y-4">
                 <div id="pipeline-final-article" class="prose max-w-none text-sm md:text-base leading-relaxed space-y-4 text-ink"></div>
               </div>
+              <div class="border-2 border-ink/40 bg-white p-4 space-y-2"><h4 class="font-black">Instagram post preview</h4><p class="text-xs text-muted">Review the caption, then save it as a Calendar draft. Publishing stays in Calendar after approval and attaching a clip.</p><textarea id="create-instagram-caption" rows="5" maxlength="2200" class="w-full border border-ink p-2 text-sm" aria-label="Instagram caption preview"></textarea><div class="flex flex-wrap items-center gap-3"><button id="create-instagram-prepare" class="border-2 border-ink bg-white px-3 py-1.5 text-xs font-black">Send to Instagram review</button><span id="create-instagram-status" class="text-xs text-muted"></span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Zero-cost creator tools backed by local SQLite and public RSS -->
+        <section id="creator-tools" class="border-2 border-ink bg-card p-5 sm:p-6 shadow-brutal space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-3">
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-widest text-forge">Local first · $0 services</p>
+              <h2 class="text-2xl font-black">Creator Studio Tools</h2>
+              <p class="text-xs sm:text-sm font-semibold text-muted">Ideas, clips, and planning stay in local SQLite with automatic model fallbacks.</p>
+            </div>
+            <span id="creator-provider-status" class="border-2 border-ink bg-successSoft px-3 py-1 text-xs font-black whitespace-nowrap">Checking model setup…</span>
+          </div>
+
+          <div id="creator-tool-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+            <div data-creator-screen="trends" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-3.5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-2.5">
+                <div>
+                  <p class="text-[10px] font-black uppercase tracking-widest text-forge">Live Signal Radar</p>
+                  <h3 class="font-black text-lg leading-tight">Trending Topics</h3>
+                </div>
+                <button id="creator-trends-refresh" class="press border-2 border-ink bg-forge text-white px-3 py-1.5 text-xs font-black shadow-xs flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">refresh</span> Refresh sources
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-7">
+                  <label for="creator-niche" class="block text-[10px] font-black uppercase text-muted mb-1">Creator Niche</label>
+                  <input id="creator-niche" value="AI and technology" class="w-full border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold" aria-label="Your niche" />
+                </div>
+                <div class="sm:col-span-5">
+                  <label for="trends-region" class="block text-[10px] font-black uppercase text-muted mb-1">Region</label>
+                  <select id="trends-region" class="creator-trends-region w-full border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold" aria-label="Trend region"><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="SG">Singapore</option><option value="DE">Germany</option><option value="FR">France</option><option value="JP">Japan</option><option value="BR">Brazil</option><option value="MX">Mexico</option><option value="ID">Indonesia</option><option value="MY">Malaysia</option><option value="PH">Philippines</option><option value="NG">Nigeria</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="NL">Netherlands</option><option value="AE">United Arab Emirates</option><option value="TR">Türkiye</option><option value="NZ">New Zealand</option></select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5" aria-label="Niche shortcuts">
+                <span class="text-[10px] font-black uppercase text-muted mr-1">Quick niches:</span>
+                <button class="creator-niche-chip border border-ink bg-white hover:bg-forgeSoft px-2.5 py-0.5 text-[11px] font-bold" data-niche="AI and technology">AI</button>
+                <button class="creator-niche-chip border border-ink bg-white hover:bg-forgeSoft px-2.5 py-0.5 text-[11px] font-bold" data-niche="creator economy">Creator economy</button>
+                <button class="creator-niche-chip border border-ink bg-white hover:bg-forgeSoft px-2.5 py-0.5 text-[11px] font-bold" data-niche="digital marketing">Marketing</button>
+              </div>
+              <div id="creator-trends-list" class="space-y-2 text-sm max-h-[460px] overflow-y-auto pr-1"><div class="border border-ink/30 bg-white p-3.5"><p class="font-bold text-sm">Find your next topic</p><p class="mt-1 text-xs text-muted">Pull signals from Google Trends, news, Reddit, and YouTube when available.</p><button class="mt-2 creator-refresh-empty border-2 border-ink bg-paper hover:bg-soft px-2.5 py-1 text-xs font-black">Refresh sources</button></div></div>
+            </div>
+
+            <div data-creator-screen="trends" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-3.5 shadow-xs">
+              <div class="border-b-2 border-ink pb-2.5">
+                <p class="text-[10px] font-black uppercase tracking-widest text-violet">Capture &amp; Decode</p>
+                <h3 class="font-black text-lg leading-tight">Idea Bank · Local Capture</h3>
+              </div>
+              <div class="space-y-2 bg-white border-2 border-ink/25 p-3">
+                <input id="creator-idea-url" type="url" placeholder="Paste a video, article, or reel URL…" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+                <input id="creator-idea-title" placeholder="Title or hook note (optional)" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+                <textarea id="creator-idea-note" rows="2" placeholder="Transcript snippet or notes you want to decode…" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs"></textarea>
+                <button id="creator-idea-save" class="press border-2 border-ink bg-ink text-white hover:bg-forge px-3.5 py-1.5 text-xs font-black shadow-xs">+ Save Idea</button>
+              </div>
+              <div id="creator-ideas-list" class="max-h-56 overflow-y-auto space-y-2 text-sm pr-1"></div>
+              <div id="creator-idea-decode-result" class="hidden border-2 border-ink bg-white p-3.5 text-xs whitespace-pre-wrap leading-relaxed shadow-xs"></div>
+            </div>
+
+            <div data-creator-screen="calendar" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-4">
+              <!-- Calendar Header & Toolbar -->
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b-2 border-ink pb-3.5">
+                <div class="flex flex-wrap items-center gap-3">
+                  <div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-forge">Editorial Schedule</p>
+                    <h3 class="font-black text-xl leading-tight">Content Calendar</h3>
+                  </div>
+                  <div class="inline-flex items-center border-2 border-ink bg-white shadow-xs">
+                    <button id="cal-prev-btn" type="button" class="px-2.5 py-1.5 text-xs font-black hover:bg-soft border-r border-ink/20" title="Previous">&lsaquo;</button>
+                    <span id="cal-month-label" class="px-3 py-1.5 text-xs font-black min-w-[128px] text-center">This Month</span>
+                    <button id="cal-today-btn" type="button" class="px-2.5 py-1.5 text-[11px] font-black uppercase hover:bg-amberSoft border-l border-ink/20">Today</button>
+                    <button id="cal-next-btn" type="button" class="px-2.5 py-1.5 text-xs font-black hover:bg-soft border-l border-ink/20" title="Next">&rsaquo;</button>
+                  </div>
+                  <div id="cal-view-switcher" class="inline-flex border-2 border-ink bg-white shadow-xs text-[11px] font-black">
+                    <button type="button" class="cal-view-btn px-3 py-1.5 bg-ink text-white" data-cal-view="month">Month</button>
+                    <button type="button" class="cal-view-btn px-3 py-1.5 bg-white text-ink hover:bg-soft border-l border-ink/20" data-cal-view="week">Week</button>
+                    <button type="button" class="cal-view-btn px-3 py-1.5 bg-white text-ink hover:bg-soft border-l border-ink/20" data-cal-view="agenda">Agenda</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="creator-calendar-plan" class="press border-2 border-ink bg-forge text-white px-3 py-1.5 text-xs font-black shadow-xs">+ Plan 3 slots</button>
+                  <button id="creator-calendar-fill-week" class="border-2 border-ink bg-white hover:bg-soft px-3 py-1.5 text-xs font-black">Fill my week</button>
+                  <button id="creator-calendar-batch" class="border-2 border-ink bg-amberSoft hover:bg-amber px-3 py-1.5 text-xs font-black">Batch week (5d)</button>
+                </div>
+              </div>
+
+              <!-- Status Filter & KPI Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="cal-status-filters" class="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
+                  <button type="button" class="cal-status-btn border-2 border-ink bg-ink text-white px-2.5 py-1" data-status="all">All (<span id="cal-stat-total">0</span>)</button>
+                  <button type="button" class="cal-status-btn border-2 border-ink bg-white hover:bg-soft px-2.5 py-1" data-status="planned">Planned (<span id="cal-stat-planned">0</span>)</button>
+                  <button type="button" class="cal-status-btn border-2 border-ink bg-white hover:bg-amberSoft px-2.5 py-1" data-status="draft">Drafts (<span id="cal-stat-draft">0</span>)</button>
+                  <button type="button" class="cal-status-btn border-2 border-ink bg-white hover:bg-successSoft px-2.5 py-1" data-status="approved">Approved (<span id="cal-stat-approved">0</span>)</button>
+                  <button type="button" class="cal-status-btn border-2 border-ink bg-white hover:bg-soft px-2.5 py-1" data-status="published">Published (<span id="cal-stat-published">0</span>)</button>
+                </div>
+                <span class="text-[11px] font-bold text-muted">Click any day to inspect or add a slot · Drag items between dates to reschedule</span>
+              </div>
+
+              <div id="creator-batch-panel" class="hidden border-2 border-ink bg-white p-3.5 space-y-2 text-xs shadow-xs"></div>
+
+              <!-- Calendar Grid + Day Inspector Split -->
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                <div class="xl:col-span-8 space-y-2 min-w-0">
+                  <div id="cal-weekday-header" class="hidden sm:grid grid-cols-7 border-2 border-b-0 border-ink bg-ink text-white text-[10px] font-black uppercase tracking-wider">
+                    <div class="px-2 py-1.5 text-center">Mon</div>
+                    <div class="px-2 py-1.5 text-center">Tue</div>
+                    <div class="px-2 py-1.5 text-center">Wed</div>
+                    <div class="px-2 py-1.5 text-center">Thu</div>
+                    <div class="px-2 py-1.5 text-center">Fri</div>
+                    <div class="px-2 py-1.5 text-center">Sat</div>
+                    <div class="px-2 py-1.5 text-center">Sun</div>
+                  </div>
+                  <div id="creator-calendar-week" class="grid grid-cols-1 sm:grid-cols-7 border-2 border-ink bg-white"></div>
+                  <div id="creator-calendar-list" class="hidden space-y-2 text-sm"><p class="text-muted">No planned slots loaded.</p></div>
+                </div>
+
+                <!-- Right Day / Slot Inspector -->
+                <aside id="creator-calendar-inspector-panel" class="xl:col-span-4 border-2 border-ink bg-white p-4 shadow-sm-brutal space-y-3 xl:sticky xl:top-20">
+                  <div class="flex items-center justify-between gap-2 border-b-2 border-ink pb-2">
+                    <div>
+                      <span class="block text-[10px] font-black uppercase tracking-wider text-forge">Day Inspector</span>
+                      <h4 id="cal-selected-date-label" class="text-base font-black text-ink">Select a day</h4>
+                    </div>
+                    <span id="cal-selected-date-count" class="border border-ink bg-soft px-2 py-0.5 text-[10px] font-black uppercase">0 slots</span>
+                  </div>
+
+                  <!-- Quick Plan on Selected Day -->
+                  <div class="border-2 border-ink/30 bg-paper p-2.5 space-y-2">
+                    <label for="cal-quick-topic" class="block text-[10px] font-black uppercase text-muted">Quick Schedule on Selected Date</label>
+                    <input id="cal-quick-topic" type="text" maxlength="240" placeholder="Topic or content hook for this day…" class="w-full border border-ink bg-white px-2.5 py-1.5 text-xs font-bold" />
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <select id="cal-quick-platform" class="border border-ink bg-white px-2 py-1.5 text-xs font-bold">
+                        <option value="instagram_reel">IG Reel</option>
+                        <option value="instagram_carousel">IG Carousel</option>
+                        <option value="linkedin_post">LinkedIn Post</option>
+                      </select>
+                      <input id="cal-quick-time" type="time" value="10:00" class="border border-ink bg-white px-2 py-1.5 text-xs font-bold" />
+                    </div>
+                    <button id="cal-quick-add-btn" type="button" class="w-full press border-2 border-ink bg-ink text-white hover:bg-forge px-3 py-1.5 text-xs font-black transition-colors">+ Schedule on This Day</button>
+                  </div>
+
+                  <div id="cal-day-slots-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-0.5">
+                    <p class="text-xs text-muted">Pick a date on the calendar to review or draft its slots.</p>
+                  </div>
+
+                  <div id="creator-calendar-preview" class="hidden max-h-60 overflow-auto border-2 border-ink bg-paper p-3 text-xs whitespace-pre-wrap leading-relaxed"></div>
+                </aside>
+              </div>
+            </div>
+
+            <div data-creator-screen="competitors" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-4 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
+                <div>
+                  <p class="text-[10px] font-black uppercase tracking-widest text-forge">Channel Benchmark</p>
+                  <h3 class="font-black text-lg leading-tight">Competitor Feeds &amp; Content Gaps</h3>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="creator-competitor-collect" class="press border-2 border-ink bg-forge text-white px-3 py-1.5 text-xs font-black shadow-xs">Collect Posts</button>
+                  <button id="creator-gaps-refresh" class="border-2 border-ink bg-amberSoft hover:bg-amber px-3 py-1.5 text-xs font-black">Find Gaps</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-5 space-y-3 bg-white border-2 border-ink p-3.5 shadow-xs">
+                  <h4 class="text-xs font-black uppercase tracking-wider text-muted">Track YouTube Channels</h4>
+                  <input id="creator-competitor-label" placeholder="Label, e.g. AI Breakdown" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+                  <input id="creator-competitor-url" type="text" placeholder="Channel name, @handle, or YouTube URL" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-semibold text-muted">Uses configured YouTube API key.</span>
+                    <button id="creator-competitor-add" class="press border-2 border-ink bg-ink text-white hover:bg-forge px-3 py-1.5 text-xs font-black shrink-0">+ Save Feed</button>
+                  </div>
+                  <div id="creator-competitor-status" class="text-xs font-bold text-forge" role="status"></div>
+                  <div id="creator-competitors-list" class="space-y-1.5 text-xs max-h-60 overflow-y-auto"></div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white border-2 border-ink p-3.5 shadow-xs space-y-2.5">
+                  <div class="flex items-center justify-between border-b border-ink/20 pb-2">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-ink">Uncovered Topic Opportunities</h4>
+                    <span class="text-[10px] font-bold text-muted">Click Write or Add to Calendar</span>
+                  </div>
+                  <div id="creator-gaps-list" class="max-h-72 overflow-y-auto space-y-2 text-sm pr-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <div data-creator-screen="voice" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-4 shadow-xs">
+              <div class="border-b-2 border-ink pb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-black uppercase tracking-widest text-violet">Style DNA &amp; Formats</p>
+                  <h3 class="font-black text-lg leading-tight">Voice Profile &amp; Recurring Series</h3>
+                </div>
+                <span class="border border-ink bg-soft px-2.5 py-0.5 text-[10px] font-black uppercase">Raw samples never stored</span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-6 bg-white border-2 border-ink p-4 shadow-xs space-y-3">
+                  <h4 class="text-xs font-black uppercase tracking-wider text-muted">1. Analyze Speaking / Writing Voice</h4>
+                  <p class="text-[11px] font-semibold text-muted">Paste 3–4 transcripts separated by <code>---</code>, or pick 3–4 short video samples.</p>
+                  <textarea id="creator-voice-samples" rows="6" placeholder="Paste sample 1 (at least 80 characters)&#10;---&#10;Paste sample 2&#10;---&#10;Paste sample 3" class="w-full border-2 border-ink bg-paper p-2.5 text-xs leading-relaxed"></textarea>
+                  <div class="border-2 border-dashed border-ink/50 bg-paper p-2.5 flex items-center justify-between gap-2">
+                    <label for="creator-voice-videos" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-lg text-forge shrink-0">video_file</span>
+                      <span id="creator-voice-videos-label" class="text-xs font-bold text-ink truncate">Or select 3–4 sample videos to transcribe…</span>
+                    </label>
+                    <input id="creator-voice-videos" type="file" accept="video/*" multiple class="sr-only" />
+                  </div>
+                  <button id="creator-voice-build" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Build Local Voice Profile</button>
+                  <div id="creator-voice-result" class="space-y-3 text-sm"></div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white border-2 border-ink p-4 shadow-xs space-y-3">
+                  <div>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-muted">2. Weekly Series (Auto Carousel &amp; Recurring Formats)</h4>
+                    <p class="text-[11px] font-semibold text-muted mt-0.5">Pick a Carousel Studio template + topic (e.g. AI &amp; Tech news) to auto-generate a weekly carousel into Collection Vault.</p>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input id="series-name" placeholder="Series name, e.g. Weekly AI Digest" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+                      <input id="series-topic" placeholder="Topic (e.g. AI &amp; Tech news)" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <select id="series-kind" class="border-2 border-ink bg-paper p-2 text-xs font-bold"><option value="carousel">Carousel (Weekly Auto)</option><option value="reel">Reel</option><option value="linkedin_post">LinkedIn</option></select>
+                      <select id="series-carousel-theme" class="border-2 border-ink bg-paper p-2 text-xs font-bold">
+                        <optgroup label="16 New Studio Templates">
+                          <option value="amber_crt">Amber CRT</option>
+                          <option value="swiss_teal">Swiss Teal</option>
+                          <option value="caution_tape">Caution Tape</option>
+                          <option value="sticky_notebook">Sticky Notebook</option>
+                          <option value="y2k_chrome">Y2K Chrome</option>
+                          <option value="dark_bento">Dark Bento</option>
+                          <option value="thermal_receipt">Thermal Receipt</option>
+                          <option value="soft_clay">Soft Clay</option>
+                          <option value="oxblood_cover">Oxblood Cover</option>
+                          <option value="pixel_arcade">Pixel Arcade</option>
+                          <option value="breaking_ticker">Breaking Ticker</option>
+                          <option value="lock_screen_alert">Lock Screen Alert</option>
+                          <option value="dev_feed">Dev Feed</option>
+                          <option value="blueprint">Blueprint</option>
+                          <option value="front_page">Front Page</option>
+                          <option value="big_number">Big Number</option>
+                        </optgroup>
+                        <optgroup label="11 Classic Studio Templates">
+                          <option value="kiln_neobrutalist">KILN Neobrutalist Gold</option>
+                          <option value="aura_glass">Aura Glow &amp; Glass</option>
+                          <option value="linkedin_authority">LinkedIn Red &amp; White</option>
+                          <option value="bold_condensed">Bold Kinetic Condensed</option>
+                          <option value="retro_pill_stack">Retro Pill Stack &amp; Chat</option>
+                          <option value="boho_roadmap">Boho Roadmap &amp; Flow Arrow</option>
+                          <option value="minimal_editorial">Minimal Serif Publication</option>
+                          <option value="acid_cobalt">Cobalt &amp; Acid Lime</option>
+                          <option value="klowt_purple">Klowt Punch Purple</option>
+                          <option value="monochrome_editorial">Monochrome Editorial &amp; Asterisk</option>
+                          <option value="forest_lime">Forest Slate &amp; Citrus Lime</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <select id="series-ratio" class="border-2 border-ink bg-paper p-2 text-xs font-bold"><option value="portrait">4:5 Portrait</option><option value="square">1:1 Square</option></select>
+                      <select id="series-cta" class="border-2 border-ink bg-paper p-2 text-xs font-bold"><option value="save">CTA: Save</option><option value="comment">CTA: Comment</option><option value="follow">CTA: Follow</option><option value="dm">CTA: DM</option><option value="share">CTA: Share</option></select>
+                      <input id="series-handle" value="@kilnstudio" placeholder="@handle" class="border-2 border-ink bg-paper p-2 text-xs font-mono" />
+                    </div>
+                    <label class="flex items-center gap-2 border border-ink/30 bg-amberSoft/40 px-2.5 py-1.5 text-[11px] font-bold cursor-pointer">
+                      <input id="series-auto-weekly" type="checkbox" checked class="accent-forge" />
+                      <span>Auto-create weekly carousel on this topic &amp; save to Collection Vault</span>
+                    </label>
+                    <div class="flex gap-2">
+                      <input id="series-hashtags" placeholder="3-5 hashtags (e.g. ai, technews, coding)" class="min-w-0 flex-1 border-2 border-ink bg-paper p-2 text-xs" />
+                      <button id="series-save" type="button" class="press border-2 border-ink bg-ink text-white hover:bg-forge px-3.5 py-1.5 text-xs font-black shrink-0">+ Save Series</button>
+                    </div>
+                  </div>
+                  <p id="series-status" class="text-[11px] font-bold text-muted hidden"></p>
+                  <div id="series-list" class="space-y-1.5 text-xs max-h-64 overflow-y-auto"></div>
+                </div>
+              </div>
+
+              <!-- Row 2: VoiceFinder AI Voiceover (Bernard) + Viral Hook Doctor & Humanizer -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-2 border-t-2 border-ink/20">
+                <div class="lg:col-span-6 bg-white border-2 border-ink p-4 shadow-xs space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2">
+                    <div>
+                      <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">VoiceFinder Voyager-1</span>
+                      <h4 class="text-sm font-black mt-1">AI Human Voiceover Studio (Bernard Default)</h4>
+                    </div>
+                    <select id="vf-voice-select" class="vf-voice-select border-2 border-ink bg-paper px-2 py-1 text-xs font-bold max-w-[210px]">
+                      <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · British Deep Male</option>
+                    </select>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span class="font-black uppercase text-muted mr-1">Mood tags:</span>
+                    <button type="button" class="vf-tag-chip border border-ink bg-paper hover:bg-amberSoft px-2 py-0.5 font-bold" data-tag="[friendly]">[friendly]</button>
+                    <button type="button" class="vf-tag-chip border border-ink bg-paper hover:bg-amberSoft px-2 py-0.5 font-bold" data-tag="[enigmatic]">[enigmatic]</button>
+                    <button type="button" class="vf-tag-chip border border-ink bg-paper hover:bg-amberSoft px-2 py-0.5 font-bold" data-tag="[dramatic]">[dramatic]</button>
+                    <button type="button" class="vf-tag-chip border border-ink bg-paper hover:bg-amberSoft px-2 py-0.5 font-bold" data-tag="[calm]">[calm]</button>
+                  </div>
+                  <textarea id="vf-tts-text" rows="4" placeholder="[friendly] Nobody is showing you this part of AI workflows yet..." class="w-full border-2 border-ink bg-paper p-2.5 text-xs"></textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-xs font-bold">Speed
+                      <select id="vf-tts-speed" class="border border-ink bg-paper px-2 py-1 text-xs font-bold">
+                        <option value="0.9">0.9x</option>
+                        <option value="1.0" selected>1.0x</option>
+                        <option value="1.1">1.1x</option>
+                      </select>
+                    </label>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button id="vf-tts-btn" type="button" class="press border-2 border-ink bg-forge text-white px-4 py-1.5 text-xs font-black shadow-xs">Generate Bernard Voiceover</button>
+                      <button id="vf-faceless-reel-btn" type="button" class="press border-2 border-ink bg-ink text-white hover:bg-violet px-3 py-1.5 text-xs font-black shadow-xs">Faceless 9:16 Reel</button>
+                    </div>
+                  </div>
+                  <div id="vf-audio-wrap" class="hidden border border-ink/40 bg-paper p-2.5 space-y-1.5">
+                    <audio id="vf-audio-player" controls class="w-full h-9"></audio>
+                    <div class="flex items-center justify-between text-[11px] font-bold">
+                      <span id="vf-audio-meta" class="text-muted">Ready</span>
+                      <a id="vf-audio-download" href="#" download class="underline font-black text-ink">Download MP3</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white border-2 border-ink p-4 shadow-xs space-y-3">
+                  <div class="border-b border-ink/20 pb-2">
+                    <span class="px-2 py-0.5 bg-violet text-white text-[10px] font-black uppercase">Claude Content Skills</span>
+                    <h4 class="text-sm font-black mt-1">3-Second Viral Hook Doctor &amp; Humanizer</h4>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input id="hook-lab-topic" placeholder="Reel topic, e.g. Edit reels with local AI" class="sm:col-span-8 border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+                    <select id="hook-lab-goal" class="sm:col-span-4 border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+                      <option value="saves">Goal: Saves</option>
+                      <option value="comments">Goal: Comments</option>
+                      <option value="follows">Goal: Follows</option>
+                      <option value="dm">Goal: DM Lead</option>
+                    </select>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="hook-lab-gen-btn" type="button" class="press border-2 border-ink bg-ink text-white hover:bg-forge px-3 py-1.5 text-xs font-black">Generate 10 Hooks + Caption</button>
+                    <button id="humanizer-toggle-btn" type="button" class="border-2 border-ink bg-paper hover:bg-amberSoft px-3 py-1.5 text-xs font-black">Open Copy Humanizer</button>
+                  </div>
+                  <div id="humanizer-box" class="hidden border border-ink/30 bg-paper p-2.5 space-y-2">
+                    <textarea id="humanizer-input" rows="3" placeholder="Paste AI-sounding caption or script to remove AI tells (not-X-but-Y, forced triads, em-dash spam)…" class="w-full border border-ink bg-white p-2 text-xs"></textarea>
+                    <button id="humanizer-run-btn" type="button" class="border-2 border-ink bg-amberSoft hover:bg-amber px-3 py-1 text-xs font-black">Humanize Now</button>
+                  </div>
+                  <div id="hook-lab-results" class="max-h-56 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <div data-creator-screen="clips" class="border-2 border-ink bg-paper p-4 sm:p-5 space-y-4">
+              <!-- Studio Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 bg-ink text-white text-[10px] font-black uppercase tracking-wider">Reels Studio</span>
+                    <span class="border border-ink bg-amberSoft px-2 py-0.5 text-[10px] font-black uppercase">Hinglish + English · 5 Templates</span>
+                  </div>
+                  <h3 class="font-black text-xl mt-1">Long video &rarr; Reel &amp; Short clips</h3>
+                  <p class="text-xs font-semibold text-muted">Transcribed via Groq/local Whisper with Hinglish word-timed captions, 9:16 templates, and per-clip editing.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="creator-open-faceless-btn" type="button" class="press border-2 border-ink bg-forge text-white hover:bg-ink px-3 py-1.5 text-xs font-black shadow-xs flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">auto_awesome</span> Create Faceless Reel
+                  </button>
+                  <button id="creator-video-save-preset" type="button" class="press border-2 border-ink bg-white hover:bg-amberSoft px-3 py-1.5 text-xs font-black shadow-xs flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-forge">bookmark</span> Save Preset as Default
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 1: Source Media Intake -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5 border-2 border-ink bg-white p-3 flex items-center justify-between gap-2.5">
+                  <label for="creator-video-file" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                    <span class="h-9 w-9 shrink-0 border-2 border-ink bg-forgeSoft grid place-items-center">
+                      <span class="material-symbols-outlined text-lg text-forge">upload_file</span>
+                    </span>
+                    <div class="min-w-0">
+                      <span class="block text-[10px] font-black uppercase text-muted">Upload Video File</span>
+                      <span id="creator-video-file-label" class="block text-xs font-black text-ink truncate">Click to browse MP4, MOV, MKV, WebM…</span>
+                    </div>
+                  </label>
+                  <input id="creator-video-file" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/mpeg" class="sr-only" />
+                  <button id="creator-video-file-clear" type="button" class="hidden border border-ink bg-paper hover:bg-soft px-2 py-1 text-[10px] font-black shrink-0">Clear</button>
+                </div>
+
+                <div class="md:col-span-7 border-2 border-ink bg-white p-3 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <label for="creator-video-url" class="text-[10px] font-black uppercase text-muted">Or Paste Video Link (YouTube, Instagram Reel, Direct MP4)</label>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input id="creator-video-url" type="url" placeholder="https://youtube.com/... or Instagram Reel / MP4 link" class="min-w-0 flex-1 border-2 border-ink/50 focus:border-ink bg-paper px-2.5 py-1.5 text-xs font-bold focus:outline-none" />
+                    <button id="creator-video-url-clear" type="button" class="border-2 border-ink/60 bg-paper hover:bg-soft px-2.5 py-1.5 text-[11px] font-black shrink-0" title="Clear video link">Clear</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Studio Configuration + Live 9:16 Stage Split -->
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                <!-- Left: Template + Tabbed Studio Controls -->
+                <div class="xl:col-span-8 border-2 border-ink bg-white p-3.5 sm:p-4 space-y-3.5 shadow-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="creator-video-platform" class="block text-[10px] font-black uppercase text-muted mb-1">Target Platform</label>
+                      <select id="creator-video-platform" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold"><option value="instagram_reel">Instagram Reel · up to 90s</option><option value="youtube_short">YouTube Short · up to 60s</option></select>
+                    </div>
+                    <div>
+                      <label for="creator-video-template" class="block text-[10px] font-black uppercase text-muted mb-1">Reel Editing Template</label>
+                      <select id="creator-video-template" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                        <option value="viral_pop" selected>1. Viral Reel Pop (Hook + White/Gold Captions)</option>
+                        <option value="cinematic_letterbox">2. Cinematic Letterbox (Dark Bars + Subtitles Below)</option>
+                        <option value="podcast_card">3. Creator Studio Card (Amber Bar + Pill Captions)</option>
+                        <option value="kinetic_zoom">4. Fast Cut / Kinetic (9:16 Crop + 1.1x + Yellow)</option>
+                        <option value="clean_minimal">5. Clean Minimal (Natural + Crisp Captions)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Studio Tabs -->
+                  <div id="clips-studio-tabs" class="inline-flex border-2 border-ink bg-paper text-xs font-black">
+                    <button type="button" class="clips-tab-btn px-3 py-1.5 bg-ink text-white" data-clips-tab="captions">1. Captions &amp; Handle</button>
+                    <button type="button" class="clips-tab-btn px-3 py-1.5 bg-white text-ink hover:bg-soft border-l border-ink/20" data-clips-tab="title">2. Title &amp; Font</button>
+                    <button type="button" class="clips-tab-btn px-3 py-1.5 bg-white text-ink hover:bg-soft border-l border-ink/20" data-clips-tab="video">3. Crop, Filter &amp; Speed</button>
+                  </div>
+
+                  <!-- Tab Panel 1: Captions -->
+                  <div data-clips-panel="captions" class="space-y-3 pt-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[10px] font-black uppercase tracking-wider text-muted">Burned-In Caption Style</span>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-black uppercase text-muted">Accent:</span>
+                        <div id="creator-video-color-swatches" class="flex items-center gap-1.5"></div>
+                        <input id="creator-video-captions" type="hidden" value="highlight" />
+                        <input id="creator-video-caption-color" type="hidden" value="#FFE820" />
+                      </div>
+                    </div>
+                    <div id="creator-video-caption-cards" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-ink/15">
+                      <div>
+                        <label for="creator-video-caption-pos" class="block text-[10px] font-black uppercase text-muted mb-1">Caption Position Preset</label>
+                        <select id="creator-video-caption-pos" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="bottom" selected>Reels Lower-Third</option>
+                          <option value="center">Center</option>
+                          <option value="top">Top</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="creator-video-handle" class="block text-[10px] font-black uppercase text-muted mb-1">Page Name / IG Handle Watermark</label>
+                        <input id="creator-video-handle" type="text" maxlength="48" placeholder="@yourpage" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+                      </div>
+                      <div class="border border-ink/25 bg-paper p-2.5">
+                        <div class="flex items-center justify-between mb-1">
+                          <label for="creator-video-caption-y" class="text-[10px] font-black uppercase text-muted">Vertical Position</label>
+                          <span id="creator-video-caption-y-label" class="text-xs font-black text-forge">67%</span>
+                        </div>
+                        <input id="creator-video-caption-y" type="range" min="16" max="78" step="1" value="67" class="w-full accent-forge cursor-pointer" />
+                      </div>
+                      <div class="border border-ink/25 bg-paper p-2.5">
+                        <div class="flex items-center justify-between mb-1">
+                          <label for="creator-video-caption-size" class="text-[10px] font-black uppercase text-muted">Caption Size</label>
+                          <span id="creator-video-caption-size-label" class="text-xs font-black text-forge">64px</span>
+                        </div>
+                        <input id="creator-video-caption-size" type="range" min="46" max="88" step="2" value="64" class="w-full accent-forge cursor-pointer" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tab Panel 2: Title & Font -->
+                  <div data-clips-panel="title" class="hidden space-y-3 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="creator-video-title-pos" class="block text-[10px] font-black uppercase text-muted mb-1">Title Banner Placement</label>
+                        <select id="creator-video-title-pos" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="top" selected>Top of Video</option>
+                          <option value="bottom">Bottom of Video</option>
+                          <option value="none">No Title Banner</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="creator-video-title-font" class="block text-[10px] font-black uppercase text-muted mb-1">Title Font Family</label>
+                        <select id="creator-video-title-font" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="impact" selected>Impact Bold (Viral Reel)</option>
+                          <option value="arial_black">Arial Black Heavy</option>
+                          <option value="segoe_bold">Segoe UI Bold (Modern)</option>
+                          <option value="georgia_bold">Georgia Serif Bold (Editorial)</option>
+                          <option value="consolas_bold">Consolas Mono Bold (Tech)</option>
+                          <option value="nirmala">Nirmala UI (Hindi / Bilingual)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="border border-ink/25 bg-paper p-3">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <label for="creator-video-title-size" class="text-[10px] font-black uppercase text-muted">Title Font Size</label>
+                        <span id="creator-video-title-size-label" class="text-xs font-black text-forge">44px</span>
+                      </div>
+                      <input id="creator-video-title-size" type="range" min="28" max="64" step="2" value="44" class="w-full accent-forge cursor-pointer" />
+                    </div>
+                  </div>
+
+                  <!-- Tab Panel 3: Framing, Filter, Speed & Toggles -->
+                  <div data-clips-panel="video" class="hidden space-y-3 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label for="creator-video-layout" class="block text-[10px] font-black uppercase text-muted mb-1">Framing &amp; AI Crop</label>
+                        <select id="creator-video-layout" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="blur">Blur background (9:16)</option>
+                          <option value="face_crop">Face-Track Crop (AI Full 9:16)</option>
+                          <option value="crop">Center crop (Full 9:16)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="creator-video-filter" class="block text-[10px] font-black uppercase text-muted mb-1">Color Filter</label>
+                        <select id="creator-video-filter" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="none" selected>Template Default</option>
+                          <option value="vibrant">Vibrant Pop</option>
+                          <option value="warm_cinema">Warm Cinema</option>
+                          <option value="cool_tech">Cool Tech</option>
+                          <option value="high_contrast">Punchy Contrast</option>
+                          <option value="crisp_bw">Crisp B&amp;W</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="creator-video-speed" class="block text-[10px] font-black uppercase text-muted mb-1">Pacing Speed</label>
+                        <select id="creator-video-speed" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                          <option value="1.0" selected>1.0x (Original)</option>
+                          <option value="1.1">1.1x (Snappy Reel)</option>
+                          <option value="1.15">1.15x (Fast)</option>
+                          <option value="1.25">1.25x (Rapid)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold pt-1">
+                      <label class="flex items-center gap-1.5 border border-ink/30 bg-paper px-2.5 py-2 cursor-pointer"><input id="creator-video-center" type="checkbox" checked class="accent-forge" /> Center video</label>
+                      <label class="flex items-center gap-1.5 border border-ink/30 bg-paper px-2.5 py-2 cursor-pointer"><input id="creator-video-boost" type="checkbox" checked class="accent-forge" /> Color pop</label>
+                      <label class="flex items-center gap-1.5 border border-ink/30 bg-paper px-2.5 py-2 cursor-pointer"><input id="creator-video-progress-bar" type="checkbox" class="accent-forge" /> Progress bar</label>
+                      <label class="flex items-center gap-1.5 border border-ink/30 bg-paper px-2.5 py-2 cursor-pointer"><input id="creator-video-norm-audio" type="checkbox" checked class="accent-forge" /> Voice -14 LUFS</label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Live 9:16 Style Stage & Actions -->
+                <div class="xl:col-span-4 border-2 border-ink bg-white p-3.5 space-y-3 shadow-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-forge">Live 9:16 Style Preview</span>
+                    <span id="clips-live-meta" class="text-[10px] font-bold text-muted">viral_pop · 1.0x</span>
+                  </div>
+                  <div class="w-[146px] aspect-[9/16] mx-auto border-2 border-ink bg-gradient-to-b from-[#1b1b24] via-[#262635] to-[#111116] relative overflow-hidden shadow-xs select-none">
+                    <div id="clips-live-title" class="absolute inset-x-2 top-3 text-center text-white font-black uppercase leading-tight text-[10px] drop-shadow">HOOK TITLE PREVIEW</div>
+                    <div id="clips-live-handle" class="hidden absolute top-11 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-black/55 text-white/90 text-[8px] font-bold rounded-sm">@yourpage</div>
+                    <div id="clips-live-caption" class="absolute inset-x-2 text-center text-[10px] leading-tight pointer-events-none" style="top:67%;transform:translateY(-50%)">
+                      <span style="color:#fff;font-weight:900">QUICK </span><span style="color:#FFE820;font-weight:900">10-MIN</span>
+                    </div>
+                    <div id="clips-live-progress" class="hidden absolute bottom-0 left-0 h-1 bg-forge" style="width:62%"></div>
+                  </div>
+
+                  <div class="space-y-2 pt-1">
+                    <button id="creator-video-make" class="w-full press border-2 border-ink bg-forge text-white px-4 py-2.5 text-xs font-black shadow-xs">1. Transcribe &amp; Find 10 Clip Topics</button>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button id="creator-video-auto-best3" type="button" class="border-2 border-ink bg-amberSoft hover:bg-amber px-2.5 py-2 text-[11px] font-black">&#9889; Auto Best 3</button>
+                      <button id="creator-video-raw-reel" type="button" class="border-2 border-ink bg-paper hover:bg-soft px-2.5 py-2 text-[11px] font-black">&#9986; Raw &rarr; Reel</button>
+                    </div>
+                    <div class="border-t border-ink/20 pt-2 space-y-1.5">
+                      <button id="creator-video-import-short" type="button" class="w-full press border-2 border-ink bg-ink text-white hover:bg-violet px-3 py-2 text-[11px] font-black shadow-xs">Already Have a Short? Upload / Edit / Post</button>
+                      <label class="flex items-center gap-1.5 text-[10px] font-bold text-muted cursor-pointer">
+                        <input id="creator-video-import-transcribe" type="checkbox" checked class="accent-forge" />
+                        Auto-transcribe captions so it’s ready to edit
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="creator-video-progress" class="hidden border-2 border-ink bg-white p-3" role="status"><div class="h-2 overflow-hidden bg-soft"><div id="creator-video-progress-fill" class="h-full bg-forge transition-all" style="width:0%"></div></div><p id="creator-video-progress-label" class="mt-2 text-xs font-bold">Preparing local transcription and topic discovery…</p></div>
+              <div id="creator-clip-candidates-panel" class="hidden border-2 border-ink bg-amberSoft/40 p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-ink">Step 2 · Pick Clips to Cut &amp; Edit Titles</h4>
+                    <p id="creator-clip-candidates-meta" class="text-[11px] font-bold text-muted">Select the topics you want rendered with your template, captions, and font settings above.</p>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button id="creator-clips-select-all" type="button" class="border border-ink bg-white px-2 py-1 text-[11px] font-black">Select all</button>
+                    <button id="creator-clips-select-none" type="button" class="border border-ink bg-white px-2 py-1 text-[11px] font-black">Clear</button>
+                  </div>
+                </div>
+                <div id="creator-clip-candidates-list" class="space-y-2"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span id="creator-clip-selected-count" class="text-xs font-black text-ink">3 selected</span>
+                  <button id="creator-video-render-selected" type="button" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">2. Cut &amp; Render Selected Reels</button>
+                </div>
+              </div>
+              <div id="creator-video-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 text-sm"></div>
+              <div class="border-t-2 border-ink/30 pt-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-black uppercase tracking-wider text-muted">Recent rendered clips (last 4 kept automatically)</h4>
+                  <button id="creator-clips-refresh" class="border border-ink bg-white px-2.5 py-1 text-[11px] font-black hover:bg-soft">Refresh clips</button>
+                </div>
+                <div id="creator-saved-clips" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 text-sm"></div>
+              </div>
             </div>
           </div>
         </section>
 
         <!-- ====================================================================== -->
-        <!-- WORKSPACE 2: DOCUMENT KNOWLEDGE BASE & PDF LIBRARY (Original Old House) -->
+        <!-- WORKSPACE: PROFILE & 7-DAY COLLECTION VAULT + AUTOPOST SCHEDULER      -->
         <!-- ====================================================================== -->
-        <section id="workspace-docs" class="hidden space-y-6">
-          <div class="grid xl:grid-cols-[1fr_360px] gap-6 items-start">
-            <div>
+        <section id="workspace-collection" class="hidden space-y-5">
+          <!-- Creator Profile Identity & Quick Health Card -->
+          <div class="border-2 border-ink bg-card shadow-brutal overflow-hidden">
+            <div class="bg-forgeSoft border-b-2 border-ink px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-ink text-white text-[10px] font-black uppercase tracking-wider">
+                  <span class="material-symbols-outlined text-xs text-forge">verified</span> Creator Studio Profile
+                </span>
+                <span class="text-[11px] font-bold text-muted hidden sm:inline">7-day local vault · Auto-expiry excludes pinned &amp; scheduled items</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="window.kilnNavigate?.('voice')" class="border-2 border-ink bg-white hover:bg-soft px-2.5 py-1 text-[11px] font-black">Voice Profile</button>
+                <button type="button" onclick="window.kilnNavigate?.('clips')" class="border-2 border-ink bg-white hover:bg-soft px-2.5 py-1 text-[11px] font-black">Video Clips</button>
+                <button type="button" onclick="window.kilnNavigate?.('calendar')" class="border-2 border-ink bg-white hover:bg-soft px-2.5 py-1 text-[11px] font-black">Calendar</button>
+                <button id="collection-refresh-btn" class="press border-2 border-ink bg-ink text-white px-3 py-1 text-[11px] font-black flex items-center gap-1">
+                  <span class="material-symbols-outlined text-xs">refresh</span> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+              <div class="flex items-start gap-4 min-w-0">
+                <div id="profile-avatar-initial" class="h-14 w-14 shrink-0 border-2 border-ink bg-forge text-white grid place-items-center text-2xl font-black shadow-xs select-none">K</div>
+                <div class="space-y-2 min-w-0">
+                  <div>
+                    <h2 id="profile-display-name" class="text-2xl sm:text-3xl font-black text-ink leading-tight truncate">Creator Profile</h2>
+                    <p class="text-xs font-semibold text-muted mt-0.5">
+                      Local-first workspace for saved carousels, reels, written drafts, and autopost queues without burning extra API quota.
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span id="profile-niche-badge" class="border border-ink bg-amberSoft px-2.5 py-0.5 text-[11px] font-black">Niche: AI and technology</span>
+                    <span id="profile-voice-badge" class="border border-ink bg-soft px-2.5 py-0.5 text-[11px] font-black">Voice profile: Checking…</span>
+                    <span id="profile-ig-badge" class="border border-ink bg-soft px-2.5 py-0.5 text-[11px] font-black">Instagram: Checking…</span>
+                    <span id="profile-cloud-health-badge" class="border border-ink bg-soft px-2.5 py-0.5 text-[11px] font-black">Cloud: Checking…</span>
+                    <span id="collection-storage-badge" class="border border-ink bg-white px-2.5 py-0.5 text-[11px] font-black">Storage: -- MB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KPI Summary Cards -->
+              <div class="grid grid-cols-3 gap-2.5 shrink-0 xl:w-[340px]">
+                <div class="border-2 border-ink bg-paper p-3 text-center shadow-xs">
+                  <span class="block text-[10px] font-black uppercase tracking-wider text-muted">Vault (7d)</span>
+                  <span id="collection-count-assets" class="text-2xl font-black text-ink leading-none mt-1 block">0</span>
+                </div>
+                <div class="border-2 border-ink bg-amberSoft/60 p-3 text-center shadow-xs">
+                  <span class="block text-[10px] font-black uppercase tracking-wider text-muted">Scheduled</span>
+                  <span id="collection-count-scheduled" class="text-2xl font-black text-forge leading-none mt-1 block">0</span>
+                </div>
+                <div class="border-2 border-ink bg-successSoft/70 p-3 text-center shadow-xs">
+                  <span class="block text-[10px] font-black uppercase tracking-wider text-muted">Published</span>
+                  <span id="collection-count-published" class="text-2xl font-black text-success leading-none mt-1 block">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Scheduled Autoposts Queue -->
+          <div class="border-2 border-ink bg-card shadow-brutal overflow-hidden">
+            <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-paper">
+              <button id="collection-schedules-toggle" type="button" class="flex items-center gap-2 text-left min-w-0 flex-1 group" aria-expanded="true">
+                <span id="collection-schedules-chevron" class="material-symbols-outlined text-lg text-ink transition-transform">expand_less</span>
+                <span class="material-symbols-outlined text-forge text-lg">schedule_send</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-black group-hover:text-forge transition-colors">Scheduled Autoposts Queue</h3>
+                    <span id="collection-schedules-badge" class="border border-ink bg-amberSoft px-2 py-0.5 text-[10px] font-black uppercase">0 active</span>
+                  </div>
+                  <p class="text-[11px] font-bold text-muted truncate">Click to collapse/expand · Polls every 15s while backend &amp; PUBLIC_BASE_URL are online.</p>
+                </div>
+              </button>
+              <a href="/carousel.html" class="press border-2 border-ink bg-amberSoft hover:bg-amber px-3 py-1.5 text-xs font-black shadow-xs shrink-0">+ New Carousel in Forge</a>
+            </div>
+            <div id="collection-schedules-body" class="border-t-2 border-ink p-4 sm:p-5 bg-card">
+              <div id="collection-schedules-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 text-sm">
+                <p class="text-xs text-muted col-span-full">No scheduled autoposts yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Collection Items -->
+          <div class="border-2 border-ink bg-card p-5 shadow-brutal space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b-2 border-ink pb-3">
+              <div>
+                <h3 class="text-base font-black">My Collection (7-Day Local Retention)</h3>
+                <p class="text-[11px] font-bold text-muted">Pin favorites to protect from 7-day auto-expiry, sort videos/assets, edit captions, or schedule.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="collection-search-input" type="search" placeholder="Search title or caption…" class="border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold w-40" />
+                <input id="collection-tag-filter" type="text" placeholder="#tag" class="w-20 border-2 border-ink bg-white px-2 py-1 text-xs font-bold" />
+                <select id="collection-sort-select" class="border-2 border-ink bg-white px-2 py-1 text-xs font-bold" aria-label="Sort collection items">
+                  <option value="pinned_newest">Sort: Pinned + Newest</option>
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="oldest">Sort: Oldest First</option>
+                  <option value="expiring">Sort: Expiring Soonest</option>
+                  <option value="not_uploaded">Filter: Not Uploaded</option>
+                  <option value="scheduled">Filter: Scheduled</option>
+                  <option value="published">Sort: Published First</option>
+                  <option value="title">Sort: Title A–Z</option>
+                </select>
+                <label class="flex items-center gap-1 text-xs font-bold px-1"><input id="collection-show-archived" type="checkbox" class="accent-forge" /> Archived</label>
+                <div class="inline-flex border-2 border-ink bg-white shadow-xs" id="collection-filter-tabs">
+                  <button class="collection-filter-btn bg-ink text-white px-2.5 py-1 text-xs font-black" data-collection-filter="all">All</button>
+                  <button class="collection-filter-btn bg-white text-ink hover:bg-soft px-2.5 py-1 text-xs font-black border-l border-ink/20" data-collection-filter="carousel">Carousels</button>
+                  <button class="collection-filter-btn bg-white text-ink hover:bg-soft px-2.5 py-1 text-xs font-black border-l border-ink/20" data-collection-filter="reel">Videos &amp; Reels</button>
+                  <button class="collection-filter-btn bg-white text-ink hover:bg-soft px-2.5 py-1 text-xs font-black border-l border-ink/20" data-collection-filter="content">Drafts</button>
+                </div>
+              </div>
+            </div>
+            <div id="collection-assets-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <p class="text-sm text-muted col-span-full">Loading your local 7-day collection…</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================== -->
+        <!-- WORKSPACE 2: DOCUMENT KNOWLEDGE BASE & PDF LIBRARY                     -->
+        <!-- ====================================================================== -->
+        <section id="workspace-docs" class="hidden space-y-5">
+          <div class="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
+            <div class="space-y-5 min-w-0">
               <!-- Greeting Banner -->
-              <div class="mb-6 bg-forgeSoft border-4 border-ink shadow-brutal p-5 sm:p-7">
-                <span class="inline-block px-2.5 py-0.5 bg-forge text-white border border-ink text-xs font-black uppercase tracking-wider mb-2">Document Knowledge Base</span>
-                <h1 id="user-greeting" class="text-4xl sm:text-5xl font-black tracking-tight text-ink">Good Morning, Guest</h1>
-                <p class="mt-2 max-w-2xl font-semibold text-muted">Ready to extract cited knowledge from your documents? Drop a PDF below or pick up where you left off.</p>
+              <div class="border-2 border-ink bg-card shadow-brutal overflow-hidden">
+                <div class="bg-forgeSoft border-b-2 border-ink px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-ink text-white text-[10px] font-black uppercase tracking-wider mb-1.5">
+                      <span class="material-symbols-outlined text-xs text-forge">library_books</span> Document Knowledge Base
+                    </span>
+                    <h1 id="user-greeting" class="text-2xl sm:text-3xl font-black tracking-tight text-ink">Good Morning, Guest</h1>
+                    <p class="mt-1 text-xs sm:text-sm font-semibold text-muted max-w-2xl">Drop a PDF to index it into Qdrant for cited chat or feed domain knowledge into the 4-agent pipeline.</p>
+                  </div>
+                </div>
               </div>
 
               <!-- PDF Upload Drop Zone -->
-              <section id="upload-card" class="mb-7 relative group">
-                <div class="absolute inset-0 translate-x-2 translate-y-2 bg-ink"></div>
-                <div id="drop-zone" class="relative bg-card border-4 border-dashed border-ink p-6 sm:p-8 min-h-[190px] flex flex-col items-center justify-center text-center transition group-hover:bg-forgeSoft cursor-pointer">
-                  <div class="h-20 w-20 rounded-full border-4 border-ink bg-forge text-white grid place-items-center shadow-sm-brutal mb-4 transition group-hover:scale-105">
-                    <span class="material-symbols-outlined text-4xl">upload_file</span>
+              <section id="upload-card">
+                <div id="drop-zone" class="bg-card border-2 border-dashed border-ink p-6 sm:p-8 min-h-[160px] flex flex-col items-center justify-center text-center transition hover:bg-forgeSoft cursor-pointer shadow-xs">
+                  <div class="h-14 w-14 border-2 border-ink bg-forge text-white grid place-items-center shadow-xs mb-3">
+                    <span class="material-symbols-outlined text-3xl">upload_file</span>
                   </div>
-                  <h3 class="text-2xl sm:text-3xl font-black">Drop your PDF here</h3>
-                  <p class="font-semibold text-muted mt-1">or click to browse your computer and index into Qdrant</p>
-                  <p id="upload-feedback" class="mt-4 hidden border-4 border-ink bg-soft px-4 py-2 font-bold"></p>
+                  <h3 class="text-xl sm:text-2xl font-black">Drop your PDF here</h3>
+                  <p class="text-xs sm:text-sm font-semibold text-muted mt-1">or click to browse your computer and index into Qdrant</p>
+                  <p id="upload-feedback" class="mt-3 hidden border-2 border-ink bg-amberSoft px-4 py-1.5 text-xs font-bold"></p>
+                  <button id="upload-cancel" type="button" class="mt-2 hidden border-2 border-ink bg-white px-3 py-1 text-xs font-black">Cancel indexing</button>
                   <input id="file-upload" type="file" accept=".pdf" class="hidden" />
                 </div>
               </section>
 
               <!-- Documents Header & Controls -->
-              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-4 border-ink pb-3 mb-5">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-ink pb-3">
                 <div>
-                  <h2 class="text-3xl font-black flex items-center gap-2">
-                    <span class="material-symbols-outlined">auto_awesome_mosaic</span>
+                  <h2 class="text-2xl font-black flex items-center gap-2">
+                    <span class="material-symbols-outlined text-forge">auto_awesome_mosaic</span>
                     <span id="section-title">Recent Documents</span>
                   </h2>
-                  <p id="doc-count" class="font-bold text-muted">Loading your library...</p>
+                  <p id="doc-count" class="text-xs font-bold text-muted">Loading your library...</p>
                 </div>
                 <div class="flex gap-2">
-                  <button id="view-all-btn" class="border-4 border-ink bg-card px-4 py-2 font-black hover:bg-yellow transition">View All</button>
-                  <button id="refresh-btn" class="border-4 border-ink bg-card px-4 py-2 font-black hover:bg-yellow transition"><span class="material-symbols-outlined align-middle">refresh</span></button>
+                  <button id="view-all-btn" class="border-2 border-ink bg-card px-3.5 py-1.5 text-xs font-black hover:bg-amberSoft transition shadow-xs">View All</button>
+                  <button id="refresh-btn" class="border-2 border-ink bg-card px-3 py-1.5 text-xs font-black hover:bg-soft transition shadow-xs"><span class="material-symbols-outlined text-sm align-middle">refresh</span></button>
                 </div>
               </div>
 
               <!-- Documents Grid -->
-              <div id="documents-grid" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5"></div>
+              <div id="documents-grid" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- Quick Study Sidebar -->
-            <aside class="bg-card border-4 border-ink shadow-brutal p-5 sticky top-24 space-y-4">
-              <div>
-                <p class="text-xs font-black uppercase tracking-[.18em] text-muted">Quick actions</p>
-                <h3 class="text-2xl font-black mt-1">Study & Repurpose</h3>
+            <aside class="bg-card border-2 border-ink shadow-brutal p-5 xl:sticky xl:top-20 space-y-4">
+              <div class="border-b-2 border-ink pb-2.5">
+                <p class="text-[10px] font-black uppercase tracking-[.18em] text-forge">Quick Actions</p>
+                <h3 class="text-lg font-black mt-0.5">Study &amp; Repurpose</h3>
               </div>
-              <div class="grid gap-3">
-                <button id="quick-summarize" data-action="Summarize Document" class="quick-action border-4 border-ink bg-yellow px-4 py-3 font-black text-left hover:-translate-y-1 transition shadow-sm-brutal">Summarize Document</button>
-                <button id="quick-notes" data-action="Generate Notes" class="quick-action border-4 border-ink bg-card px-4 py-3 font-black text-left hover:bg-yellowSoft transition shadow-sm-brutal">Generate Notes</button>
-                <button id="quick-quiz" data-action="Generate Quiz" class="quick-action border-4 border-ink bg-card px-4 py-3 font-black text-left hover:bg-yellowSoft transition shadow-sm-brutal">Generate Quiz</button>
-                <button id="quick-creator-dock" class="border-4 border-ink bg-purple text-white px-4 py-3 font-black text-left hover:-translate-y-1 transition shadow-sm-brutal flex items-center justify-between">
+              <div class="grid gap-2.5">
+                <button id="quick-summarize" data-action="Summarize Document" class="quick-action border-2 border-ink bg-amberSoft hover:bg-amber px-3.5 py-2.5 text-xs font-black text-left transition shadow-xs">Summarize Document</button>
+                <button id="quick-notes" data-action="Generate Notes" class="quick-action border-2 border-ink bg-paper hover:bg-soft px-3.5 py-2.5 text-xs font-black text-left transition shadow-xs">Generate Notes</button>
+                <button id="quick-quiz" data-action="Generate Quiz" class="quick-action border-2 border-ink bg-paper hover:bg-soft px-3.5 py-2.5 text-xs font-black text-left transition shadow-xs">Generate Quiz</button>
+                <button id="quick-creator-dock" class="press border-2 border-ink bg-violet text-white px-3.5 py-2.5 text-xs font-black text-left shadow-xs flex items-center justify-between">
                   <span>Send to Creator Studio</span>
                   <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </button>
+                <button id="quick-pdf-reel-btn" class="press border-2 border-ink bg-forge text-white px-3.5 py-2.5 text-xs font-black text-left shadow-xs flex items-center justify-between">
+                  <span>1-Click PDF &rarr; 60s Audio Reel</span>
+                  <span class="material-symbols-outlined text-sm">movie</span>
+                </button>
               </div>
-              <p class="text-xs font-semibold text-muted">
+              <p class="text-[11px] font-semibold text-muted leading-relaxed">
                 Pick a document from the grid to chat with exact page citations or feed its domain knowledge into the 4-agent content pipeline.
               </p>
             </aside>
@@ -541,103 +1412,107 @@
         <!-- ====================================================================== -->
         <!-- WORKSPACE 3: LIVE FACT-CHECK & NEWS RADAR                             -->
         <!-- ====================================================================== -->
-        <section id="workspace-live" class="hidden space-y-6">
-          <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-4">
-            <h3 class="text-xl font-black flex items-center gap-2">
-              <span class="material-symbols-outlined text-purple">manage_search</span>
-              Search Live Real-Time Feeds & Cross-Verify
-            </h3>
-            <p class="text-xs font-bold text-muted">
-              Fetches live articles across international feeds, applies freshness exponential decay, and builds a multi-source consensus matrix.
+        <section id="workspace-live" class="hidden space-y-5">
+          <div class="border-2 border-ink bg-card p-5 sm:p-6 shadow-brutal space-y-4">
+            <div class="border-b-2 border-ink pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-violet">Cross-Source Verification</p>
+                <h3 class="text-xl sm:text-2xl font-black flex items-center gap-2 mt-0.5">
+                  <span class="material-symbols-outlined text-forge">manage_search</span>
+                  Live Fact-Check &amp; News Radar
+                </h3>
+              </div>
+              <span class="border border-ink bg-violetSoft text-violet px-2.5 py-0.5 text-[10px] font-black uppercase">Exponential Freshness Decay</span>
+            </div>
+            <p class="text-xs font-semibold text-muted">
+              Fetches live articles across international feeds, scores freshness decay, and builds a multi-source consensus matrix.
             </p>
-            <div class="flex flex-col md:flex-row gap-3">
+            <div class="flex flex-col md:flex-row gap-2.5">
               <input 
                 id="live-query-input" 
                 type="text" 
                 placeholder="e.g. DeepSeek open source models, Federal Reserve interest rates, SpaceX launch" 
-                class="flex-1 border-4 border-ink p-3 font-bold text-base focus:outline-none focus:ring-2 focus:ring-yellow shadow-sm-brutal bg-paper"
+                class="flex-1 border-2 border-ink px-3 py-2.5 font-bold text-sm focus:outline-none focus:border-forge shadow-xs bg-paper"
                 value="Artificial Intelligence regulatory developments"
               />
-              <button id="live-search-btn" class="press border-4 border-ink bg-forge text-white hover:bg-forge/90 px-6 py-3 font-black text-base shadow-brutal flex items-center justify-center gap-2 shrink-0">
-                <span class="material-symbols-outlined">search</span> Verify & Generate
+              <button id="live-search-btn" class="press border-2 border-ink bg-forge text-white hover:bg-forge/90 px-5 py-2.5 font-black text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 shrink-0">
+                <span class="material-symbols-outlined text-base">search</span> Verify &amp; Generate
               </button>
             </div>
-            <!-- Quick Chips -->
-            <div class="flex flex-wrap items-center gap-2 pt-2">
-              <span class="text-xs font-black text-muted uppercase">Quick Scenarios:</span>
-              <button class="quick-query-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white">Quantum Computing breakthroughs</button>
-              <button class="quick-query-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white">NVIDIA AI chip developments</button>
-              <button class="quick-query-chip border-2 border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white">Global Renewable Energy capacity 2025</button>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] font-black text-muted uppercase mr-1">Scenarios:</span>
+              <button class="quick-query-chip border border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white transition">Quantum Computing breakthroughs</button>
+              <button class="quick-query-chip border border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white transition">NVIDIA AI chip developments</button>
+              <button class="quick-query-chip border border-ink bg-soft px-2.5 py-1 text-xs font-bold hover:bg-forge hover:text-white transition">Global Renewable Energy capacity 2025</button>
             </div>
           </div>
 
           <!-- Loading State -->
-          <div id="live-rag-loading" class="hidden border-4 border-ink bg-forgeSoft p-8 text-center shadow-brutal space-y-3">
-            <div class="inline-block animate-spin h-10 w-10 border-4 border-ink border-t-transparent rounded-full"></div>
-            <p class="text-base font-black">Ingesting live RSS streams, applying time-decay scoring, and verifying claims...</p>
+          <div id="live-rag-loading" class="hidden border-2 border-ink bg-forgeSoft p-6 text-center shadow-xs space-y-2.5">
+            <div class="inline-block animate-spin h-8 w-8 border-4 border-ink border-t-transparent rounded-full"></div>
+            <p class="text-sm font-black">Ingesting live RSS streams, applying time-decay scoring, and verifying claims...</p>
           </div>
 
           <!-- Live RAG Results -->
-          <div id="live-rag-results" class="hidden space-y-6">
-            <!-- Metrics Bar -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div class="border-4 border-ink bg-card p-4 shadow-sm-brutal">
-                <p class="text-xs font-black text-muted uppercase">Articles Ingested</p>
+          <div id="live-rag-results" class="hidden space-y-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+              <div class="border-2 border-ink bg-card p-3.5 shadow-xs">
+                <p class="text-[10px] font-black text-muted uppercase">Articles Ingested</p>
                 <p id="metric-ingested" class="text-2xl font-black mt-1">0</p>
               </div>
-              <div class="border-4 border-ink bg-card p-4 shadow-sm-brutal">
-                <p class="text-xs font-black text-muted uppercase">Avg Freshness</p>
+              <div class="border-2 border-ink bg-card p-3.5 shadow-xs">
+                <p class="text-[10px] font-black text-muted uppercase">Avg Freshness</p>
                 <p id="metric-freshness" class="text-2xl font-black mt-1">0.0%</p>
               </div>
-              <div class="border-4 border-ink bg-card p-4 shadow-sm-brutal">
-                <p class="text-xs font-black text-muted uppercase">Multi-Source Verified</p>
+              <div class="border-2 border-ink bg-card p-3.5 shadow-xs">
+                <p class="text-[10px] font-black text-muted uppercase">Multi-Source Verified</p>
                 <p id="metric-verified" class="text-2xl font-black text-success mt-1">0/0</p>
               </div>
-              <div class="border-4 border-ink bg-card p-4 shadow-sm-brutal">
-                <p class="text-xs font-black text-muted uppercase">Guardrail Status</p>
-                <p id="metric-guard" class="text-sm font-black text-purple mt-2 flex items-center gap-1">
+              <div class="border-2 border-ink bg-card p-3.5 shadow-xs">
+                <p class="text-[10px] font-black text-muted uppercase">Guardrail Status</p>
+                <p id="metric-guard" class="text-xs font-black text-purple mt-2 flex items-center gap-1">
                   <span class="material-symbols-outlined text-sm">verified_user</span> Protected
                 </p>
               </div>
             </div>
 
-            <!-- Verified Claims Matrix -->
-            <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-4">
-              <h4 class="text-lg font-black flex items-center gap-2">
+            <div class="border-2 border-ink bg-card p-5 shadow-xs space-y-3">
+              <h4 class="text-base font-black flex items-center gap-2 border-b border-ink/20 pb-2">
                 <span class="material-symbols-outlined text-success">fact_check</span>
                 Cross-Source Corroboration Matrix (&ge; 2 Independent Domains)
               </h4>
-              <div id="claims-matrix" class="space-y-3"></div>
+              <div id="claims-matrix" class="space-y-2.5"></div>
             </div>
 
-            <!-- Grounded Synthesis -->
-            <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-4 border-ink pb-3 gap-2">
-                <h4 class="text-lg font-black flex items-center gap-2">
+            <div class="border-2 border-ink bg-card p-5 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-ink pb-2.5 gap-2">
+                <h4 class="text-base font-black flex items-center gap-2">
                   <span class="material-symbols-outlined text-purple">article</span>
                   Grounded Intelligence Synthesis
                 </h4>
-                <span class="px-3 py-1 bg-forge text-white border-2 border-ink text-xs font-black self-start sm:self-auto">Strict Citation Mode</span>
+                <span class="px-2.5 py-0.5 bg-forge text-white border border-ink text-[10px] font-black uppercase self-start sm:self-auto">Strict Citation Mode</span>
               </div>
 
-              <!-- Live RAG Quick Repurpose Action Bar -->
-              <div class="border-4 border-ink bg-purple/10 p-4 shadow-sm-brutal flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="border-2 border-ink bg-violetSoft/60 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                  <span class="px-2 py-0.5 bg-purple text-white border border-ink text-xs font-black">CREATOR STUDIO</span>
-                  <p class="text-xs font-bold text-ink mt-0.5">Transform verified facts into viral creator formats:</p>
+                  <span class="px-2 py-0.5 bg-violet text-white border border-ink text-[10px] font-black uppercase">Repurpose</span>
+                  <p class="text-xs font-bold text-ink mt-1">Transform verified facts into creator formats:</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-yellow px-3 py-1.5 text-xs font-black shadow-sm-brutal flex items-center gap-1" data-format="linkedin_post" data-source="live-rag">
-                    <span class="material-symbols-outlined text-sm">post_add</span> LinkedIn Post
+                <div class="flex flex-wrap gap-1.5">
+                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-amberSoft px-2.5 py-1.5 text-xs font-black shadow-xs flex items-center gap-1" data-format="linkedin_post" data-source="live-rag">
+                    <span class="material-symbols-outlined text-sm">post_add</span> LinkedIn
                   </button>
-                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-yellow px-3 py-1.5 text-xs font-black shadow-sm-brutal flex items-center gap-1" data-format="carousel_slides" data-source="live-rag">
-                    <span class="material-symbols-outlined text-sm">view_carousel</span> Carousel Slides
+                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-amberSoft px-2.5 py-1.5 text-xs font-black shadow-xs flex items-center gap-1" data-format="carousel_slides" data-source="live-rag">
+                    <span class="material-symbols-outlined text-sm">view_carousel</span> Carousel
                   </button>
-                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-yellow px-3 py-1.5 text-xs font-black shadow-sm-brutal flex items-center gap-1" data-format="viral_reel_script" data-source="live-rag">
+                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-amberSoft px-2.5 py-1.5 text-xs font-black shadow-xs flex items-center gap-1" data-format="viral_reel_script" data-source="live-rag">
                     <span class="material-symbols-outlined text-sm">videocam</span> Reel Script
                   </button>
-                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-yellow px-3 py-1.5 text-xs font-black shadow-sm-brutal flex items-center gap-1" data-format="infometry_blog" data-source="live-rag">
-                    <span class="material-symbols-outlined text-sm">feed</span> Infometry Blog
+                  <button class="repurpose-btn press border-2 border-ink bg-card hover:bg-amberSoft px-2.5 py-1.5 text-xs font-black shadow-xs flex items-center gap-1" data-format="infometry_blog" data-source="live-rag">
+                    <span class="material-symbols-outlined text-sm">feed</span> Blog
+                  </button>
+                  <button id="live-rag-reel-btn" class="press border-2 border-ink bg-forge text-white hover:bg-ink px-2.5 py-1.5 text-xs font-black shadow-xs flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">movie</span> 60s Audio Reel
                   </button>
                 </div>
               </div>
@@ -645,9 +1520,8 @@
               <div id="rag-answer-content" class="prose max-w-none text-sm md:text-base leading-relaxed space-y-4 text-ink"></div>
             </div>
 
-            <!-- Citations Grid -->
-            <div class="border-4 border-ink bg-card p-6 shadow-brutal space-y-4">
-              <h4 class="text-lg font-black flex items-center gap-2">
+            <div class="border-2 border-ink bg-card p-5 shadow-xs space-y-3">
+              <h4 class="text-base font-black flex items-center gap-2 border-b border-ink/20 pb-2">
                 <span class="material-symbols-outlined text-muted">format_quote</span>
                 Corroborating Primary Sources
               </h4>
@@ -664,18 +1538,21 @@
 
   <!-- Shared Creator Studio Modal -->
   <div id="creator-modal" class="hidden fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4">
-    <div class="border-4 border-ink bg-card w-full max-w-4xl max-h-[90vh] shadow-brutal flex flex-col">
-      <div class="border-b-4 border-ink p-4 bg-yellow flex flex-wrap items-center justify-between gap-2">
+    <div class="border-2 border-ink bg-card w-full max-w-4xl max-h-[90vh] shadow-brutal flex flex-col">
+      <div class="border-b-2 border-ink p-3.5 sm:p-4 bg-amberSoft flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined font-black">draw</span>
-          <h4 id="creator-modal-title" class="text-lg font-black">Creator Studio Export</h4>
+          <span class="material-symbols-outlined font-black text-forge">draw</span>
+          <h4 id="creator-modal-title" class="text-base sm:text-lg font-black">Creator Studio Export</h4>
         </div>
         <div class="flex items-center gap-2">
           <div id="modal-view-switcher" class="flex border-2 border-ink bg-paper shadow-xs">
             <button id="modal-view-formatted-btn" class="px-2.5 py-1 text-xs font-black bg-purple text-white">Formatted</button>
-            <button id="modal-view-raw-btn" class="px-2.5 py-1 text-xs font-black bg-paper text-ink hover:bg-yellow">Raw</button>
+            <button id="modal-view-raw-btn" class="px-2.5 py-1 text-xs font-black bg-paper text-ink hover:bg-soft">Raw</button>
           </div>
-          <button id="creator-copy-btn" class="press border-2 border-ink bg-card hover:bg-soft px-3 py-1 text-xs font-black shadow-sm-brutal flex items-center gap-1">
+          <button id="creator-modal-save-btn" class="press border-2 border-ink bg-white hover:bg-amber px-3 py-1 text-xs font-black shadow-xs flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm text-forge">bookmark_add</span> Save (7d)
+          </button>
+          <button id="creator-copy-btn" class="press border-2 border-ink bg-card hover:bg-soft px-3 py-1 text-xs font-black shadow-xs flex items-center gap-1">
             <span class="material-symbols-outlined text-sm">content_copy</span> Copy
           </button>
           <button id="creator-modal-close" class="press border-2 border-ink bg-danger text-white hover:bg-dangerSoft hover:text-ink px-2.5 py-1 text-xs font-black">
@@ -683,31 +1560,458 @@
           </button>
         </div>
       </div>
-      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
         <div id="creator-slides-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        <div id="creator-text-view" class="border-4 border-ink p-6 bg-paper text-sm md:text-base leading-relaxed shadow-sm-brutal space-y-4"></div>
-        <textarea id="creator-raw-view" readonly class="hidden w-full h-96 border-4 border-ink p-4 bg-card font-mono text-xs shadow-sm-brutal focus:outline-none"></textarea>
+        <div id="creator-text-view" class="border-2 border-ink p-5 bg-paper text-sm md:text-base leading-relaxed shadow-xs space-y-4"></div>
+        <textarea id="creator-raw-view" readonly class="hidden w-full h-96 border-2 border-ink p-4 bg-card font-mono text-xs shadow-xs focus:outline-none"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Autopost Modal -->
+  <div id="collection-schedule-modal" class="hidden fixed inset-0 z-50 bg-ink/70 flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-ink shadow-brutal max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-ink pb-3">
+        <div>
+          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">Explicit Autopost Confirmation</span>
+          <h3 id="schedule-modal-title" class="text-lg font-black mt-1">Schedule Instagram Autopost</h3>
+        </div>
+        <button id="schedule-modal-close" class="font-black text-2xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="schedule-datetime-input" class="block text-xs font-black uppercase mb-1">Publish Date &amp; Time (Local Time — Converted to UTC)</label>
+          <input id="schedule-datetime-input" type="datetime-local" class="w-full border-2 border-ink bg-paper p-2.5 text-sm font-bold" />
+        </div>
+        <div id="schedule-extra-fields" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="schedule-permission-status" class="block text-[10px] font-black uppercase text-muted mb-1">Content Permission / Rights</label>
+              <select id="schedule-permission-status" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                <option value="own_content" selected>Own Original Content (Allowed)</option>
+                <option value="granted">Creator Permission Granted (Allowed)</option>
+                <option value="pending">Permission Pending (Blocked)</option>
+              </select>
+            </div>
+            <div>
+              <label for="schedule-source-creator" class="block text-[10px] font-black uppercase text-muted mb-1">Source Creator (optional)</label>
+              <input id="schedule-source-creator" type="text" maxlength="120" placeholder="@creator or original" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold border border-ink/30 bg-paper p-2 cursor-pointer">
+            <input id="schedule-dry-run" type="checkbox" class="accent-forge" />
+            Validate only (Dry Run — tests Instagram processing without publishing)
+          </label>
+          <label class="flex items-center gap-2 text-xs font-bold border border-ink/30 bg-paper p-2 cursor-pointer">
+            <input id="schedule-require-confirm" type="checkbox" class="accent-forge" />
+            Require Telegram Confirm before local publishing
+          </label>
+          <div>
+            <label for="schedule-caption-input" class="block text-xs font-black uppercase mb-1">Instagram Caption &amp; Hashtags (max 2,200 chars)</label>
+            <textarea id="schedule-caption-input" rows="4" maxlength="2200" class="w-full border-2 border-ink bg-paper p-2.5 text-sm"></textarea>
+          </div>
+        </div>
+        <p id="schedule-modal-hint" class="border-2 border-ink/40 bg-amberSoft p-2.5 text-xs font-bold text-ink">
+          Kiln only schedules after you click <b>Confirm Schedule</b>. Reels route to Cloud when <code>CLOUD_SCHEDULING=true</code>; carousels use the local queue.
+        </p>
+        <p id="schedule-modal-error" class="hidden text-xs font-black text-danger"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t-2 border-ink">
+        <button id="schedule-modal-cancel" class="border-2 border-ink bg-white px-4 py-2 text-xs font-black">Cancel</button>
+        <button id="schedule-confirm-btn" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Confirm Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faceless Script -> 9:16 Reel Modal (v3) -->
+  <div id="faceless-reel-modal" class="hidden fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-card border-4 border-ink shadow-brutal max-w-4xl w-full max-h-[94vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-ink px-4 py-3 bg-amberSoft">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">Phase 2 · v3 Engine</span>
+          <h3 class="text-lg font-black">Faceless Script &rarr; 9:16 Reel (Bernard)</h3>
+        </div>
+        <button id="fl-close-btn" type="button" class="font-black text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-7">
+            <label for="fl-title" class="block text-[10px] font-black uppercase text-muted mb-1">Reel Title</label>
+            <input id="fl-title" type="text" maxlength="140" placeholder="e.g. Why Most AI Wrappers Die in 6 Months" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="fl-handle" class="block text-[10px] font-black uppercase text-muted mb-1">Page Handle Watermark</label>
+            <input id="fl-handle" type="text" maxlength="48" placeholder="@kilnstudio" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
+          </div>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <label for="fl-script" class="text-[10px] font-black uppercase text-muted">Spoken Script (supports [friendly], [dramatic], [enigmatic] — stripped from captions)</label>
+            <span id="fl-estimate" class="text-[11px] font-black text-ink bg-paper border border-ink px-2 py-0.5">0 words · ~0.0s</span>
+          </div>
+          <textarea id="fl-script" rows="5" placeholder="[friendly] Nobody talks about this part of building local AI workflows..." class="w-full border-2 border-ink bg-paper p-2.5 text-xs leading-relaxed"></textarea>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label for="fl-voice" class="block text-[10px] font-black uppercase text-muted mb-1">Voice</label>
+            <select id="fl-voice" class="vf-voice-select w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+              <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · British Deep</option>
+            </select>
+          </div>
+          <div>
+            <label for="fl-speed" class="block text-[10px] font-black uppercase text-muted mb-1">Speed</label>
+            <select id="fl-speed" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+              <option value="0.9">0.9x Calm</option>
+              <option value="1.0" selected>1.0x Natural</option>
+              <option value="1.1">1.1x Snappy</option>
+              <option value="1.2">1.2x Fast</option>
+            </select>
+          </div>
+          <div>
+            <label for="fl-caption-style" class="block text-[10px] font-black uppercase text-muted mb-1">Caption Style</label>
+            <select id="fl-caption-style" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+              <option value="pop_highlight" selected>Pop Highlight</option>
+              <option value="auto">Auto (Hook Center -> Pop)</option>
+              <option value="karaoke_fill">Karaoke Fill</option>
+              <option value="clean_bottom">Clean Bottom</option>
+              <option value="bold_center">Bold Center</option>
+            </select>
+          </div>
+          <div>
+            <label for="fl-caption-color" class="block text-[10px] font-black uppercase text-muted mb-1">Accent Color</label>
+            <input id="fl-caption-color" type="color" value="#FFD400" class="w-full h-[34px] border-2 border-ink bg-paper p-0.5 cursor-pointer" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <div class="sm:col-span-5">
+            <label for="fl-caption-y" class="flex justify-between text-[10px] font-black uppercase text-muted mb-1">
+              <span>Caption Vertical Position</span><span id="fl-caption-y-val">67%</span>
+            </label>
+            <input id="fl-caption-y" type="range" min="16" max="78" value="67" class="w-full accent-forge" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="fl-bg-mode" class="block text-[10px] font-black uppercase text-muted mb-1">Visual Background Mode</label>
+            <select id="fl-bg-mode" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+              <option value="ambient_loop" selected>Generative Loop Library</option>
+              <option value="flat_vector">Flat Vector Explainer (Cosy Room)</option>
+              <option value="stick_figure">Stick Figure Cartoon (Sky &amp; Bubbles)</option>
+              <option value="ambient_gradient">Smooth Ambient Gradient</option>
+              <option value="uploaded_broll">Upload Silent B-Roll</option>
+              <option value="carousel_slides">Saved Carousel Slides</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="fl-renderer" class="block text-[10px] font-black uppercase text-muted mb-1">Engine</label>
+            <select id="fl-renderer" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+              <option value="ffmpeg" selected>FFmpeg (Fast)</option>
+              <option value="remotion">Remotion (Beta)</option>
+            </select>
+          </div>
+        </div>
+        <div id="fl-bg-loop-panel" class="space-y-1.5">
+          <span class="block text-[10px] font-black uppercase text-muted">Choose Ambient 9:16 Loop Preset</span>
+          <div id="fl-bg-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+        </div>
+        <div id="fl-bg-broll-panel" class="hidden border-2 border-dashed border-ink bg-paper p-3">
+          <label for="fl-broll-file" class="block text-xs font-black mb-1">Upload Silent B-Roll / Visual Video (MP4 / MOV / WebM)</label>
+          <input id="fl-broll-file" type="file" accept="video/*" class="text-xs font-bold" />
+        </div>
+        <div id="fl-bg-carousel-panel" class="hidden border-2 border-ink bg-paper p-3">
+          <label for="fl-carousel-asset" class="block text-xs font-black mb-1">Pick Saved Carousel Deck from Collection Vault</label>
+          <select id="fl-carousel-asset" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold"></select>
+        </div>
+        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 text-xs font-bold text-ink">
+          2D Cartoon Skill Mode: Automatically animates an expressive 1080×1920 cartoon explainer scene synced to Bernard&apos;s narration + your captions.
+        </div>
+        <div id="fl-progress-wrap" class="hidden border-2 border-ink bg-paper p-3 space-y-1.5">
+          <div class="w-full h-3 border border-ink bg-white overflow-hidden">
+            <div id="fl-progress-fill" class="h-full bg-forge transition-all" style="width:0%"></div>
+          </div>
+          <p id="fl-progress-label" class="text-xs font-black text-ink">Queued…</p>
+        </div>
+        <div id="fl-result-wrap" class="hidden border-2 border-ink bg-amberSoft/40 p-3 space-y-2"></div>
+        <p id="fl-error" class="hidden text-xs font-black text-danger"></p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t-4 border-ink px-4 py-3 bg-paper">
+        <span class="text-[11px] font-bold text-muted">Audio caches locally so caption/background re-renders cost $0 extra TTS calls.</span>
+        <div class="flex gap-2">
+          <button id="fl-cancel-btn" type="button" class="border-2 border-ink bg-white px-4 py-2 text-xs font-black">Close</button>
+          <button id="fl-render-btn" type="button" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Render 9:16 Faceless Reel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reel & Clip Editing Studio Modal -->
+  <div id="clip-editor-modal" class="hidden fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-card border-4 border-ink shadow-brutal max-w-6xl w-full max-h-[94vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-ink px-4 py-3 bg-forgeSoft">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2 py-0.5 bg-ink text-white text-[10px] font-black uppercase">Short-Form Studio</span>
+          <h3 id="clip-edit-modal-heading" class="text-lg font-black">Reel &amp; Captions Editor</h3>
+          <span id="clip-edit-duration-pill" class="border border-ink bg-white px-2 py-0.5 text-[11px] font-black">0.0s output</span>
+        </div>
+        <button id="clip-edit-close" class="font-black text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Column: Live 9:16 Preview Stage & Visual Trim Transport -->
+        <div class="lg:col-span-5 border-b-4 lg:border-b-0 lg:border-r-4 border-ink bg-paper p-4 flex flex-col items-center gap-3">
+          <div class="w-full max-w-[260px] aspect-[9/16] border-4 border-ink bg-black relative overflow-hidden shadow-xs">
+            <video id="clip-edit-preview" class="w-full h-full object-contain" controls preload="metadata"></video>
+            <!-- Live CSS Overlay Guide Mockup -->
+            <div id="clip-edit-mockup-layer" class="hidden pointer-events-none absolute inset-0">
+              <div id="clip-mockup-progress" class="hidden absolute top-0 left-0 right-0 h-1 bg-amber"></div>
+              <div id="clip-mockup-title-top" class="absolute left-3 right-3 bg-black/80 px-2.5 py-1 text-center text-white font-black leading-tight rounded-sm" style="top:12.5%"></div>
+              <div id="clip-mockup-handle" class="hidden absolute left-1/2 -translate-x-1/2 w-fit bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white/90 rounded-sm" style="top:21%"></div>
+              <div id="clip-mockup-caption-slot" class="absolute left-[9%] right-[12%] text-center font-black leading-tight" style="top:76%;transform:translateY(-100%)"></div>
+              <div id="clip-mockup-title-bottom" class="hidden absolute left-3 right-3 bg-black/80 px-2.5 py-1 text-center text-white font-black leading-tight rounded-sm" style="bottom:30%"></div>
+            </div>
+          </div>
+
+          <div class="w-full border-2 border-ink bg-white p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-black">
+              <span id="clip-edit-playhead-readout">Playhead: 0:00.0</span>
+              <label class="flex items-center gap-1 cursor-pointer text-[10px] uppercase text-muted">
+                <input id="clip-edit-live-preview-toggle" type="checkbox" class="accent-forge" /> Live Style Guide
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="clip-edit-mark-start" type="button" class="border border-ink bg-paper hover:bg-soft px-2 py-1 text-[11px] font-black">Mark Start</button>
+              <button id="clip-edit-mark-end" type="button" class="border border-ink bg-paper hover:bg-soft px-2 py-1 text-[11px] font-black">Mark End</button>
+              <button id="clip-edit-reset-trim" type="button" class="border border-ink bg-white hover:bg-soft px-2 py-1 text-[11px] font-black">Full Span</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div>
+                <label for="clip-edit-trim-start" class="block text-[10px] font-black uppercase text-muted mb-0.5">Trim Start (s)</label>
+                <input id="clip-edit-trim-start" type="number" min="0" step="0.2" value="0" class="w-full border border-ink bg-paper px-2 py-1 text-xs font-bold" />
+              </div>
+              <div>
+                <label for="clip-edit-trim-end" class="block text-[10px] font-black uppercase text-muted mb-0.5">Trim End (s)</label>
+                <input id="clip-edit-trim-end" type="number" min="1" step="0.2" placeholder="End" class="w-full border border-ink bg-paper px-2 py-1 text-xs font-bold" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Tabbed Studio Inspector -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap border-b-2 border-ink bg-paper px-4 pt-2 gap-1.5">
+            <button type="button" class="studio-tab-btn border-2 border-b-0 border-ink bg-card px-3 py-1.5 text-xs font-black" data-studio-tab="captions">Captions &amp; Cues</button>
+            <button type="button" class="studio-tab-btn border-2 border-b-0 border-ink bg-soft px-3 py-1.5 text-xs font-black text-muted" data-studio-tab="look">Framing &amp; Look</button>
+            <button type="button" class="studio-tab-btn border-2 border-b-0 border-ink bg-soft px-3 py-1.5 text-xs font-black text-muted" data-studio-tab="brand">Title &amp; Brand</button>
+            <button type="button" class="studio-tab-btn border-2 border-b-0 border-ink bg-soft px-3 py-1.5 text-xs font-black text-muted" data-studio-tab="post">Speed &amp; Post</button>
+          </div>
+
+          <div class="p-4 space-y-4 overflow-y-auto flex-1">
+            <!-- Studio Tab 1: Captions & Cues -->
+            <div class="studio-tab-panel space-y-3" data-studio-panel="captions">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-muted">Pick Caption Preset</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-black uppercase text-muted">Highlight Color:</span>
+                  <div id="clip-edit-color-swatches" class="flex items-center gap-1"></div>
+                  <input id="clip-edit-caption-style" type="hidden" value="highlight" />
+                  <input id="clip-edit-caption-color" type="hidden" value="#FFE820" />
+                </div>
+              </div>
+              <div id="clip-edit-caption-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                  <label for="clip-edit-caption-pos" class="block text-[10px] font-black uppercase text-muted mb-1">Position Preset</label>
+                  <select id="clip-edit-caption-pos" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                    <option value="bottom">Reels Lower-Third</option>
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="clip-edit-caption-y" class="text-[10px] font-black uppercase text-muted">Vertical Position</label>
+                    <span id="clip-edit-caption-y-label" class="text-[10px] font-black text-ink">67%</span>
+                  </div>
+                  <input id="clip-edit-caption-y" type="range" min="16" max="78" step="1" value="67" class="w-full accent-forge cursor-pointer mt-2" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="clip-edit-caption-size" class="text-[10px] font-black uppercase text-muted">Caption Font Size</label>
+                    <span id="clip-edit-caption-size-label" class="text-[10px] font-black text-ink">64px</span>
+                  </div>
+                  <input id="clip-edit-caption-size" type="range" min="46" max="88" step="2" value="64" class="w-full accent-forge cursor-pointer mt-2" />
+                </div>
+              </div>
+
+              <div class="border-t-2 border-ink/20 pt-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-black uppercase tracking-wider text-muted">Spoken Caption Cues (click ▶ to jump video)</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button id="clip-edit-transcribe-btn" type="button" class="border border-ink bg-amberSoft hover:bg-amber px-2 py-1 text-[11px] font-black">Auto-Transcribe Cues</button>
+                    <button id="clip-edit-add-cue" type="button" class="border border-ink bg-white hover:bg-soft px-2 py-1 text-[11px] font-black">+ Add Cue</button>
+                    <button id="clip-edit-toggle-raw" type="button" class="border border-ink bg-paper hover:bg-soft px-2 py-1 text-[11px] font-black">Raw Text Mode</button>
+                  </div>
+                </div>
+                <div id="clip-edit-cue-rows" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+                <textarea id="clip-edit-subtitles" rows="6" class="hidden w-full border-2 border-ink bg-paper p-2 font-mono text-[11px]" placeholder="[0.00 - 2.20] Edit your spoken caption line here"></textarea>
+              </div>
+            </div>
+
+            <!-- Studio Tab 2: Framing & Look -->
+            <div class="studio-tab-panel hidden space-y-3" data-studio-panel="look">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="clip-edit-layout" class="block text-[10px] font-black uppercase text-muted mb-1">9:16 Framing &amp; Face Tracking</label>
+                  <select id="clip-edit-layout" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                    <option value="blur">Blur background (9:16)</option>
+                    <option value="face_crop">Face-Track Crop (AI Full 9:16)</option>
+                    <option value="crop">Center crop (Full 9:16)</option>
+                  </select>
+                  <p class="mt-1 text-[10px] text-muted">Face-Track scans speaker movement and smoothly pans the 9:16 crop onto their face.</p>
+                </div>
+                <div>
+                  <label for="clip-edit-template" class="block text-[10px] font-black uppercase text-muted mb-1">Reel Layout Template</label>
+                  <select id="clip-edit-template" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                    <option value="viral_pop">1. Viral Reel Pop</option>
+                    <option value="cinematic_letterbox">2. Cinematic Letterbox</option>
+                    <option value="podcast_card">3. Creator Studio Card</option>
+                    <option value="kinetic_zoom">4. Fast Cut / Kinetic</option>
+                    <option value="clean_minimal">5. Clean Minimal</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="clip-edit-filter" class="block text-[10px] font-black uppercase text-muted mb-1">Color Grade / Filter Preset</label>
+                <select id="clip-edit-filter" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                  <option value="none">Template Default</option>
+                  <option value="vibrant">Vibrant Pop</option>
+                  <option value="warm_cinema">Warm Cinema</option>
+                  <option value="cool_tech">Cool Tech</option>
+                  <option value="high_contrast">Punchy Contrast</option>
+                  <option value="crisp_bw">Crisp B&amp;W</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs font-bold">
+                <label class="flex items-center gap-2 border border-ink/30 bg-paper p-2"><input id="clip-edit-progress-bar" type="checkbox" class="accent-forge" /> Top Progress Bar</label>
+                <label class="flex items-center gap-2 border border-ink/30 bg-paper p-2"><input id="clip-edit-norm-audio" type="checkbox" checked class="accent-forge" /> Loudness Boost (-14 LUFS)</label>
+                <label class="flex items-center gap-2 border border-ink/30 bg-paper p-2"><input id="clip-edit-color-boost" type="checkbox" checked class="accent-forge" /> Template Color Pop</label>
+                <label class="flex items-center gap-2 border border-ink/30 bg-paper p-2"><input id="clip-edit-fade-transitions" type="checkbox" checked class="accent-forge" /> Smooth In/Out Fades</label>
+                <label class="flex items-center gap-2 border border-ink/30 bg-paper p-2"><input id="clip-edit-center" type="checkbox" checked class="accent-forge" /> Center Foreground Subject</label>
+              </div>
+            </div>
+
+            <!-- Studio Tab 3: Title & Brand -->
+            <div class="studio-tab-panel hidden space-y-3" data-studio-panel="brand">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="clip-edit-title" class="text-[10px] font-black uppercase text-muted">On-Video Title Banner</label>
+                    <button id="clip-edit-gen-hooks-btn" type="button" class="border border-ink bg-amberSoft hover:bg-amber px-1.5 py-0.5 text-[10px] font-black">10 Viral Hooks</button>
+                  </div>
+                  <input id="clip-edit-title" type="text" maxlength="140" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+                </div>
+                <div>
+                  <label for="clip-edit-handle" class="block text-[10px] font-black uppercase text-muted mb-1">Page Name / IG Handle Watermark</label>
+                  <input id="clip-edit-handle" type="text" maxlength="48" placeholder="@yourpage" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold" />
+                </div>
+              </div>
+              <div id="clip-edit-hooks-suggestions" class="hidden border border-ink/30 bg-paper p-2.5 space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="clip-edit-title-pos" class="block text-[10px] font-black uppercase text-muted mb-1">Title Placement</label>
+                  <select id="clip-edit-title-pos" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                    <option value="top">Top of Video</option>
+                    <option value="bottom">Bottom of Video</option>
+                    <option value="none">Off</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="clip-edit-title-font" class="block text-[10px] font-black uppercase text-muted mb-1">Title Font</label>
+                  <select id="clip-edit-title-font" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                    <option value="impact">Impact Bold (Viral Reel)</option>
+                    <option value="arial_black">Arial Black Heavy</option>
+                    <option value="segoe_bold">Segoe UI Bold (Modern)</option>
+                    <option value="georgia_bold">Georgia Serif Bold</option>
+                    <option value="consolas_bold">Consolas Mono Bold</option>
+                    <option value="nirmala">Nirmala UI (Hindi / Bilingual)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="clip-edit-title-size" class="text-[10px] font-black uppercase text-muted">Title Size</label>
+                    <span id="clip-edit-title-size-label" class="text-[10px] font-black text-ink">44px</span>
+                  </div>
+                  <input id="clip-edit-title-size" type="range" min="28" max="64" step="2" value="44" class="w-full accent-forge cursor-pointer mt-2" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Studio Tab 4: Speed & Post -->
+            <div class="studio-tab-panel hidden space-y-3" data-studio-panel="post">
+              <div>
+                <label for="clip-edit-speed" class="block text-[10px] font-black uppercase text-muted mb-1">Playback Pacing Speed</label>
+                <select id="clip-edit-speed" class="w-full border-2 border-ink bg-paper p-2 text-xs font-bold">
+                  <option value="1">1.0x (Original)</option>
+                  <option value="1.1">1.1x (Snappy Reel)</option>
+                  <option value="1.15">1.15x (Fast)</option>
+                  <option value="1.25">1.25x (Rapid)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="clip-edit-social-caption" class="text-[10px] font-black uppercase text-muted">Instagram / Social Post Caption</label>
+                  <button id="clip-edit-humanize-btn" type="button" class="border border-ink bg-white hover:bg-amberSoft px-2 py-0.5 text-[10px] font-black">Humanize Caption</button>
+                </div>
+                <textarea id="clip-edit-social-caption" rows="4" maxlength="2200" class="w-full border-2 border-ink bg-paper p-2 text-xs"></textarea>
+              </div>
+              <div class="border-2 border-ink/40 bg-paper p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-black uppercase tracking-wider text-forge">VoiceFinder AI Voiceover Dub (Bernard Default)</span>
+                  <select id="clip-edit-vo-voice" class="vf-voice-select border border-ink bg-white px-2 py-1 text-[11px] font-bold">
+                    <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard (British Deep Male)</option>
+                  </select>
+                </div>
+                <textarea id="clip-edit-vo-text" rows="2" placeholder="Paste script to narrate with Bernard (supports [friendly], [enigmatic], [dramatic])…" class="w-full border border-ink bg-white p-2 text-xs"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+                    <input id="clip-edit-vo-replace" type="checkbox" checked class="accent-forge" /> Replace clip audio track
+                  </label>
+                  <button id="clip-edit-vo-btn" type="button" class="press border-2 border-ink bg-ink text-white hover:bg-forge px-3 py-1 text-[11px] font-black">Dub Voiceover onto Clip</button>
+                </div>
+              </div>
+            </div>
+
+            <p id="clip-edit-error" class="hidden text-xs font-black text-danger"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t-4 border-ink px-4 py-3 bg-paper">
+        <span id="clip-edit-status" class="text-xs font-bold text-muted">Edit cues, framing, filters, or captions on the right, then render.</span>
+        <div class="flex gap-2">
+          <button id="clip-edit-cancel" class="border-2 border-ink bg-white px-4 py-2 text-xs font-black">Close</button>
+          <button id="clip-edit-save-btn" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Render Edited Clip</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Shared Settings Modal -->
   <div id="modal" class="hidden fixed inset-0 z-50 bg-ink/55 p-4 items-center justify-center">
-    <div class="bg-card border-4 border-ink shadow-brutal max-w-md w-full p-6">
-      <div class="flex justify-between gap-4 border-b-4 border-ink pb-3 mb-4">
-        <h3 id="modal-title" class="text-2xl font-black">Studio Settings</h3>
+    <div class="bg-card border-2 border-ink shadow-brutal max-w-md w-full p-5">
+      <div class="flex justify-between gap-4 border-b-2 border-ink pb-3 mb-4">
+        <h3 id="modal-title" class="text-xl font-black">Studio Settings</h3>
         <button id="modal-close" class="font-black text-2xl leading-none">&times;</button>
       </div>
-      <div id="modal-body" class="font-semibold text-muted space-y-3">
-        <p>KILN Studio v1.2.0 (Unified Intelligence & Creator Forge)</p>
-        <p class="text-xs">Security: AgentPrahari guardrails enabled on all agent input & output streams.</p>
-        <p class="text-xs">LLM Engine: Prioritizing Groq Qwen 2.5 32B with fallback to Gemini 2.5 Flash and OpenRouter Llama 3.3 70B.</p>
+      <div id="modal-body" class="font-semibold text-muted space-y-3 text-sm">
+        <p>KILN Studio v1.2.0 (Unified Intelligence &amp; Creator Forge)</p>
+        <p class="text-xs">Security: AgentPrahari guardrails enabled on all agent input &amp; output streams.</p>
+        <p class="text-xs">LLM Engine: Local Qwen 3.5 4B with task-specific Gemini and Groq free-tier fallbacks.</p>
       </div>
     </div>
   </div>
 
   <!-- Shared Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-card border-4 border-ink shadow-brutal p-4 font-black"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-card border-2 border-ink shadow-brutal p-3.5 text-sm font-black"></div>
 
   <script type="module" src="/src/dashboard.js"></script>
 </body>
