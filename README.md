@@ -1,145 +1,232 @@
 # 🔥 KILN Studio
 
 <div align="center">
-  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="260" />
-  <h3>Local-First AI Creator Studio, Video-to-Reels Forge & Cited Intelligence Platform</h3>
-  <p><strong>Turn long videos, live news streams, and PDFs into verified writing, 1080px carousels, and captioned vertical Reels with $0 local-first defaults.</strong></p>
+  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="240" />
+  <h2>Stop juggling 6 tools. Start posting every day.</h2>
+  <p><strong>Kiln is the all-in-one AI studio for creators. Give it a topic, a PDF, or a long video, and it hands back verified content, animated Reels, ready-to-post carousels and a full posting schedule.</strong></p>
 
   <p>
-    <a href="https://kiln-studioai.vercel.app" target="_blank"><img src="https://img.shields.io/badge/Live%20App-kiln--studioai.vercel.app-FF5B22?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
+    <a href="https://kiln-studioai.vercel.app" target="_blank"><img src="https://img.shields.io/badge/Try%20Kiln-kiln--studioai.vercel.app-FF5B22?style=for-the-badge&logo=vercel&logoColor=white" alt="Try Kiln" /></a>
     <a href="https://pypi.org/project/agentprahari/" target="_blank"><img src="https://img.shields.io/badge/Security-AgentPrahari-7B61FF?style=for-the-badge&logo=pypi&logoColor=white" alt="AgentPrahari" /></a>
     <img src="https://img.shields.io/badge/Backend-FastAPI%20%7C%20SQLite-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/Frontend-Vite%20%7C%20Tailwind-000000?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
     <img src="https://img.shields.io/badge/Video-FFmpeg%20%2B%20Whisper-2563EB?style=for-the-badge" alt="FFmpeg + Whisper" />
-    <img src="https://img.shields.io/badge/VectorDB-Qdrant-DC2626?style=for-the-badge&logo=qdrant&logoColor=white" alt="Qdrant" />
   </p>
 
   <p>
-    <a href="https://kiln-studioai.vercel.app" target="_blank"><strong>Web App</strong></a> &nbsp;|&nbsp;
-    <a href="https://docmind-8qsv.onrender.com" target="_blank"><strong>API</strong></a> &nbsp;|&nbsp;
-    <a href="https://docmind-8qsv.onrender.com/docs" target="_blank"><strong>Swagger Docs (/docs)</strong></a>
+    <a href="https://kiln-studioai.vercel.app" target="_blank"><strong>Launch the App</strong></a> &nbsp;|&nbsp;
+    <a href="https://docmind-8qsv.onrender.com/docs" target="_blank"><strong>API Docs</strong></a> &nbsp;|&nbsp;
+    <a href="#quick-start"><strong>Run Locally</strong></a>
   </p>
 </div>
 
 ---
 
-## Table of Contents
+## 📑 Table of Contents
 
-- [Overview](#overview)
-- [Core Modules](#core-modules)
-  - [1. Two-Step AI Video-to-Reels Studio](#1-two-step-ai-video-to-reels-studio)
-  - [2. Autonomous 4-Agent Creator Forge & Repurposer](#2-autonomous-4-agent-creator-forge--repurposer)
-  - [3. Carousel Forge & 1080px Deck Exporter](#3-carousel-forge--1080px-deck-exporter)
-  - [4. Profile, 7-Day Collection Vault & Autopost Scheduler](#4-profile-7-day-collection-vault--autopost-scheduler)
-  - [5. Cited PDF Knowledge Base & Live News Radar](#5-cited-pdf-knowledge-base--live-news-radar)
-  - [6. Security & MCP Server](#6-security--mcp-server)
-- [Architecture & Project Structure](#architecture--project-structure)
-- [Local Setup & Running](#local-setup--running)
-- [Environment Configuration (Zero-Cost Mode)](#environment-configuration-zero-cost-mode)
-- [Testing & Verification](#testing--verification)
-- [API Reference](#api-reference)
-- [Author](#author)
-
----
-
-## Overview
-
-**KILN Studio** unifies research, writing, short-form video production, carousel design, and social publishing in one local-first workspace:
-
-- **Zero-cost local-first defaults**: Creator ideas, voice profiles, trend caches, content calendars, short clips, 7-day vault items, and scheduled posts live locally in SQLite (`data/kiln_creator.db`) and `data/kiln_media/`.
-- **Smart free-tier routing + local fallback**: Research, verification, drafting, and critique chain across Gemini, Groq, and local Ollama (`qwen3.5:4b`), while audio transcription prioritizes fast Groq `whisper-large-v3` with automatic local `faster-whisper` fallback.
-- **Explicit publishing control**: Saving to the 7-day Collection Vault or Content Calendar never auto-publishes; Instagram direct publishing and scheduled autoposts always require user confirmation.
-
----
-
-## Core Modules
-
-### 1. Two-Step AI Video-to-Reels Studio
-
-Upload a long horizontal or talking-head video and let Kiln find the best moments before cutting:
-
-- **Step 1 — Transcribe & Discover 5–6 Topics (`POST /api/creator/shorts/analyze`)**:
-  - Transcribes speech via `TRANSCRIBE_ORDER` (`groq,local` by default, using Groq `whisper-large-v3` with `faster-whisper` + 16 kHz FFmpeg WAV fallback).
-  - Samples long transcripts cleanly to propose 5–6 candidate moments across the beginning, middle, and end of the video with viral score, start/end timestamps, hook, and subtitle cue counts.
-- **Step 2 — Pick Clips, Customize Styling & Render (`POST /api/creator/shorts/render`)**:
-  - Check/uncheck the exact topics you want to cut and edit any clip's on-video title before rendering.
-  - **5 Reel Editing Templates**:
-    1. `viral_pop` — Blurred 9:16 backdrop, vibrant color pop, hook banner, white/gold captions
-    2. `cinematic_letterbox` — Dark studio frame bars, filmic contrast, lower pill captions
-    3. `podcast_card` — Creator studio card frame with amber top bar and dark-pill captions
-    4. `kinetic_zoom` — Full 9:16 center crop, `1.1x` snappy pacing, yellow bold Reel captions
-    5. `clean_minimal` — Natural framing with subtle fade transitions and crisp captions
-  - **Title Typography, Placement & Branding**:
-    - Selectable **Title Font** (`Impact Bold`, `Arial Black`, `Segoe UI Bold`, `Georgia Bold`, `Consolas Bold`, `Nirmala UI`) and **Title Font Size** slider (`28px`–`64px`) with dynamic multi-line wrapping.
-    - **Title Placement** (`Top of Video`, `Bottom of Video`, or `Off`), **Caption Placement** (`Bottom` recommended, `Center`, or `Top`), and persistent **Page Name / IG Handle** watermark (`@yourpage`).
-    - Automatic **Devanagari / Hindi font switching** (`Nirmala UI`) in both ASS captions and FFmpeg `drawtext` overlays when Devanagari script is detected.
-  - **Burned-In ASS Captions**: Automatically chunks speech into 3–5 word cues and burns them cleanly via FFmpeg `libass` (`Bold White Pop`, `Yellow Bold Reel`, `Dark Pill Box`, or `No Captions`).
-- **Non-Destructive Clip & Caption Editor (`POST /api/creator/shorts/{id}/edit`)**:
-  - Keeps raw extracted segments (`raw_path`) so you can adjust start/end trim, rewrite timestamped captions, swap templates, switch fonts/sizes, move title/caption positions, or change playback speed (`1.0x`–`1.25x`) in seconds without re-transcribing.
+1. [The problem every creator knows](#the-problem-every-creator-knows)
+2. [The Kiln answer](#the-kiln-answer)
+3. [Why creators switch to Kiln](#why-creators-switch-to-kiln)
+4. [Everything Kiln can do](#everything-kiln-can-do)
+   1. [Topic or Title → Animated Video with Voiceover](#f1)
+   2. [Long Video → Multiple Editable Reels (10 Caption Styles)](#f2)
+   3. [Autopost and Schedule Reels](#f3)
+   4. [PDF → 60-Second Animated Reel](#f4)
+   5. [Trending Topics from 5 Sources](#f5)
+   6. [Smart Content Calendar](#f6)
+   7. [Make Any Video Insta-Reel Ready](#f7)
+   8. [Decode Any YouTube Video, Reel or Short → Idea Bank](#f8)
+   9. [Verified Content in One Click, in Any Format](#f9)
+   10. [Topic → Carousel with 21 Templates → Post Directly](#f10)
+   11. [Automated Daily or Weekly Carousel Series](#f11)
+   12. [Humanized Voiceover for Any Video](#f12)
+   13. [Fact-Check Your Script or Content](#f13)
+5. [Built for trust, not AI slop](#built-for-trust-not-ai-slop)
+6. [Built to be cheap](#built-to-be-cheap)
+7. [Quick Start](#quick-start)
+8. [Use Kiln inside Claude, Cursor or any MCP client](#use-kiln-inside-claude-cursor-or-any-mcp-client)
+9. [FAQ](#faq)
+10. [Testing](#testing)
+11. [Roadmap](#roadmap)
+12. [Author](#author)
 
 ---
 
-### 2. Autonomous 4-Agent Creator Forge & Repurposer
+## The problem every creator knows
 
-Inside `dashboard.html` and `live_rag.html`, Kiln replaces generic ungrounded prompting with a supervised pipeline:
+You want to post daily. But a single Reel means:
 
-```text
-Topic + Audience + Tone (+ Optional PDF / Live News)
-   │
-   ▼
-1. Researcher Agent ──▶ Pulls live RSS / web streams & Qdrant PDF chunks
-   ▼
-2. Verifier Agent   ──▶ Cross-checks claims across >=2 independent domains
-   ▼
-3. Writer Agent     ──▶ Generates grounded, publication-ready drafts
-   ▼
-4. Critic / Editor  ──▶ Scores clarity/tone & triggers self-correction
+1. Hunting for something worth posting about
+2. Checking whether it's even true
+3. Writing the script
+4. Recording a voiceover (or showing your face)
+5. Editing, captioning and cropping to 9:16
+6. Designing the carousel in a separate app
+7. Writing the caption and hashtags
+8. Remembering to actually post it
+
+That's **8 steps across 6 apps** for one post. Most creators burn out at step 3.
+
+## The Kiln answer
+
+> **Pick a topic. Kiln does steps 1 to 8.**
+
+Kiln researches from trusted sources, **fact-checks** before it writes, creates the video or carousel, writes the caption and hashtags, and **posts it to your page on schedule**. You stay in control: nothing publishes without your confirmation.
+
+---
+
+## Why creators switch to Kiln
+
+| | The old way | With Kiln |
+| :--- | :--- | :--- |
+| **Finding ideas** | Scrolling for hours | A live **trending dashboard** from 5 sources, filtered to your niche |
+| **Getting facts right** | Hope for the best | **Trusted, verified content** from across the internet in one click |
+| **Making a video** | Camera, mic, editing timeline | Type a topic and get an **animated video with a human voiceover** |
+| **Repurposing long videos** | Hours of cutting | One long video becomes **multiple editable Reels** with 10 caption styles |
+| **Carousels** | Hand-aligning text boxes | Enter a topic and pick from **21 templates**, then post from Kiln |
+| **Staying consistent** | Missed days, random posting | **Smart content calendar** plus **autopost and scheduling** |
+| **Cost** | Six subscriptions | One studio, **near-$0 running cost** with free-tier and local defaults |
+
+---
+
+## Everything Kiln can do
+
+<a id="f1"></a>
+### 🎬 1. Topic or Title → Animated Video with Proper Voiceover
+Type a topic or paste a title. Kiln writes the script, narrates it in a natural human voice and renders a finished **1080×1920 animated video** with word-synced captions. No camera, no mic, no editing.
+
+- Two animation styles: **Flat Vector Explainer** and **Stick Figure Cartoon**
+- Natural human narration with expressive tones
+- Voiceovers are cached, so restyling captions or backgrounds doesn't cost you another voice generation
+
+<a id="f2"></a>
+### ✂️ 2. Long-Form Video → Multiple Editable Reels (10 Caption Styles)
+Drop in a YouTube link or upload a podcast, interview or tutorial. Kiln transcribes it, finds the strongest moments, and lets you choose which ones to cut.
+
+- **10 caption styles**: Classic, Highlight, Smash, Box, Push, Outline, Karaoke, Glow, Paper and Dark Box
+- Face-tracking 9:16 crop, five framing templates, custom fonts and your handle watermark
+- Every clip stays fully editable in the Clip Editor
+- **Also available from the Telegram bot**: send a link in chat, pick your topics and styles, and get finished Reels back in the conversation
+
+<a id="f3"></a>
+### 📅 3. Autopost and Schedule Reels to Your Page
+Finish a Reel, pick a time, and Kiln posts it to your Instagram page with an **auto-written caption and hashtags**.
+
+- Schedule Reels and carousels ahead of time
+- Pre-publish checks and a confirmation step, so nothing goes out by accident
+- A scheduled queue that clears itself once posts are live
+
+<a id="f4"></a>
+### 📄 4. PDF → 60-Second Animated Reel
+Turn a whitepaper, study guide or pitch deck into a short, shareable Reel. Kiln pulls out the core idea, writes a tight script, narrates it and renders it. You also get page-cited Q&A, notes and quizzes from the same PDF.
+
+<a id="f5"></a>
+### 📈 5. Trending Topics from 5 Sources, Right in Your Dashboard
+Pick any niche and see what's breaking out right now, with freshness labels so you never post stale news.
+
+**YouTube · Google Trends · Google News · Hacker News · GDELT**
+
+<a id="f6"></a>
+### 🗓️ 6. Smart Content Calendar
+Plan the week in seconds. **Fill My Week** drafts posts from your trending topics and your voice, and you can drag and drop to reschedule, approve drafts, and link finished Reels or carousels to each slot.
+
+<a id="f7"></a>
+### 📱 7. Make Any Video Insta-Reel Ready
+Got a clip you already filmed? One click gives you 9:16 formatting, loudness tuned for Instagram, captions, your watermark and a ready caption with hashtags.
+
+<a id="f8"></a>
+### 💡 8. Share Any YouTube Video, Reel or Short → Decode → Idea Bank
+Found something that's working for someone else? Paste the link or send it to the Telegram bot. Kiln pulls the transcript, breaks down the hook and the angle, and saves the idea to your searchable **Idea Bank**, so inspiration never gets lost in your saved folder.
+
+<a id="f9"></a>
+### ✅ 9. Trusted, Verified Content in One Click, in Any Format
+Enter a topic. Four agents (**Researcher → Verifier → Writer → Editor**) gather live sources, cross-check the claims and write a verified draft. Then convert it in one click into:
+
+- **LinkedIn posts**
+- **Instagram carousels**
+- **Instagram Reel scripts**
+- **Blog posts**
+
+Choose your tone (educational, viral, punchy, informational) and Kiln writes in it.
+
+<a id="f10"></a>
+### 🖼️ 10. Topic → Carousel with 21 Templates → Post Directly
+Enter a topic and get a pixel-perfect carousel (1080×1350 portrait or 1080×1080 square) in any of **21 designer templates**. Edit the text live, download a ZIP of PNGs, or **post straight to Instagram from Kiln** with a generated caption and hashtags.
+
+<a id="f11"></a>
+### 🔁 11. Automate Your Daily or Weekly Carousel Series
+Choose a template, set a recurring topic such as "AI & tech news", and Kiln creates a fresh carousel on schedule. Your series keeps running even on the days you don't open the app.
+
+<a id="f12"></a>
+### 🎙️ 12. Add a Humanized Voiceover to Any Video
+Replace or mix the audio of any clip with a natural human voice. Your trims and captions stay exactly as you edited them.
+
+<a id="f13"></a>
+### 🛡️ 13. Fact-Check Your Reel Script or Content
+Paste any script, draft or claim. Kiln checks it against independent live sources, flags what doesn't hold up, and gives you a verdict you can turn straight into a post or Reel. Your credibility is your most valuable asset, so protect it.
+
+---
+
+## Built for trust, not AI slop
+
+- **Verified before written**: claims are cross-checked across independent sources before they reach your draft.
+- **Sounds like you**: give Kiln a few of your videos and it learns your tone, then writes in your voice.
+- **De-robotized**: a humanizer pass removes the usual AI phrasing, and a hook doctor sharpens your first 3 seconds.
+- **You stay in control**: saving to the vault or calendar never publishes. Posting always asks for your confirmation.
+- **Guardrails included**: [AgentPrahari](https://pypi.org/project/agentprahari/) scans for prompt injection, jailbreaks and secret leaks.
+
+## Built to be cheap
+
+Kiln runs locally on SQLite, FFmpeg, Whisper and Ollama, and routes tasks across **Ollama, Groq and Gemini** (including their free tiers) so the right model handles each job. Paid providers stay off unless you turn them on.
+
+---
+
+## Quick Start
+
+**Requirements:** Python 3.11+, Node.js 18+, FFmpeg on your `PATH`. Optional: Ollama, Groq / Gemini keys, a YouTube Data API key, a Telegram bot token and Instagram Graph API credentials.
+
+```bash
+git clone https://github.com/Httpslakshya/KILN-Studio.git
+cd "KILN-Studio"
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
+
+cd frontend && npm install && cd ..
+cp .env.example .env             # add only the keys for services you use
 ```
 
-- **Instant Repurposing (`POST /api/live-rag/repurpose`)**: Convert verified research or drafts into **Technical Articles**, **LinkedIn Posts**, **Carousel JSON Decks**, **Reel/Short Scripts**, or **Infometry Blogs**.
-- **Creator Intelligence Suite**:
-  - **Trend Radar**: Multi-source no-cost signals across Google Trends (`TRENDS_GEO`), YouTube (`YOUTUBE_REGION`), Hacker News, Reddit/RSS, and GDELT.
-  - **Idea Bank & Transcript Decoder**: Paste notes or decode public YouTube videos (captions via `youtube-transcript-api` / `yt-dlp` with Node/Deno `yt-dlp-ejs`, then `yt-dlp` audio, then `pytubefix`) and public Reels (`yt-dlp`, optional `InDown`, or Whisper fallback).
-  - **Voice Profile & Competitor Gaps**: Measure your pacing/hook metrics locally from sample transcripts/videos and monitor public YouTube channels for uncovered topics.
-  - **Content Calendar**: Plan multi-day slots, draft content in your voice profile, and mark items approved before publishing.
+```bash
+# Terminal 1: backend (http://127.0.0.1:8000)
+python -m backend.main
+
+# Terminal 2: frontend (http://localhost:5173)
+cd frontend && npm run dev
+```
+
+> Run the backend **without** `--reload` while rendering, transcribing or publishing.
+
+### Minimal `.env` to get going
+
+```env
+OLLAMA_MODEL=qwen3.5:4b
+GROQ_API_KEY=
+GEMINI_API_KEY=
+YOUTUBE_API_KEY=            # for YouTube trends
+TELEGRAM_BOT_TOKEN=         # for the Telegram bot
+IG_USER_ID=                 # for Instagram posting
+IG_TOKEN=
+KILN_ALLOW_PAID_PROVIDERS=false
+```
+
+See `.env.example` for the full list, including voiceover, transcription, Qdrant and Supabase settings.
 
 ---
 
-### 3. Carousel Forge & 1080px Deck Exporter
+## Use Kiln inside Claude, Cursor or any MCP client
 
-Built in `carousel.html` (`carousel_forge.js`) for designing and exporting social carousels:
-
-- **11 Aesthetic Themes**: Neobrutalist Gold, Aura Glow & Glass, LinkedIn Authority, Bold Kinetic Condensed, Retro Pill Stack & Chat, Boho Roadmap, Minimal Editorial, Cobalt & Acid Lime, Klowt Punch, Mono Asterisk, and Forest Lime.
-- **Live WYSIWYG Slide Studio**: Multiline headline breaks, dynamic font-fitting, inline highlight pills, and slide add/duplicate/reorder/delete controls.
-- **High-Resolution Export & Publishing**:
-  - Exports **1080×1350** (portrait) or **1080×1080** (square) PNGs via `html-to-image` and bundles full **ZIP archives** via `jszip`.
-  - **Save (7d)**, **Schedule**, or **Post to Instagram** directly from Carousel Forge after reviewing generated hashtags and captions.
-
----
-
-### 4. Profile, 7-Day Collection Vault & Autopost Scheduler
-
-Manage saved assets under **Profile & Collection**:
-
-- **7-Day Local Retention**: Save carousels (JPEG slides + editable JSON), rendered Reels, and written drafts locally in `data/kiln_media/collection`. Unscheduled assets automatically expire and clean up after 7 days.
-- **Zero-API Reopen**: Reopen saved carousels directly in Carousel Forge with slides and theme intact, or reload drafts into Create without spending extra LLM calls.
-- **Scheduled Instagram Autoposting**: Pick a date/time and confirm your caption. Saved scheduled posts are retained past the 7-day TTL and published by the background scheduler loop (checking every 15s while the backend is running).
-- **Automatic HTTPS Media Delivery for Meta Graph API**: If `PUBLIC_BASE_URL` is unset and `SUPABASE_URL` / `SUPABASE_KEY` are set, Kiln automatically uploads Reel/Carousel files to Supabase Storage (`SUPABASE_BUCKET`) and generates 1-hour signed HTTPS URLs for Instagram—no tunnel required.
-
----
-
-### 5. Cited PDF Knowledge Base & Live News Radar
-
-- **Cited Document Chat (`chat.html` & `document.html`)**: Upload PDFs, index chunks in Qdrant (or local store), and chat with clickable page-level citations, quick summaries, study guides, and quizzes.
-- **Live Fact-Check & News Radar (`live_rag.html`)**: Query real-time RSS feeds with cross-source corroboration and 1-click repurposing into Creator Studio posts or carousels.
-
----
-
-### 6. Security & MCP Server
-
-- **AgentPrahari Guardrails**: Integrated from [`agentprahari`](https://pypi.org/project/agentprahari/) to scan prompts and model outputs for prompt injections, jailbreaks, and credential/PII leaks.
-- **Dual-Layer Auth**: Supabase Auth paired with a local salted PBKDF2-HMAC-SHA256 store (`data/users.json`) and instant guest session support.
-- **Anthropic MCP Server (`mcp_server/server.py`)**: Exposes `forge_content`, `live_fact_check`, and `check_guardrails` to Claude Desktop, Cursor, or any MCP client:
+Kiln ships an MCP server exposing `forge_content`, `live_fact_check` and `check_guardrails`:
 
 ```json
 {
@@ -155,181 +242,82 @@ Manage saved assets under **Profile & Collection**:
 
 ---
 
-## Architecture & Project Structure
+## FAQ
 
-```text
-Kiln Studio/
-├── backend/
-│   ├── main.py                     # FastAPI entrypoint, static/media serving, background scheduler
-│   ├── config/settings.py          # Environment config, model fallback chains, storage/IG flags
-│   ├── api/                        # auth, creator, upload, chat, documents, live_rag routers
-│   ├── middleware/                 # CORS, security & session middleware
-│   ├── services/
-│   │   ├── shorts.py               # 2-step video analysis, FFmpeg templates, ASS captions, font engine
-│   │   ├── transcription.py        # Groq Whisper API + faster-whisper WAV transcription
-│   │   ├── creator_library.py      # 7-day Collection Vault, cleanup, & scheduled autopost worker
-│   │   ├── creator_store.py        # SQLite schema & queries (kiln_creator.db)
-│   │   ├── instagram.py            # Meta Graph API publisher + Supabase signed-URL fallback
-│   │   ├── trends.py / scraper.py  # No-cost trend aggregation & news/RSS scrapers
-│   │   ├── youtube_transcript.py   # Captions -> yt-dlp (Node/Deno EJS) -> pytubefix chain
-│   │   ├── content_pipeline/       # Researcher, Verifier, Writer, Critic & Repurposer agents
-│   │   └── live_rag/               # Real-time RSS RAG engine
-│   └── vectorstore/                # Qdrant retrieval helpers
-├── frontend/
-│   ├── index.html / signup.html    # Auth & guest entry
-│   ├── dashboard.html              # Creator Studio (Trends, Ideas, Calendar, Clips, Collection)
-│   ├── carousel.html               # 11-theme Carousel Forge & exporter
-│   ├── live_rag.html               # Live News Radar & 4-agent forge
-│   ├── chat.html / document.html   # Cited PDF workspace
-│   └── src/                        # ES modules (creator_tools.js, dashboard.js, carousel_forge.js, ...)
-├── mcp_server/
-│   └── server.py                   # MCP server exposing Kiln Studio tools
-└── tests/
-    ├── test_creator_collection_and_writing.py
-    └── test_kiln_fallback_chains.py
-```
+**Do I need to show my face or record my voice?**
+No. Topic-to-video gives you animation plus a human-sounding voiceover.
+
+**Will it post without asking me?**
+Never. Scheduling and publishing always involve your confirmation.
+
+**Can I trust the content?**
+Kiln verifies claims across independent sources before writing, and you can fact-check any script you already have.
+
+**Does it work in Hindi and Hinglish?**
+Yes. Captions support Hinglish and Devanagari.
+
+**What does it cost to run?**
+Defaults are local and free-tier, so running costs stay near zero. You only pay if you enable paid providers.
 
 ---
 
-## Local Setup & Running
+## Testing
 
-### Prerequisites
-
-- **Python 3.11+**
-- **Node.js 18+ & npm** (used for Vite frontend and `yt-dlp-ejs` YouTube extraction)
-- **FFmpeg & ffprobe** on `PATH` (with `libass` / `drawtext` support for Reel rendering & captions)
-- Optional: **Ollama** (`qwen3.5:4b`) for offline $0 LLM generation, **Groq / Gemini** free-tier API keys, **Qdrant**, **Supabase**, and **Instagram Graph API** credentials
-
-### 1. Install Dependencies
-
-```powershell
-git clone https://github.com/Httpslakshya/KILN-Studio.git
-cd "Kiln Studio"
-
-python -m venv .venv
-.\.venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
-
-pip install -r requirements.txt
-pip install agentprahari
-
-cd frontend
-npm install
-cd ..
+```bash
+python -m compileall -q backend
+python -m pytest -q tests
+cd frontend && npm run build
 ```
 
-### 2. Start Backend & Frontend
+## Roadmap
 
-Run the backend **without** `--reload` during long transcription, video rendering, or scheduled publishing jobs:
-
-```powershell
-# Terminal 1 (Backend on http://127.0.0.1:8000)
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
-
-```powershell
-# Terminal 2 (Frontend on http://127.0.0.1:5173)
-Set-Location frontend
-npm run dev -- --host 127.0.0.1
-```
-
----
-
-## Environment Configuration (Zero-Cost Mode)
-
-Copy `.env.example` to `.env` and fill only the services you use:
-
-```env
-# Deployment / Runtime
-ENVIRONMENT=development
-FRONTEND_URL=http://127.0.0.1:5173
-CREATOR_DB_PATH=data/kiln_creator.db
-STORAGE_PROVIDER=local
-
-# Free-Tier + Local Ollama Model Routing
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=qwen3.5:4b
-KILN_LLM_ORDER=
-KILN_LLM_ORDER_RESEARCHER=gemini,groq,ollama
-KILN_LLM_ORDER_VERIFIER=groq,gemini,ollama
-KILN_LLM_ORDER_WRITER=gemini,groq,ollama
-KILN_LLM_ORDER_EDITOR=groq,gemini,ollama
-KILN_LLM_ORDER_REPURPOSER=groq,gemini,ollama
-KILN_LLM_ORDER_GENERAL=ollama,gemini,groq
-KILN_ALLOW_PAID_PROVIDERS=false
-
-GROQ_MODEL=qwen/qwen3.8-27b
-GEMINI_MODEL=gemini-2.5-flash
-GROQ_API_KEY=
-GEMINI_API_KEY=
-
-# Speech Transcription (Groq cloud Whisper -> local faster-whisper)
-TRANSCRIBE_ORDER=groq,local
-TRANSCRIBE_MODEL=whisper-large-v3
-TRANSCRIBE_LOCAL_MODEL=small
-TRANSCRIBE_DEVICE=cuda
-
-# Regional Trends & Optional APIs
-TRENDS_GEO=IN
-YOUTUBE_REGION=IN
-
-# Qdrant Vector Store (for PDF RAG)
-QDRANT_URL=
-QDRANT_API_KEY=
-
-# Supabase (Auth + automatic signed HTTPS URLs for Instagram publishing)
-SUPABASE_URL=
-SUPABASE_KEY=
-SUPABASE_BUCKET=docmind
-
-# Instagram Graph API (explicit confirmation required to publish/schedule)
-IG_USER_ID=
-IG_TOKEN=
-GRAPH_VERSION=v26.0
-IG_API_BASE_URL=https://graph.facebook.com
-PUBLIC_BASE_URL=
-```
-
-> **Note**: When `PUBLIC_BASE_URL` is blank and Supabase credentials are set, Kiln automatically uploads media temporarily to `SUPABASE_BUCKET` (`kiln_ig_media/`) and sends 1-hour signed HTTPS URLs to Meta. Alternatively, point `PUBLIC_BASE_URL` at a Cloudflare Tunnel (`cloudflared tunnel --url http://127.0.0.1:8000`).
-
----
-
-## Testing & Verification
-
-Run the offline backend test suite, syntax checks, and production frontend build:
-
-```powershell
-# Python compilation + JS syntax check
-.\.venv\Scripts\python.exe -m compileall -q backend
-node --check frontend/src/creator_tools.js
-
-# Focused creator, video-to-clips, collection & fallback tests
-.\.venv\Scripts\python.exe -m pytest -vv tests/test_creator_collection_and_writing.py tests/test_kiln_fallback_chains.py
-
-# Production Vite build
-Set-Location frontend
-npm run build
-```
-
----
-
-## API Reference
-
-| Group | Endpoints | Purpose |
-| :--- | :--- | :--- |
-| **Auth** | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/auth/check` | Account management, cookies & session validation |
-| **2-Step Video Clips** | `POST /api/creator/shorts/analyze`, `POST /api/creator/shorts/render`, `POST /api/creator/shorts`, `GET /api/creator/shorts/jobs/{job_id}`, `GET /api/creator/shorts/templates`, `POST /api/creator/shorts/{id}/edit` | Topic discovery (`analyzed`), selective cutting, Reel templates, fonts/sizes, ASS captions & non-destructive editing |
-| **Collection & Schedules** | `GET /api/creator/collection`, `POST /api/creator/collection/carousel\|clips/{id}\|content`, `PATCH /api/creator/collection/{id}/caption`, `DELETE /api/creator/collection/{id}`, `POST /api/creator/collection/{id}/publish\|schedule`, `GET /api/creator/collection/schedules`, `POST /api/creator/collection/schedules/{id}/cancel` | 7-day local asset vault & scheduled Instagram autoposting |
-| **Instagram** | `GET /api/creator/instagram/status`, `POST /api/creator/instagram/caption-preview`, `POST /api/creator/instagram/post-clip`, `POST /api/creator/instagram/post-carousel`, `GET /api/creator/instagram/my-posts` | Meta readiness checks, caption/hashtag generation & publishing |
-| **Creator Tools** | `GET /api/creator/providers\|features\|trending\|gaps`, `POST /api/creator/voice-profile`, `GET\|POST /api/creator/ideas`, `POST /api/creator/ideas/{id}/decode`, `POST /api/creator/calendar/plan\|{id}/draft`, `PATCH /api/creator/calendar/{id}`, `POST /api/creator/competitors` | Model telemetry, trend radar, idea decoder, voice metrics, calendar & competitor tracking |
-| **Forge & Live RAG** | `POST /api/live-rag/research-pipeline`, `POST /api/live-rag/repurpose`, `POST /api/live-rag/search`, `POST /api/live-rag/guardrails/check` | 4-agent pipeline, repurposing, live RSS verification & AgentPrahari scan |
-| **PDF RAG** | `POST /api/upload`, `POST /api/chat` | Document upload/chunking & cited PDF Q&A |
+- Faceless script-to-Reel upgrades
+- Multi-user accounts after the single-creator workflow is fully proven
+- Deeper Instagram performance feedback into the writing agents
 
 ---
 
 ## Author
 
-**Lakshya Dharkar**
-- Creator of [**AgentPrahari**](https://pypi.org/project/agentprahari/) on PyPI
-- AI/ML Engineer • Full Stack Developer • Agentic Systems Architect
+**Lakshya Dharkar** · Creator of [AgentPrahari](https://pypi.org/project/agentprahari/)
+[GitHub](https://github.com/Httpslakshya) · [LinkedIn](https://linkedin.com/in/lakshya-dharkar)
 
-If you find **KILN Studio** useful, consider giving the repository a star.
+<a id="toc-end"></a>
+
+## 📑 Table of Contents (Back to Top)
+
+1. [The problem every creator knows](#the-problem-every-creator-knows)
+2. [The Kiln answer](#the-kiln-answer)
+3. [Why creators switch to Kiln](#why-creators-switch-to-kiln)
+4. [Everything Kiln can do](#everything-kiln-can-do)
+   1. [Topic or Title → Animated Video with Voiceover](#f1)
+   2. [Long Video → Multiple Editable Reels (10 Caption Styles)](#f2)
+   3. [Autopost and Schedule Reels](#f3)
+   4. [PDF → 60-Second Animated Reel](#f4)
+   5. [Trending Topics from 5 Sources](#f5)
+   6. [Smart Content Calendar](#f6)
+   7. [Make Any Video Insta-Reel Ready](#f7)
+   8. [Decode Any YouTube Video, Reel or Short → Idea Bank](#f8)
+   9. [Verified Content in One Click, in Any Format](#f9)
+   10. [Topic → Carousel with 21 Templates → Post Directly](#f10)
+   11. [Automated Daily or Weekly Carousel Series](#f11)
+   12. [Humanized Voiceover for Any Video](#f12)
+   13. [Fact-Check Your Script or Content](#f13)
+5. [Built for trust, not AI slop](#built-for-trust-not-ai-slop)
+6. [Built to be cheap](#built-to-be-cheap)
+7. [Quick Start](#quick-start)
+8. [Use Kiln inside Claude, Cursor or any MCP client](#use-kiln-inside-claude-cursor-or-any-mcp-client)
+9. [FAQ](#faq)
+10. [Testing](#testing)
+11. [Roadmap](#roadmap)
+12. [Author](#author)
+
+[⬆ Back to top](#-kiln-studio)
+
+---
+
+<div align="center">
+
+**If Kiln saves you hours, give the repo a ⭐. It helps other creators find it.**
+
+</div>
