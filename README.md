@@ -1,17 +1,17 @@
 # 🔥 KILN Studio
 
 <div align="center">
-  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="260" />
-  <h3>Local-First AI Creator Studio, Video-to-Reels Forge, Faceless Explainer Studio &amp; Cited Intelligence Platform</h3>
-  <p><strong>Turn long videos, spoken scripts, live news streams, and PDFs into verified writing, 27-template 1080px carousels, 2D animated explainers, and captioned vertical Reels with $0 local-first defaults.</strong></p>
+  <img src="frontend/public/static/kiln-logo.png" alt="KILN Studio Logo" width="240" />
+  <h2>The All-in-One AI Creator Operating System</h2>
+  <p><strong>Turn a topic, PDF, YouTube link, or raw clip into animated explainers, 10-style captioned Reels, 27-template carousels, fact-checked posts, and scheduled Instagram uploads — local-first at near-$0 cost.</strong></p>
 
   <p>
     <a href="https://kiln-studioai.vercel.app" target="_blank"><img src="https://img.shields.io/badge/Live%20App-kiln--studioai.vercel.app-FF5B22?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
     <a href="https://pypi.org/project/agentprahari/" target="_blank"><img src="https://img.shields.io/badge/Security-AgentPrahari-7B61FF?style=for-the-badge&logo=pypi&logoColor=white" alt="AgentPrahari" /></a>
     <img src="https://img.shields.io/badge/Backend-FastAPI%20%7C%20SQLite-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/Frontend-Vite%20%7C%20Tailwind-000000?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-    <img src="https://img.shields.io/badge/Video-FFmpeg%20%2B%20Whisper-2563EB?style=for-the-badge" alt="FFmpeg + Whisper" />
-    <img src="https://img.shields.io/badge/VectorDB-Qdrant-DC2626?style=for-the-badge&logo=qdrant&logoColor=white" alt="Qdrant" />
+    <img src="https://img.shields.io/badge/Animation-Chrome%20CDP%20%2B%20FFmpeg-2563EB?style=for-the-badge" alt="Animation + FFmpeg" />
+    <img src="https://img.shields.io/badge/Voice-VoiceFinder%20%2B%20Whisper-E11D48?style=for-the-badge" alt="VoiceFinder + Whisper" />
   </p>
 
   <p>
@@ -23,156 +23,99 @@
 
 ---
 
-## Table of Contents
+## Why Creators Use KILN Studio
 
-- [Overview](#overview)
-- [What's New](#whats-new)
-- [Core Modules](#core-modules)
-  - [1. Faceless Script → 9:16 Reel Visuals & 2D Cartoon Engines](#1-faceless-script--916-reel-visuals--2d-cartoon-engines)
-  - [2. Voiceover Studio, Ready-Short Upload & Viral Hook Doctor](#2-voiceover-studio-ready-short-upload--viral-hook-doctor)
-  - [3. Carousel Forge (27 Templates) & Weekly Series Auto-Generator](#3-carousel-forge-27-templates--weekly-series-auto-generator)
-  - [4. Two-Step AI Video-to-Reels Studio](#4-two-step-ai-video-to-reels-studio)
-  - [5. Autonomous 4-Agent Creator Forge & Repurposer](#5-autonomous-4-agent-creator-forge--repurposer)
-  - [6. Profile, 7-Day Collection Vault & Autopost Scheduler](#6-profile-7-day-collection-vault--autopost-scheduler)
-  - [7. Cited PDF Knowledge Base, Live News Radar & Telegram Bot](#7-cited-pdf-knowledge-base-live-news-radar--telegram-bot)
-  - [8. Security & MCP Server](#8-security--mcp-server)
-- [Architecture & Project Structure](#architecture--project-structure)
-- [Local Setup & Running](#local-setup--running)
-- [Environment Configuration](#environment-configuration)
-- [Testing & Verification](#testing--verification)
-- [API Reference](#api-reference)
-- [Author](#author)
+Most creators juggle 6 separate subscriptions to research trends, verify facts, write scripts, record voiceovers, animate Reels, design carousels, and schedule Instagram posts. **KILN Studio replaces the entire stack in one fast, local-first studio:**
+
+- **No Camera or Mic Needed**: Go from a 1-line topic or PDF to a **1080×1920 animated cartoon explainer** with natural human voiceover and word-timed captions.
+- **Stop Publishing AI Slop**: Every article, script, and carousel can be cross-verified across independent sources and polished with viral hook frameworks and an AI-tell humanizer.
+- **Built for Zero-Cost Defaults**: Runs locally on SQLite, FFmpeg, Whisper, and Ollama (`qwen3.5:4b`), seamlessly routing across Gemini and Groq free tiers — with local MP3 voice caching so styling tweaks cost **$0 extra**.
 
 ---
 
-## Overview
+## Key Capabilities at a Glance
 
-**KILN Studio** unifies research, writing, voice synthesis, 2D cartoon animation, short-form video production, carousel design, and Instagram scheduling in one local-first workspace:
-
-- **Zero-cost local-first defaults**: Creator ideas, voice profiles, TTS caches, trend signals, weekly series configs, short clips, 7-day vault items, and scheduled posts live locally in SQLite (`data/kiln_creator.db`) and `data/kiln_media/`.
-- **Smart free-tier routing + local fallback**: Research, verification, drafting, and critique chain across Gemini, Groq, and local Ollama (`qwen3.5:4b`), while audio transcription prioritizes Groq `whisper-large-v3` with automatic local `faster-whisper` fallback.
-- **Explicit publishing control**: Saving to the 7-day Collection Vault or Content Calendar never auto-publishes; Instagram direct publishing and scheduled autoposts always require user confirmation.
-
----
-
-## What's New
-
-- **Faceless Script → 9:16 Reel Engine (`POST /api/creator/shorts/faceless-reel`)**: Turn any script from Create (`4. Reel Script`), Voice & Series, Video Clips, Library PDFs, or Fact-Check into a finished `1080×1920` captioned Reel narrated by **Bernard** (or any VoiceFinder catalog voice).
-- **1-Click Research → 60s Audio Reel (`POST /api/creator/shorts/from-research`)**: Convert a Library PDF summary or Live Fact-Check synthesis directly into a 45–60s narrated 9:16 Reel.
-- **Flat Vector & Stick Figure 2D Animation Skills (`animation_reels.py`)**: Two Canvas 2D animated explainer backdrop modes (`flat_vector` & `stick_figure`) rendered frame-by-frame via headless Chrome CDP + FFmpeg (`1080×1920`) and synced to VoiceFinder narration.
-- **TTS Audio Caching (`tts_cache.py`) & Exact Script-Word Alignment**: Cached VoiceFinder MP3s keyed by `(text, voice_id, speed, stability, format)` let you tweak captions or backgrounds and re-render for `$0` extra TTS calls, paired with `align_script_to_audio` + `chunk_caption_cues` (2–3 word Hinglish/English chunks).
-- **27 Carousel Studio Templates (16 New + 11 Classic)**: Added *Amber CRT, Swiss Teal, Caution Tape, Sticky Notebook, Y2K Chrome, Dark Bento, Thermal Receipt, Soft Clay, Oxblood Cover, Pixel Arcade, Breaking Ticker, Lock Screen Alert, Dev Feed, Blueprint, Front Page,* and *Big Number*.
-- **Weekly Series Auto-Carousel (`series_carousel.py`)**: Choose any of the 27 Carousel Studio templates + a recurring topic (e.g., `AI & Tech news`) to auto-create a 5-slide carousel every week into the 7-Day Collection Vault (plus 1-click **Generate Carousel**).
-- **Voiceover Studio, Ready-Short Upload & Clip Dubbing**: Standalone VoiceFinder studio with emotion tags (`[friendly]`, `[dramatic]`, `[enigmatic]`, `[calm]`), direct upload for pre-edited shorts (`POST /api/creator/shorts/import-ready`), and non-destructive FFmpeg voiceover dubbing (`POST /api/creator/shorts/{id}/voiceover`).
-- **Claude Content Skills (`viral_skills.py`)**: Integrated **3-Second Viral Hook Doctor** (`POST /api/creator/skills/hooks`) and **AI-Tell Humanizer** (`POST /api/creator/skills/humanize`).
-- **Enhanced Collection Vault & Autopost UI**: Added **Not Uploaded** and **Scheduled** filters, collapsible Scheduled Autoposts queue that hides already-published posts, and Telegram Bot ideation/reels triggers.
+| What You Put In | What KILN Studio Ships Out | Where It Lives |
+| :--- | :--- | :--- |
+| **A Topic or 1-Line Title** | Animated 9:16 **Flat Vector** or **Stick Figure** video with Bernard voiceover & synced captions | Faceless Studio |
+| **A Long YouTube Video / MP4** | Multiple editable 9:16 Reels with **10 caption styles**, face-tracking & custom fonts (Web + **Telegram Bot**) | Video Clips & Telegram |
+| **A Dense PDF Document** | **60-second animated audio Reel** + page-cited Q&A, study notes & quizzes | Library |
+| **Any Niche Keyword** | Ranked **Trending Topics from 5 Live Sources** (including **YouTube**) filtered to your niche | Today / Trend Radar |
+| **Any YouTube / Reel / Short Link** | Decoded transcript, viral hook breakdown & angle saved to your **Idea Bank** (Web + Telegram) | Idea Bank |
+| **A Topic or Breaking News Query** | **Fact-checked internet research** converted in 1 click into **LinkedIn Posts, IG Carousels, Reel Scripts, or Blogs** | Create & Fact-Check |
+| **A Topic or Weekly Series** | Ready-to-post **27-template** 1080px Carousel (or **automated recurring Weekly Series**) published straight to IG | Carousel Forge & Series |
+| **Any Raw or Edited Clip** | **Insta-Reel Ready** formatting, **humanized voiceover dubbing**, captions & handle watermark | Clip Editor |
+| **Any Draft / Reel Script** | Multi-source **Fact-Check**, **3s Hook Doctor**, **Content Calendar** slots & **Autopost Schedule** with captions + hashtags | Fact-Check, Calendar & Vault |
 
 ---
 
-## Core Modules
+## Feature Showcase
 
-### 1. Faceless Script → 9:16 Reel Visuals & 2D Cartoon Engines
+### 1. Topic / Title → Animated 9:16 Video with Human Voiceover
+Turn any topic, title, or script into a finished `1080×1920` vertical explainer — no camera, microphone, or video-editing timeline required:
+- **2D Cartoon Animation Skills (`animation_reels.py`)**:
+  - **Flat Vector Explainer**: Cosy sage-green illustrated room, ticking clock, animated chart poster, desk props, and an expressive cartoon hero synced to your narration.
+  - **Stick Figure Cartoon**: Sky gradient, drifting clouds, bold thick-outlined red-cap stick hero, animated bar proof board, and comic speech bubbles.
+  - **8 Built-in Ambient Loops, Gradients, Custom B-Roll & Carousel Decks**: Or swap in looping motion backgrounds, uploaded silent screen recordings/B-roll, or saved Carousel slides.
+- **Natural Human Narration (`voicefinder.py`)**: Powered by **VoiceFinder Voyager-1** (**Bernard** featured default + searchable catalog) with expressive tags (`[friendly]`, `[dramatic]`, `[enigmatic]`, `[calm]`).
+- **$0 Re-Renders via TTS Cache (`tts_cache.py`)**: Voiceovers cache locally in SQLite so you can test different caption styles, colors, or animation backdrops without spending extra TTS calls.
 
-Launch the **Faceless 9:16 Reel** studio from 5 workflows:
-1. **Create → `4. Reel Script`** → `Generate Faceless Reel (Bernard)` (automatically strips markdown & visual directions to extract spoken VO lines)
-2. **Voice & Series** → `Faceless 9:16 Reel`
-3. **Video Clips** → `Create Faceless Reel` (or `Re-render` on existing faceless cards with `$0` cached audio)
-4. **Library** → `1-Click PDF → 60s Audio Reel`
-5. **Live Fact-Check** → `60s Audio Reel`
+### 2. Long-Form Video → Multiple Editable Reels (10 Caption Styles) + Telegram Bot
+Drop a YouTube link or upload a long podcast/tutorial video to turn one recording into an entire week of short-form Reels:
+- **AI Topic Discovery (`POST /api/creator/shorts/analyze`)**: Transcribes audio via **Groq Whisper (`whisper-large-v3`)** with automatic local **`faster-whisper`** fallback, finds the highest-retention hooks, and lets you select exact clips and edit titles before cutting.
+- **10 Burned-In Caption Styles**: Style word-timed Hinglish & English subtitles cleanly with **Classic**, **Highlight**, **Smash**, **Box**, **Push**, **Outline**, **Karaoke**, **Glow**, **Paper**, or **Dark Box** (+ **Off**), custom accent swatches, position slider, and auto **Devanagari / Hindi (`Nirmala UI`)** support.
+- **5 Reel Framing Templates + Face-Track Crop**: *Viral Reel Pop*, *Cinematic Letterbox*, *Creator Studio Card*, *Kinetic Zoom*, and *Clean Minimal*.
+- **Full Telegram Bot Integration (`telegram_idea_bot.py`)**: Send a long YouTube link directly to your Kiln Telegram Bot, pick topics, customize title/handle settings, pick caption styles, and receive finished Reels straight in chat.
 
-- **6 Visual Background Modes (`#fl-bg-mode`)**:
-  - `ambient_loop`: 8 built-in 9:16 looping visual backdrops (`cobalt_wave`, `cyber_particles`, `emerald_grid`, `mono_grain`, `navy_drift`, `neon_flow`, `obsidian_pulse`, `warm_sunset`) in `visual_assets/backgrounds/`.
-  - `flat_vector`: **Flat Vector Explainer** — cosy sage-room cartoon hero, ticking clock, animated chart poster, wood desk props, and speech bubbles synced to narration (`window.DURATION` / `window.seek(t)` via Chrome CDP + FFmpeg, with OpenCV fallback).
-  - `stick_figure`: **Stick Figure Cartoon** — light-blue sky, drifting clouds, bold thick-outlined red-cap stick hero, proof chart board, and comic speech bubble synced to narration.
-  - `ambient_gradient`: Smooth dark vertical ambient gradient.
-  - `uploaded_broll`: Upload silent B-roll / screen recording; auto duration-fits (loops or trims) under Bernard's narration.
-  - `carousel_slides`: Animate any saved Carousel deck from the Collection Vault behind your narration and captions.
-- **Word-Timed Hinglish & English Captions**: `align_script_to_audio` aligns script tokens against Whisper word timestamps, strips `[stage]` tags, romanizes Devanagari via `hinglish.py`, and renders `pop_highlight`, `auto`, `karaoke_fill`, `clean_bottom`, or `bold_center` ASS subtitles plus `-14 LUFS` loudness normalization.
-- **Optional Remotion Renderer (`remotion-renderer/`)**: Selectable `Remotion (Beta)` engine with automatic fallback to the FFmpeg pipeline when Remotion dependencies are not installed.
+### 3. Make Any Video Insta-Reel Ready + Add Humanized Voiceover to Any Video
+Already filmed a short clip, demo, or talking-head snippet?
+- **1-Click Insta-Reel Ready (`POST /api/creator/shorts/import-ready`)**: Upload any MP4/MOV/WebM clip to auto-probe, optionally transcribe, normalize loudness to Instagram-friendly `-14 LUFS`, burn your handle watermark + captions, and prep captions & hashtags in seconds.
+- **Clip Audio Dubbing / Voiceover Replacement (`POST /api/creator/shorts/{id}/voiceover`)**: Inside the non-destructive **Clip Editor**, replace or mix a clip's original audio with **Bernard** or any VoiceFinder voiceover via FFmpeg while keeping your visual trims and captions intact.
 
----
+### 4. 1-Click PDF → 60s Animated Audio Reel
+Have a whitepaper, study guide, pitch deck, or long PDF?
+- Upload any PDF into **Library** (indexed into Qdrant for page-cited chat, notes, and quizzes) and click **`1-Click PDF → 60s Audio Reel`**.
+- Kiln distills the core insight into a crisp 45–60s spoken script, narrates it via VoiceFinder, aligns 2–3 word Hinglish/English captions, and renders a finished `9:16` animated Reel.
 
-### 2. Voiceover Studio, Ready-Short Upload & Viral Hook Doctor
+### 5. Enter a Topic → Ready-to-Post Carousel (27 Templates) & Automated Weekly Series
+Stop spending hours aligning text boxes in Canva:
+- **27 Designer Carousel Templates**: Generate and customize pixel-exact `1080×1350` (4:5 Portrait) and `1080×1080` (1:1 Square) slides across **27 aesthetic themes**:
+  - **16 New Studio Designs**: *Amber CRT, Swiss Teal, Caution Tape, Sticky Notebook, Y2K Chrome, Dark Bento, Thermal Receipt, Soft Clay, Oxblood Cover, Pixel Arcade, Breaking Ticker, Lock Screen Alert, Dev Feed, Blueprint, Front Page,* and *Big Number*.
+  - **11 Classic Flagship Themes**: *KILN Neobrutalist Gold, Aura Glow & Glass, LinkedIn Red & White, Bold Kinetic Condensed, Retro Pill Stack & Chat, Boho Roadmap & Flow Arrow, Minimal Serif Publication, Cobalt & Acid Lime, Klowt Punch Purple, Monochrome Editorial & Asterisk,* and *Forest Slate & Citrus Lime*.
+- **Direct Instagram Publishing & ZIP Export**: Generate slides, tweak text live, download a full PNG ZIP deck, save to your 7-Day Vault, or **Post Directly to Instagram** with AI-generated caption + hashtags.
+- **Automated Daily / Weekly Carousel Series (`series_carousel.py`)**: Pick any of the 27 Carousel Studio templates, enter a recurring topic (e.g., *AI & Tech news*), and let Kiln automatically create fresh 5-slide carousels on schedule straight into your **Collection Vault** (or trigger on demand via **Generate Carousel** & Batch Week).
 
-- **Standalone Voiceover Studio (`voicefinder.py`, `tts_cache.py`)**:
-  - Paste any script, insert expression tags (`[friendly]`, `[enigmatic]`, `[dramatic]`, `[calm]`), adjust speed (`0.7x`–`1.3x`), select **Bernard** or search VoiceFinder's catalog, preview inline, and download MP3s cached locally in `data/kiln_media/voiceovers/`.
-- **Ready-Short Upload & Audio Dubbing**:
-  - Already have an edited short? Upload MP4/MOV/WebM via **Upload Ready Short** (`POST /api/creator/shorts/import-ready`) for optional auto-transcription, Clip Editor styling, 7-day Vault storage, or scheduling.
-  - Replace or mix a clip's audio track with VoiceFinder narration directly in the Clip Editor (`POST /api/creator/shorts/{id}/voiceover`).
-- **3-Second Viral Hook Doctor & AI-Tell Humanizer (`viral_skills.py`)**:
-  - Generates 10 concise first-3-second hooks (`<= 12` words), 3–5 word on-screen banners, first-line captions, hashtags, and strips cliché AI phrasing from copy.
+### 6. 5-Source Niche Trend Radar & Share-to-Idea-Bank Decoder
+Never stare at a blank screen wondering what to post next:
+- **Trending Topics Across 5 Live Sources (`rss_fetcher.py`)**: Pull real-time breakout signals for *any* niche and country (`TRENDS_GEO` / `YOUTUBE_REGION`) from:
+  1. **YouTube Trending** (`YOUTUBE_API_KEY`)
+  2. **Google Trends**
+  3. **Google News RSS**
+  4. **Hacker News**
+  5. **GDELT News API** *(plus optional Reddit & NewsAPI)*
+  Scores velocity & freshness and filters out off-niche noise automatically.
+- **Share Any YouTube Video, Reel, or Short → Decode & Save to Idea Bank**: Paste any URL (or send it to your Telegram Bot). Kiln extracts the full transcript (`youtube-transcript-api` → `yt-dlp` → `pytubefix` → Whisper audio fallback), reverse-engineers the hook, pacing, and takeaway, and saves the structured idea in your searchable **Idea Bank**.
 
----
+### 7. 1-Click Verified Internet Research → Multi-Format Content + Script Fact-Checker
+Back every post and Reel with real sources:
+- **4-Agent Verified Research Pipeline (`Researcher → Verifier → Writer → Critic`)**: Fetches live articles and PDF chunks, cross-checks claims across independent domains, writes in your **Voice Profile**, humanizes AI phrasing (`viral_skills.py`), and scores clarity before outputting.
+- **1-Click Format Converter (`POST /api/live-rag/repurpose`)**: Convert verified research instantly into:
+  - **LinkedIn Posts**
+  - **Instagram Carousel Decks** (opens straight in Carousel Forge)
+  - **Instagram Reel Scripts** (1-click **Generate Faceless Reel (Bernard)** right from the output!)
+  - **Infometry / Blog Posts**
+- **Fact-Check Your Reel Script or Content**: Run any claim, draft, or Reel script through **Live Fact-Check** and **AgentPrahari** guardrails to corroborate sources, catch hallucinations, and convert the verified verdict into a **60s Audio Reel** or post.
 
-### 3. Carousel Forge (27 Templates) & Weekly Series Auto-Generator
+### 8. Smart Content Calendar, 7-Day Vault & Instagram Autopost Scheduler
+Manage everything from ideation to publishing in one place:
+- **Smart Content Calendar**: Auto-fill your week (`Fill My Week`), drag/reschedule dates, draft posts matched to your voice profile, approve drafts, and link rendered Reels or Carousels directly to calendar slots.
+- **7-Day Collection Vault & Smart Filters**: Store Carousels (with editable JSON for `$0` zero-LLM re-edits), Reels, and written drafts locally. Filter instantly by **Not Uploaded**, **Scheduled**, **Published First**, **Pinned + Newest**, **Expiring Soonest**, `#tag`, search text, or asset category.
+- **Autopost & Scheduled Publishing (`scheduled_publisher.py` + `cloud_schedule.py`)**: Schedule Reels or Carousels with confirmation, auto-generated captions & hashtags, dry-run validation, Supabase signed-URL delivery (`PUBLIC_BASE_URL` optional), and a collapsible Scheduled Queue that automatically clears posts once uploaded.
 
-Built in `carousel.html` (`carousel_forge.js`, `carousel_templates.js`, `carousel_templates_v2.js`):
-
-- **27 Aesthetic Templates** across two collections:
-  - **16 New Designs**: *Amber CRT, Swiss Teal, Caution Tape, Sticky Notebook, Y2K Chrome, Dark Bento, Thermal Receipt, Soft Clay, Oxblood Cover, Pixel Arcade, Breaking Ticker, Lock Screen Alert, Dev Feed, Blueprint, Front Page,* and *Big Number*.
-  - **11 Classic Themes**: *KILN Neobrutalist Gold, Aura Glow & Glass, LinkedIn Red & White, Bold Kinetic Condensed, Retro Pill Stack & Chat, Boho Roadmap & Flow Arrow, Minimal Serif Publication, Cobalt & Acid Lime, Klowt Punch Purple, Monochrome Editorial & Asterisk,* and *Forest Slate & Citrus Lime*.
-- **Live WYSIWYG Export (`1080×1350` & `1080×1080`)**: Multiline headline breaks, inline highlighted spans, ZIP archive export (`jszip`), **Save (7d)**, **Schedule**, and **Post to Instagram**.
-- **Weekly Series Auto-Carousel (`series_carousel.py`)**:
-  - Configure a recurring Weekly Series in **Voice & Series** with a Carousel Studio template, topic (e.g., `AI & Tech news`), aspect ratio, `@handle`, CTA, and hashtags.
-  - Automatically checks cadence in `scheduled_publisher.py` (`run_due_weekly_series`) every 7 days — or click **Generate Carousel** (`POST /api/creator/series/{id}/generate-carousel`) anytime — to generate a 5-slide carousel from live signals and save rendered JPEG slides directly to the Collection Vault.
-
----
-
-### 4. Two-Step AI Video-to-Reels Studio
-
-Upload a long horizontal video or paste a link and let Kiln identify top moments before rendering:
-
-- **Step 1 — Transcribe & Discover Topics (`POST /api/creator/shorts/analyze`)**:
-  - Transcribes speech via `TRANSCRIBE_ORDER` (`groq,local` using Groq `whisper-large-v3` + `faster-whisper` + 16 kHz FFmpeg WAV fallback) and ranks candidate highlights with viral scores and timestamps.
-- **Step 2 — Customize & Render (`POST /api/creator/shorts/render`)**:
-  - Choose **5 Reel Templates** (`viral_pop`, `cinematic_letterbox`, `podcast_card`, `kinetic_zoom`, `clean_minimal`), face-crop or blurred framing, color filters, voice boost (`-14 LUFS`), custom title fonts/sizes (`28px`–`64px`), Hindi/Devanagari auto-font (`Nirmala UI`), caption styles, and handle watermark.
-- **Non-Destructive Clip Editor (`POST /api/creator/shorts/{id}/edit`)**: Re-trim start/end timestamps, edit subtitle cues, change caption colors/positions, or re-dub audio without re-transcribing.
-
----
-
-### 5. Autonomous 4-Agent Creator Forge & Repurposer
-
-Inside `dashboard.html` and `live_rag.html`, Kiln replaces ungrounded prompting with a 4-stage pipeline:
-
-```text
-Topic + Audience + Tone (+ Optional PDF / Live News)
-   │
-   ▼
-1. Researcher Agent ──▶ Pulls live RSS / web streams & Qdrant PDF chunks
-   ▼
-2. Verifier Agent   ──▶ Cross-checks claims across >=2 independent domains
-   ▼
-3. Writer Agent     ──▶ Generates grounded, humanized drafts
-   ▼
-4. Critic / Editor  ──▶ Scores clarity/tone & triggers self-correction
-```
-
-- **Instant Repurposing (`POST /api/live-rag/repurpose`)**: Convert verified research into **Articles**, **LinkedIn Posts**, **Carousel JSON Decks**, **Reel/Short Scripts**, or **Infometry Blogs**.
-- **Creator Intelligence Suite**: Multi-source **Trend Radar**, **Idea Bank & Transcript Decoder** (YouTube via `youtube-transcript-api` / `yt-dlp` / `pytubefix` and Reels via `yt-dlp` / optional `InDown` / Whisper), **Voice Profile**, **Competitor Gaps**, and **Content Calendar**.
-
----
-
-### 6. Profile, 7-Day Collection Vault & Autopost Scheduler
-
-- **7-Day Local Vault & Filtering**: Save carousels, rendered Reels/clips, and written drafts in `data/kiln_media/collection`. Filter by category (`All`, `Carousels`, `Videos & Reels`, `Drafts`), search, `#tag`, archived toggle, and sort/filter selector (**Pinned + Newest**, **Newest**, **Oldest**, **Expiring Soonest**, **Not Uploaded**, **Scheduled**, **Published First**, **Title A–Z**).
-- **Collapsible Scheduled Queue & Publishing**: View pending autoposts (already-uploaded posts automatically clear from the pending queue), reschedule, cancel, or publish directly with confirmation.
-- **Optional Cloud Autoposting (`cloud_schedule.py`) & Signed Delivery**: Supports Supabase Storage signed URLs and external cloud scheduler execution when `CLOUD_SCHEDULING=true`.
-
----
-
-### 7. Cited PDF Knowledge Base, Live News Radar & Telegram Bot
-
-- **Cited Document Chat (`chat.html` & `document.html`)**: Upload PDFs, index chunks in Qdrant, chat with page-level citations, generate notes/quizzes, or launch **1-Click PDF → 60s Audio Reel**.
-- **Live Fact-Check & News Radar (`live_rag.html`)**: Multi-source RSS verification with 1-click repurposing or **60s Audio Reel**.
-- **Telegram Idea & Reels Bot (`telegram_idea_bot.py`)**: Save links/notes from mobile, generate daily content batches, trigger automated Reels cutting, and edit title/handle settings remotely.
-
----
-
-### 8. Security & MCP Server
-
-- **AgentPrahari Guardrails**: Integrated from [`agentprahari`](https://pypi.org/project/agentprahari/) to scan prompts and outputs for prompt injections, jailbreaks, and credential/PII leaks.
-- **Dual-Layer Auth**: Supabase Auth paired with a salted PBKDF2-HMAC-SHA256 local store (`data/users.json`) and instant guest session support.
-- **Anthropic MCP Server (`mcp_server/server.py`)**: Exposes `forge_content`, `live_fact_check`, and `check_guardrails`:
+### 9. Security & Anthropic MCP Server
+- **AgentPrahari Guardrails**: Scans prompts and outputs against prompt injection, jailbreaks, and secret/PII leakage.
+- **Dual-Layer Auth**: Supabase Auth paired with salted PBKDF2-HMAC-SHA256 local accounts (`data/users.json`) and instant guest mode.
+- **MCP Server (`mcp_server/server.py`)**: Connect Kiln Studio (`forge_content`, `live_fact_check`, `check_guardrails`) directly to Claude Desktop, Cursor, or any MCP client:
 
 ```json
 {
@@ -193,39 +136,39 @@ Topic + Audience + Tone (+ Optional PDF / Live News)
 ```text
 Kiln Studio/
 ├── backend/
-│   ├── main.py                     # FastAPI app, media static mounts & background scheduler
-│   ├── config/settings.py          # Model fallback chains, VoiceFinder, IG, Supabase & Telegram settings
+│   ├── main.py                     # FastAPI server, static media mounts & scheduler loop
+│   ├── config/settings.py          # LLM routing, VoiceFinder, IG, Supabase, YouTube & Telegram config
 │   ├── api/                        # auth, creator, upload, chat, documents, live_rag routers
 │   ├── middleware/                 # CORS, security & session middleware
 │   ├── services/
 │   │   ├── shorts.py               # 2-step clip cutting, Faceless 9:16 Reel, ready-short import, voiceover dub
 │   │   ├── animation_reels.py      # Flat-Vector & Stick-Figure Canvas 2D + Chrome CDP MP4 renderer
-│   │   ├── voicefinder.py          # VoiceFinder Voyager-1 voice catalog & speech synthesis
-│   │   ├── tts_cache.py            # SQLite-backed VoiceFinder MP3 cache for $0 re-renders
+│   │   ├── voicefinder.py          # VoiceFinder Voyager-1 voice catalog & TTS synthesis
+│   │   ├── tts_cache.py            # SQLite MP3 cache for $0 caption/background re-renders
 │   │   ├── series_carousel.py      # Weekly Series auto-carousel generator across 27 templates
 │   │   ├── viral_skills.py         # 3-Second Viral Hook Doctor & AI-tell humanizer
-│   │   ├── transcription.py        # Groq Whisper API + faster-whisper WAV transcription
+│   │   ├── transcription.py        # Groq Whisper + faster-whisper WAV transcription
 │   │   ├── creator_library.py      # 7-day Collection Vault, sorting/filtering & autopost publisher
 │   │   ├── creator_store.py        # SQLite schema & queries (kiln_creator.db)
 │   │   ├── scheduled_publisher.py  # Background autopost & weekly series scheduler loop
 │   │   ├── cloud_schedule.py       # Optional Supabase cloud scheduling adapter
 │   │   ├── instagram.py            # Meta Graph API publisher + Supabase signed-URL fallback
-│   │   ├── telegram_idea_bot.py    # Telegram bot polling for ideas, batches & reels
+│   │   ├── telegram_idea_bot.py    # Telegram bot for ideas, batch approvals & Long-to-Reels
 │   │   ├── content_pipeline/       # Researcher, Verifier, Writer, Critic & Repurposer agents
-│   │   └── live_rag/               # Real-time RSS RAG engine
+│   │   └── live_rag/               # Real-time 5-source RSS/Trend & verification engine
 │   └── vectorstore/                # Qdrant retrieval helpers
 ├── frontend/
-│   ├── index.html / signup.html    # Auth & guest entry
-│   ├── dashboard.html              # Creator Studio (Create, Voice & Series, Clips, Faceless Modal, Vault)
+│   ├── index.html / signup.html    # Auth & guest workspace entry
+│   ├── dashboard.html              # Creator Studio (Today, Create, Voice & Series, Clips, Vault)
 │   ├── carousel.html               # 27-theme Carousel Forge & exporter
-│   ├── live_rag.html               # Live News Radar & 4-agent forge
+│   ├── live_rag.html               # Live Fact-Check & News Radar
 │   ├── chat.html / document.html   # Cited PDF workspace
 │   └── src/                        # creator_tools.js, dashboard.js, carousel_forge.js, carousel_templates_v2.js, ...
-├── visual_assets/backgrounds/      # 8 looping 9:16 visual assets & thumbnails
+├── visual_assets/backgrounds/      # 8 looping 9:16 visual backgrounds & thumbnails
 ├── remotion-renderer/              # Optional Beta Remotion composition for Faceless Reels
 ├── tools/                          # Utility scripts (e.g. render_background_loops.py)
 ├── mcp_server/server.py            # MCP server exposing Kiln Studio tools
-└── tests/                          # Pytest suite (creator, faceless reel, animation, series, fallbacks)
+└── tests/                          # Pytest suite covering clips, animations, series, TTS & vault
 ```
 
 ---
@@ -236,13 +179,13 @@ Kiln Studio/
 
 - **Python 3.11+**
 - **Node.js 18+ & npm** (Vite frontend + `yt-dlp-ejs` / optional Remotion)
-- **FFmpeg & ffprobe** on `PATH` (with `libass` & `drawtext` filters)
-- Optional: **Google Chrome or Microsoft Edge** (for headless pixel-accurate Weekly Series Carousel PNGs & 2D Canvas animation rendering), **Ollama** (`qwen3.5:4b`), **VoiceFinder API key**, **Groq / Gemini** free-tier keys, **Qdrant**, **Supabase**, and **Instagram Graph API** credentials
+- **FFmpeg & ffprobe** on `PATH` (with `libass` & `drawtext` support)
+- Optional: **Google Chrome or Microsoft Edge** (for pixel-accurate Weekly Series Carousel PNGs & 2D Canvas animation rendering), **Ollama** (`qwen3.5:4b`), **VoiceFinder API key**, **Groq / Gemini** keys, **YouTube Data API key**, **Qdrant**, **Supabase**, **Telegram Bot token**, and **Instagram Graph API** credentials
 
 ### 1. Install Dependencies
 
 ```powershell
-git clone https://github.com/Httpslakshya/DocMind.git
+git clone https://github.com/Httpslakshya/KILN-Studio.git
 cd "Kiln Studio"
 
 python -m venv .venv
@@ -258,7 +201,7 @@ cd ..
 
 ### 2. Start Backend & Frontend
 
-Run the backend **without** `--reload` during long transcription, video rendering, or scheduled publishing jobs:
+Run the backend **without** `--reload` during long video rendering, transcription, or scheduled publishing jobs:
 
 ```powershell
 # Terminal 1 (Backend on http://127.0.0.1:8000)
@@ -275,7 +218,7 @@ npm run dev
 
 ## Environment Configuration
 
-Copy `.env.example` to `.env` and populate only the integrations you want to enable (never commit `.env` or real keys):
+Copy `.env.example` to `.env` and fill only the services you use (never commit `.env` or real credentials):
 
 ```env
 # Runtime & Storage
@@ -301,7 +244,7 @@ GEMINI_MODEL=gemini-2.5-flash
 GROQ_API_KEY=
 GEMINI_API_KEY=
 
-# VoiceFinder Voyager-1 TTS (Voiceover Studio & Faceless Reels)
+# VoiceFinder Voyager-1 Human Voiceover
 VOICEFINDER_API_KEY=
 VOICEFINDER_BASE_URL=https://api.voicefinder.io
 VOICEFINDER_DEFAULT_VOICE_ID=0e081502-1f00-480b-8ef4-54d3cd728add
@@ -312,9 +255,10 @@ TRANSCRIBE_MODEL=whisper-large-v3
 TRANSCRIBE_LOCAL_MODEL=small
 TRANSCRIBE_DEVICE=cuda
 
-# Regional Trends & Telegram Bot (optional)
+# 5-Source Trends & Telegram Bot (optional)
 TRENDS_GEO=IN
 YOUTUBE_REGION=IN
+YOUTUBE_API_KEY=
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 TELEGRAM_USER_ID=
@@ -338,7 +282,7 @@ PUBLIC_BASE_URL=
 
 ## Testing & Verification
 
-Run offline unit/API tests, syntax checks, Python compilation, and production frontend build:
+Run offline tests, Python compilation, JS syntax checks, and the production Vite build:
 
 ```powershell
 # Python compilation & JS syntax checks
@@ -346,7 +290,7 @@ Run offline unit/API tests, syntax checks, Python compilation, and production fr
 node --check frontend/src/creator_tools.js
 node --check frontend/src/carousel_templates_v2.js
 
-# Creator Studio, Faceless Reel, Animation, Weekly Series & Collection test suite
+# Core Creator Studio test suite
 .\.venv\Scripts\python.exe -m pytest -vv tests/test_animation_reels.py tests/test_weekly_series_carousel.py tests/test_ready_short_voicefinder_and_collection.py tests/test_faceless_reel.py tests/test_creator_collection_and_writing.py
 
 # Production Vite build
@@ -361,14 +305,14 @@ npm run build
 | Group | Endpoints | Purpose |
 | :--- | :--- | :--- |
 | **Auth** | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/auth/check` | Account management, cookies & session validation |
-| **Faceless & Animation Reels** | `GET /api/creator/shorts/backgrounds`, `GET /api/creator/shorts/faceless-estimate`, `POST /api/creator/shorts/faceless-reel`, `POST /api/creator/shorts/from-research` | Script-to-Reel 9:16 generation (`ambient_loop`, `flat_vector`, `stick_figure`, `uploaded_broll`, `carousel_slides`), research reels & duration estimates |
-| **VoiceFinder & Viral Skills** | `GET /api/creator/voicefinder/voices`, `POST /api/creator/voicefinder/tts`, `POST /api/creator/shorts/{id}/voiceover`, `POST /api/creator/skills/hooks`, `POST /api/creator/skills/humanize` | Voice catalog, cached TTS audio, clip dubbing, 3s hook doctor & humanizer |
-| **Video Clips & Ready Shorts** | `POST /api/creator/shorts/analyze`, `POST /api/creator/shorts/render`, `POST /api/creator/shorts/import-ready`, `GET /api/creator/shorts/jobs/{job_id}`, `GET /api/creator/shorts/templates`, `POST /api/creator/shorts/{id}/edit` | Topic discovery, selective cutting, pre-edited short import, templates & non-destructive editor |
-| **Weekly Series & Carousels** | `GET /api/creator/carousel/themes`, `GET\|POST\|DELETE /api/creator/series`, `POST /api/creator/series/{id}/generate-carousel` | 27-template catalog, recurring series config & weekly carousel generation |
-| **Collection & Schedules** | `GET /api/creator/collection`, `POST /api/creator/collection/carousel\|clips/{id}\|content`, `PATCH /api/creator/collection/{id}/caption`, `DELETE /api/creator/collection/{id}`, `POST /api/creator/collection/{id}/publish\|schedule`, `GET /api/creator/collection/schedules`, `POST /api/creator/collection/schedules/{id}/cancel` | 7-day Collection Vault (`pinned_newest`, `newest`, `oldest`, `expiring`, `not_uploaded`, `scheduled`, `published`, `title`) & autopost scheduling |
-| **Instagram & Cloud** | `GET /api/creator/instagram/status`, `GET /api/creator/cloud-health`, `POST /api/creator/instagram/caption-preview`, `POST /api/creator/instagram/post-clip`, `POST /api/creator/instagram/post-carousel`, `GET /api/creator/instagram/my-posts` | Meta readiness checks, Supabase cloud health, caption generation & publishing |
-| **Creator Tools** | `GET /api/creator/providers\|features\|trending\|gaps`, `POST /api/creator/voice-profile`, `GET\|POST /api/creator/ideas`, `POST /api/creator/ideas/{id}/decode`, `POST /api/creator/calendar/plan\|{id}/draft`, `PATCH /api/creator/calendar/{id}`, `POST /api/creator/competitors` | Telemetry, trend radar, idea decoder, voice metrics, calendar & competitor tracking |
-| **Forge, Live RAG & PDF** | `POST /api/live-rag/research-pipeline`, `POST /api/live-rag/repurpose`, `POST /api/live-rag/search`, `POST /api/live-rag/guardrails/check`, `POST /api/upload`, `POST /api/chat` | 4-agent pipeline, repurposing, live RSS verification, AgentPrahari scan & cited PDF Q&A |
+| **Animated & Faceless Reels** | `GET /api/creator/shorts/backgrounds`, `GET /api/creator/shorts/faceless-estimate`, `POST /api/creator/shorts/faceless-reel`, `POST /api/creator/shorts/from-research` | Topic/script/PDF → `1080×1920` animated (`flat_vector`, `stick_figure`, loops, B-roll, carousel) Reels with VoiceFinder TTS |
+| **Voiceover & Viral Skills** | `GET /api/creator/voicefinder/voices`, `POST /api/creator/voicefinder/tts`, `POST /api/creator/shorts/{id}/voiceover`, `POST /api/creator/skills/hooks`, `POST /api/creator/skills/humanize` | VoiceFinder catalog, cached MP3 generation, clip voiceover dubbing, 3s hook doctor & humanizer |
+| **Video Clips & Ready Shorts** | `POST /api/creator/shorts/analyze`, `POST /api/creator/shorts/render`, `POST /api/creator/shorts/import-ready`, `GET /api/creator/shorts/jobs/{job_id}`, `GET /api/creator/shorts/templates`, `POST /api/creator/shorts/{id}/edit` | Long-to-Reels discovery, 10 caption styles, ready-short upload, templates & Clip Editor |
+| **Carousels & Weekly Series** | `GET /api/creator/carousel/themes`, `GET\|POST\|DELETE /api/creator/series`, `POST /api/creator/series/{id}/generate-carousel` | 27-template catalog, recurring series config & automated/on-demand carousel generation |
+| **Vault & Autopost Schedules** | `GET /api/creator/collection`, `POST /api/creator/collection/carousel\|clips/{id}\|content`, `PATCH /api/creator/collection/{id}/caption`, `DELETE /api/creator/collection/{id}`, `POST /api/creator/collection/{id}/publish\|schedule`, `GET /api/creator/collection/schedules`, `POST /api/creator/collection/schedules/{id}/cancel` | 7-day Vault (`not_uploaded`, `scheduled`, `published`, `pinned_newest`, etc.) & IG autopost queue |
+| **Instagram & Cloud** | `GET /api/creator/instagram/status`, `GET /api/creator/cloud-health`, `POST /api/creator/instagram/caption-preview`, `POST /api/creator/instagram/post-clip`, `POST /api/creator/instagram/post-carousel`, `GET /api/creator/instagram/my-posts` | Meta readiness checks, cloud health, captions/hashtags & direct publishing |
+| **Trends, Ideas & Calendar** | `GET /api/creator/trending\|gaps`, `POST /api/creator/voice-profile`, `GET\|POST /api/creator/ideas`, `POST /api/creator/ideas/{id}/decode`, `POST /api/creator/calendar/plan\|{id}/draft`, `PATCH /api/creator/calendar/{id}`, `POST /api/creator/competitors` | 5-source Trend Radar, URL transcript decoder, Idea Bank, voice metrics & Smart Calendar |
+| **Fact-Check, Repurpose & PDF** | `POST /api/live-rag/search`, `POST /api/live-rag/research-pipeline`, `POST /api/live-rag/repurpose`, `POST /api/live-rag/guardrails/check`, `POST /api/upload`, `POST /api/chat` | Internet verification, multi-format converter, AgentPrahari guardrails & cited PDF Q&A |
 
 ---
 
@@ -378,4 +322,4 @@ npm run build
 - Creator of [**AgentPrahari**](https://pypi.org/project/agentprahari/) on PyPI
 - AI/ML Engineer • Full Stack Developer • Agentic Systems Architect
 
-If you find **KILN Studio** useful, consider giving the repository a star.
+If **KILN Studio** helps you ship faster, give the repository a star.
