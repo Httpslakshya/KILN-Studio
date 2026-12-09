@@ -93,7 +93,7 @@ def test_sandbox_skills_endpoints():
     r_bg = client.get("/api/creator/shorts/backgrounds", headers=headers)
     assert r_bg.status_code == 200
     data_bg = r_bg.json()["data"]
-    assert len(data_bg["animation_styles"]) == 7
+    assert len(data_bg["animation_styles"]) == 9
     assert len(data_bg["character_presets"]) >= 6
 
     r_lint = client.post("/api/creator/skills/lint-reel", headers=headers, json={"script_text": "Stop losing viewers in 3 seconds. Show tension on frame zero."})

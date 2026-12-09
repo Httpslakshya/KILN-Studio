@@ -41,9 +41,18 @@ def test_speech_envelope_sfx_and_all_7_animation_styles(tmp_path, monkeypatch):
         "Here is how creators grow 3x faster every week."
     )
     all_styles = tuple(animation_reels.ANIMATION_STYLES.keys())
-    assert len(all_styles) == 7
+    assert len(all_styles) == 9
 
     for style in all_styles:
+        if style in {"ember_brief_host", "ember_brief"}:
+            from backend.services import ember_brief
+            spec = ember_brief.build_ember_spec_from_script(script, title="Save $5,000+ With AI", host=(style == "ember_brief_host"), duration_s=9.0)
+            beats = ember_brief.ember_spec_to_sfx_beats(spec)
+            html = ember_brief.build_ember_html(spec, speech_envelope=env)
+            assert "window.DURATION" in html
+            assert "window.seek" in html
+            assert "arm2" in html
+            continue
         beats = animation_reels.extract_animation_storyboard(
             script,
             title="Save $5,000+ With AI",
@@ -95,7 +104,7 @@ def test_faceless_reel_renders_new_styles_with_sfx_and_floor_captions(tmp_path, 
 
     with patch("backend.services.voicefinder.synthesize_speech", side_effect=_fake_tts), \
          patch("backend.services.shorts._transcribe", return_value=[]):
-        for style in ("flat_vector", "corkboard_pin", "dark_bento_chibi", "paper_doodle", "cozy_dialogue", "brick_world"):
+        for style in ("ember_brief_host", "ember_brief", "flat_vector", "corkboard_pin", "dark_bento_chibi", "paper_doodle", "cozy_dialogue", "brick_world"):
             clip = shorts.render_faceless_reel_from_script(
                 "[friendly] Stop wasting time. Build real projects using $0 tools today.",
                 title="Build Real Projects",
@@ -104,8 +113,9 @@ def test_faceless_reel_renders_new_styles_with_sfx_and_floor_captions(tmp_path, 
                 page_handle="@lazycodex_media",
             )
             assert clip["meta"]["background_mode"] == style
-            # Default 67 shifts cleanly to 81 on floor band for animated reels
-            assert clip["meta"]["caption_y_pct"] == 81
+            # Default 67 shifts cleanly to 81 (or 83 for Ember modes) on floor band
+            expected_y = 83 if style in {"ember_brief_host", "ember_brief"} else 81
+            assert clip["meta"]["caption_y_pct"] == expected_y
             out_mp4 = shorts.MEDIA_ROOT / clip["path"]
             assert out_mp4.is_file()
             assert shorts._has_audio_stream(out_mp4)

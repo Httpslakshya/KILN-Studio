@@ -3350,16 +3350,126 @@ export function bindCreatorTools() {
     if (byId('fl-caption-y-val')) byId('fl-caption-y-val').textContent = `${e.target.value}%`;
   });
 
-  const ANIM_MODES = new Set(['flat_vector', 'stick_figure', 'corkboard_pin', 'dark_bento_chibi', 'paper_doodle', 'cozy_dialogue', 'brick_world']);
+  const ANIM_MODES = new Set([
+    'ember_brief_host', 'ember_brief',
+    'flat_vector', 'stick_figure', 'corkboard_pin', 'dark_bento_chibi', 'paper_doodle', 'cozy_dialogue', 'brick_world',
+  ]);
+  const EMBER_MODES = new Set(['ember_brief_host', 'ember_brief']);
+  const STYLE_PALETTES = {
+    ember_brief_host: { bg: '#120e0c', fg: '#fff4e6', hero: 'Ember Hoodie Host' },
+    ember_brief: { bg: '#120e0c', fg: '#fff4e6', hero: 'Kinetic Data (No Host)' },
+    cozy_dialogue: { bg: '#cf893e', fg: '#14261b', hero: 'Warm Storybook Hero' },
+    dark_bento_chibi: { bg: '#0c0806', fg: '#fff4e6', hero: 'Obsidian Glow Hero' },
+    corkboard_pin: { bg: '#6c4829', fg: '#fdfbf7', hero: 'Detective Corkboard' },
+    paper_doodle: { bg: '#f4efe8', fg: '#18181b', hero: 'Inked Sketch Hero' },
+    brick_world: { bg: '#1e40af', fg: '#ffffff', hero: 'Modular Brick Hero' },
+    flat_vector: { bg: '#8fab7c', fg: '#14261b', hero: 'Vector Studio Hero' },
+    stick_figure: { bg: '#b4dffb', fg: '#16171c', hero: 'Stick Ink Hero' },
+    ambient_loop: { bg: '#0f172a', fg: '#ffffff', hero: '9:16 Motion Loop' },
+    ambient_gradient: { bg: '#1e2952', fg: '#ffffff', hero: 'Smooth Gradient' },
+    uploaded_broll: { bg: '#18181b', fg: '#ffffff', hero: 'Uploaded B-Roll' },
+    carousel_slides: { bg: '#1f2937', fg: '#ffffff', hero: 'Carousel Slides' },
+  };
+
+  const syncStageMockup = () => {
+    const mode = byId('fl-bg-mode')?.value || 'ambient_loop';
+    const pal = STYLE_PALETTES[mode] || STYLE_PALETTES.ambient_loop;
+    const mock = byId('fl-stage-mockup');
+    if (mock) {
+      mock.style.background = pal.bg;
+      mock.style.color = pal.fg;
+    }
+    const selOpt = byId('fl-bg-mode')?.selectedOptions?.[0];
+    const modeLabel = selOpt ? selOpt.textContent.trim() : mode;
+    if (byId('fl-stage-badge')) byId('fl-stage-badge').textContent = modeLabel;
+
+    document.querySelectorAll('.fl-style-card').forEach(card => {
+      const active = card.dataset.mode === mode;
+      card.classList.toggle('ring-2', active);
+      card.classList.toggle('ring-forge', active);
+      card.classList.toggle('bg-amberSoft', active && !EMBER_MODES.has(card.dataset.mode));
+      card.classList.toggle('shadow-xs', active);
+    });
+
+    if (byId('fl-mock-handle')) byId('fl-mock-handle').textContent = byId('fl-handle')?.value.trim() || '@kilnstudio';
+    if (byId('fl-mock-title')) byId('fl-mock-title').textContent = (byId('fl-title')?.value.trim() || 'HOOK TITLE').toUpperCase();
+    const charSel = byId('fl-anim-character');
+    const heroLabel = mode === 'ember_brief'
+      ? 'NO HOST · KINETIC'
+      : mode === 'ember_brief_host'
+        ? 'EMBER HOST'
+        : ANIM_MODES.has(mode)
+          ? (charSel?.selectedOptions?.[0]?.textContent.split('(')[0].trim() || pal.hero)
+          : pal.hero;
+    if (byId('fl-mock-hero')) {
+      byId('fl-mock-hero').textContent = heroLabel;
+      byId('fl-mock-hero').classList.toggle('opacity-70', mode === 'ember_brief');
+    }
+
+    const yVal = Number(byId('fl-caption-y')?.value || 67);
+    const capStyle = byId('fl-caption-style')?.value || 'pop_highlight';
+    const capBar = byId('fl-mock-caption');
+    if (capBar) {
+      capBar.classList.toggle('hidden', capStyle === 'none');
+      capBar.style.top = `${Math.max(18, Math.min(82, yVal))}%`;
+      capBar.style.color = byId('fl-caption-color')?.value || '#FFD400';
+    }
+    const voiceLabel = byId('fl-voice')?.selectedOptions?.[0]?.textContent.split('·')[0].trim() || 'Kokoro';
+    if (byId('fl-mock-summary')) {
+      byId('fl-mock-summary').textContent = `${modeLabel} · ${voiceLabel} · Captions ${yVal}%`;
+    }
+  };
+
   const syncFacelessBgPanels = () => {
     const mode = byId('fl-bg-mode')?.value || 'ambient_loop';
     byId('fl-bg-loop-panel')?.classList.toggle('hidden', mode !== 'ambient_loop');
     byId('fl-bg-broll-panel')?.classList.toggle('hidden', mode !== 'uploaded_broll');
     byId('fl-bg-carousel-panel')?.classList.toggle('hidden', mode !== 'carousel_slides');
     byId('fl-bg-anim-panel')?.classList.toggle('hidden', !ANIM_MODES.has(mode));
+    byId('fl-anim-character-wrap')?.classList.toggle('hidden', EMBER_MODES.has(mode));
+    byId('fl-ember-note')?.classList.toggle('hidden', !EMBER_MODES.has(mode));
     if (mode === 'carousel_slides') refreshCarouselSelect();
+    syncStageMockup();
   };
-  byId('fl-bg-mode')?.addEventListener('change', syncFacelessBgPanels);
+  byId('fl-bg-mode')?.addEventListener('change', () => {
+    const mode = byId('fl-bg-mode')?.value || 'ambient_loop';
+    if (ANIM_MODES.has(mode) && Number(byId('fl-caption-y')?.value || 67) === 67) {
+      const targetY = EMBER_MODES.has(mode) ? 83 : 81;
+      if (byId('fl-caption-y')) byId('fl-caption-y').value = String(targetY);
+      if (byId('fl-caption-y-val')) byId('fl-caption-y-val').textContent = `${targetY}%`;
+    }
+    syncFacelessBgPanels();
+  });
+
+  document.querySelectorAll('.fl-style-card').forEach(btn => btn.addEventListener('click', () => {
+    const sel = byId('fl-bg-mode');
+    if (!sel || !btn.dataset.mode) return;
+    sel.value = btn.dataset.mode;
+    sel.dispatchEvent(new Event('change'));
+  }));
+
+  document.querySelectorAll('.fl-y-preset').forEach(btn => btn.addEventListener('click', () => {
+    const y = btn.dataset.y;
+    if (!y || !byId('fl-caption-y')) return;
+    byId('fl-caption-y').value = y;
+    if (byId('fl-caption-y-val')) byId('fl-caption-y-val').textContent = `${y}%`;
+    syncStageMockup();
+  }));
+
+  document.querySelectorAll('.fl-tag-chip').forEach(chip => chip.addEventListener('click', () => {
+    const ta = byId('fl-script');
+    if (!ta) return;
+    const tag = chip.dataset.tag || '';
+    const pos = ta.selectionStart ?? ta.value.length;
+    ta.value = `${ta.value.slice(0, pos)}${pos > 0 && !ta.value.slice(0, pos).endsWith(' ') ? ' ' : ''}${tag} ${ta.value.slice(pos)}`;
+    ta.focus();
+    updateFacelessEstimate();
+  }));
+
+  ['fl-title', 'fl-handle', 'fl-voice', 'fl-caption-style', 'fl-caption-color', 'fl-caption-y', 'fl-anim-character', 'fl-anim-accent'].forEach(id => {
+    byId(id)?.addEventListener('input', syncStageMockup);
+    byId(id)?.addEventListener('change', syncStageMockup);
+  });
 
   const trackFacelessJob = async (jobId) => {
     const wrap = byId('fl-progress-wrap');

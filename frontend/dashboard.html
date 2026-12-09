@@ -1624,143 +1624,244 @@
     </div>
   </div>
 
-  <!-- Faceless Script -> 9:16 Reel Modal (v3) -->
-  <div id="faceless-reel-modal" class="hidden fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-card border-4 border-ink shadow-brutal max-w-4xl w-full max-h-[94vh] flex flex-col">
+  <!-- Faceless & Animated 9:16 Reel Studio Modal -->
+  <div id="faceless-reel-modal" class="hidden fixed inset-0 z-50 bg-ink/85 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-card border-4 border-ink shadow-brutal max-w-6xl w-full max-h-[94vh] flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-ink px-4 py-3 bg-amberSoft">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase tracking-wider">Kiln Reel Studio</span>
+          <h3 class="text-base sm:text-lg font-black">Script &rarr; 9:16 Animated &amp; Faceless Reel</h3>
+          <span id="fl-stage-badge" class="hidden sm:inline-block border border-ink bg-white px-2 py-0.5 text-[10px] font-black uppercase">Ambient Loop</span>
+        </div>
         <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">Phase 2 · v3 Engine</span>
-          <h3 class="text-lg font-black">Faceless Script &rarr; 9:16 Reel (Bernard)</h3>
+          <span id="fl-estimate" class="text-[11px] font-black text-ink bg-white border-2 border-ink px-2.5 py-0.5">0 words · ~0.0s</span>
+          <button id="fl-close-btn" type="button" class="font-black text-2xl leading-none px-1 hover:text-forge">&times;</button>
         </div>
-        <button id="fl-close-btn" type="button" class="font-black text-2xl leading-none px-1">&times;</button>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-7">
-            <label for="fl-title" class="block text-[10px] font-black uppercase text-muted mb-1">Reel Title</label>
-            <input id="fl-title" type="text" maxlength="140" placeholder="e.g. Why Most AI Wrappers Die in 6 Months" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
-          </div>
-          <div class="sm:col-span-5">
-            <label for="fl-handle" class="block text-[10px] font-black uppercase text-muted mb-1">Page Handle Watermark</label>
-            <input id="fl-handle" type="text" maxlength="48" placeholder="@kilnstudio" class="w-full border-2 border-ink bg-paper px-2.5 py-1.5 text-xs font-bold" />
-          </div>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <label for="fl-script" class="text-[10px] font-black uppercase text-muted">Spoken Script (supports [friendly], [dramatic], [enigmatic] — stripped from captions)</label>
-            <span id="fl-estimate" class="text-[11px] font-black text-ink bg-paper border border-ink px-2 py-0.5">0 words · ~0.0s</span>
-          </div>
-          <textarea id="fl-script" rows="5" placeholder="[friendly] Nobody talks about this part of building local AI workflows..." class="w-full border-2 border-ink bg-paper p-2.5 text-xs leading-relaxed"></textarea>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label for="fl-voice" class="block text-[10px] font-black uppercase text-muted mb-1">Voice</label>
-            <select id="fl-voice" class="vf-voice-select w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="kokoro:bm_george">Kokoro George ($0 Local)</option>
-              <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · VoiceFinder</option>
-            </select>
-          </div>
-          <div>
-            <label for="fl-speed" class="block text-[10px] font-black uppercase text-muted mb-1">Speed</label>
-            <select id="fl-speed" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="0.9">0.9x Calm</option>
-              <option value="1.0" selected>1.0x Natural</option>
-              <option value="1.1">1.1x Snappy</option>
-              <option value="1.2">1.2x Fast</option>
-            </select>
-          </div>
-          <div>
-            <label for="fl-caption-style" class="block text-[10px] font-black uppercase text-muted mb-1">Caption Style</label>
-            <select id="fl-caption-style" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="pop_highlight" selected>Pop Highlight</option>
-              <option value="auto">Auto (Hook Center -> Pop)</option>
-              <option value="karaoke_fill">Karaoke Fill</option>
-              <option value="clean_bottom">Clean Bottom</option>
-              <option value="bold_center">Bold Center</option>
-            </select>
-          </div>
-          <div>
-            <label for="fl-caption-color" class="block text-[10px] font-black uppercase text-muted mb-1">Accent Color</label>
-            <input id="fl-caption-color" type="color" value="#FFD400" class="w-full h-[34px] border-2 border-ink bg-paper p-0.5 cursor-pointer" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-          <div class="sm:col-span-5">
-            <label for="fl-caption-y" class="flex justify-between text-[10px] font-black uppercase text-muted mb-1">
-              <span>Caption Vertical Position</span><span id="fl-caption-y-val">67%</span>
-            </label>
-            <input id="fl-caption-y" type="range" min="16" max="86" value="67" class="w-full accent-forge" />
-          </div>
-          <div class="sm:col-span-4">
-            <label for="fl-bg-mode" class="block text-[10px] font-black uppercase text-muted mb-1">Visual Background Mode</label>
-            <select id="fl-bg-mode" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="ambient_loop" selected>Generative Loop Library</option>
-              <optgroup label="2D Animated Storytelling (Style + Custom Hero)">
-                <option value="flat_vector">Flat Vector Studio</option>
-                <option value="stick_figure">Stick Ink Cartoon</option>
-                <option value="corkboard_pin">Corkboard Investigation</option>
-                <option value="dark_bento_chibi">Obsidian Bento Glow</option>
-                <option value="paper_doodle">Editorial Paper Sketch</option>
-                <option value="cozy_dialogue">Warm Storybook Studio</option>
-                <option value="brick_world">Modular Brick Studio</option>
-              </optgroup>
-              <option value="ambient_gradient">Smooth Ambient Gradient</option>
-              <option value="uploaded_broll">Upload Silent B-Roll</option>
-              <option value="carousel_slides">Saved Carousel Slides</option>
-            </select>
-          </div>
-          <div class="sm:col-span-3">
-            <label for="fl-renderer" class="block text-[10px] font-black uppercase text-muted mb-1">Engine</label>
-            <select id="fl-renderer" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="ffmpeg" selected>FFmpeg (Fast)</option>
-              <option value="remotion">Remotion (Beta)</option>
-            </select>
-          </div>
-        </div>
-        <div id="fl-bg-loop-panel" class="space-y-1.5">
-          <span class="block text-[10px] font-black uppercase text-muted">Choose Ambient 9:16 Loop Preset</span>
-          <div id="fl-bg-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
-        </div>
-        <div id="fl-bg-broll-panel" class="hidden border-2 border-dashed border-ink bg-paper p-3">
-          <label for="fl-broll-file" class="block text-xs font-black mb-1">Upload Silent B-Roll / Visual Video (MP4 / MOV / WebM)</label>
-          <input id="fl-broll-file" type="file" accept="video/*" class="text-xs font-bold" />
-        </div>
-        <div id="fl-bg-carousel-panel" class="hidden border-2 border-ink bg-paper p-3">
-          <label for="fl-carousel-asset" class="block text-xs font-black mb-1">Pick Saved Carousel Deck from Collection Vault</label>
-          <select id="fl-carousel-asset" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold"></select>
-        </div>
-        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 space-y-2.5 text-xs font-bold text-ink">
-          <p>Animated Storytelling decouples visual aesthetic from your character rig — full IK motion, lip-sync &amp; script-driven props across every beat.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-            <div class="sm:col-span-7">
-              <label for="fl-anim-character" class="block text-[10px] font-black uppercase text-muted mb-1">Custom Character Rig</label>
-              <select id="fl-anim-character" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-                <option value="auto" selected>Auto (Match Visual Theme)</option>
-                <option value="hoodie_creator">Creator Hoodie</option>
-                <option value="blazer_host">Presenter Shirt &amp; Tie</option>
-                <option value="beanie_artist">Beanie &amp; Glasses Creator</option>
-                <option value="chibi_star">Stylized Chibi</option>
-                <option value="brick_fig">Toy Brick Hero</option>
-                <option value="stick_hero">Bold Stick Character</option>
-              </select>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left Column: Script, Voice & Captions -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="border-2 border-ink bg-paper p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b-2 border-ink/15 pb-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-forge">1 · Script &amp; Story Structure</span>
+                <button id="fl-lint-btn" type="button" class="border-2 border-ink bg-white hover:bg-amberSoft px-2.5 py-1 text-[11px] font-black">Check Hook &amp; Pacing (165 WPM)</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-7">
+                  <label for="fl-title" class="block text-[10px] font-black uppercase text-muted mb-1">Reel Title</label>
+                  <input id="fl-title" type="text" maxlength="140" placeholder="e.g. Why Most AI Wrappers Die in 6 Months" class="w-full border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-5">
+                  <label for="fl-handle" class="block text-[10px] font-black uppercase text-muted mb-1">Page Handle Watermark</label>
+                  <input id="fl-handle" type="text" maxlength="48" placeholder="@kilnstudio" class="w-full border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                  <label for="fl-script" class="text-[10px] font-black uppercase text-muted">Spoken Narration</label>
+                  <div class="flex flex-wrap items-center gap-1 text-[10px]">
+                    <span class="font-bold text-muted mr-0.5">Mood:</span>
+                    <button type="button" class="fl-tag-chip border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-tag="[friendly]">[friendly]</button>
+                    <button type="button" class="fl-tag-chip border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-tag="[dramatic]">[dramatic]</button>
+                    <button type="button" class="fl-tag-chip border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-tag="[enigmatic]">[enigmatic]</button>
+                    <button type="button" class="fl-tag-chip border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-tag="[calm]">[calm]</button>
+                  </div>
+                </div>
+                <textarea id="fl-script" rows="6" placeholder="Write your hook first (under 12 words), then proof/numbers, steps, and a clear CTA..." class="w-full border-2 border-ink bg-white p-2.5 text-xs leading-relaxed"></textarea>
+              </div>
+              <div id="fl-lint-report" class="hidden border-2 border-ink bg-white p-2.5 text-xs space-y-1"></div>
             </div>
-            <div class="sm:col-span-5">
-              <label for="fl-anim-accent" class="block text-[10px] font-black uppercase text-muted mb-1">Hero / Theme Accent</label>
-              <input id="fl-anim-accent" type="color" value="#ff5b22" class="w-full h-[32px] border-2 border-ink bg-paper p-0.5 cursor-pointer" />
+
+            <div class="border-2 border-ink bg-paper p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b-2 border-ink/15 pb-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-forge">2 · Voiceover &amp; Captions</span>
+                <span class="text-[10px] font-bold text-muted">Local Kokoro TTS = $0 unlimited</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-6">
+                  <label for="fl-voice" class="block text-[10px] font-black uppercase text-muted mb-1">Narrator Voice</label>
+                  <select id="fl-voice" class="vf-voice-select w-full border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-bold">
+                    <option value="kokoro:bm_george">Kokoro George ($0 Local · Bernard Style)</option>
+                    <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · VoiceFinder</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="fl-speed" class="block text-[10px] font-black uppercase text-muted mb-1">Pacing Speed</label>
+                  <select id="fl-speed" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold">
+                    <option value="0.9">0.9x Calm</option>
+                    <option value="1.0" selected>1.0x Natural</option>
+                    <option value="1.1">1.1x Snappy</option>
+                    <option value="1.2">1.2x Fast</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="fl-renderer" class="block text-[10px] font-black uppercase text-muted mb-1">Pipeline Engine</label>
+                  <select id="fl-renderer" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold">
+                    <option value="ffmpeg" selected>FFmpeg + Chrome</option>
+                    <option value="remotion">Remotion (Beta)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-5">
+                  <label for="fl-caption-style" class="block text-[10px] font-black uppercase text-muted mb-1">Caption Burn-In Style</label>
+                  <select id="fl-caption-style" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold">
+                    <option value="pop_highlight" selected>Pop Highlight</option>
+                    <option value="auto">Auto (Hook Center -&gt; Pop)</option>
+                    <option value="karaoke_fill">Karaoke Fill</option>
+                    <option value="clean_bottom">Clean Bottom</option>
+                    <option value="bold_center">Bold Center</option>
+                    <option value="none">No Burned Captions</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="fl-caption-color" class="block text-[10px] font-black uppercase text-muted mb-1">Caption Ink</label>
+                  <input id="fl-caption-color" type="color" value="#FFD400" class="w-full h-[34px] border-2 border-ink bg-white p-0.5 cursor-pointer" />
+                </div>
+                <div class="sm:col-span-5">
+                  <div class="flex justify-between text-[10px] font-black uppercase text-muted mb-1">
+                    <label for="fl-caption-y">Caption Position</label><span id="fl-caption-y-val">67%</span>
+                  </div>
+                  <input id="fl-caption-y" type="range" min="16" max="86" value="67" class="w-full accent-forge" />
+                  <div class="flex gap-1 mt-1 text-[10px]">
+                    <button type="button" class="fl-y-preset border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-y="50">Center 50%</button>
+                    <button type="button" class="fl-y-preset border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-y="67">Lower 67%</button>
+                    <button type="button" class="fl-y-preset border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-y="81">Floor 81%</button>
+                    <button type="button" class="fl-y-preset border border-ink bg-white hover:bg-amberSoft px-1.5 py-0.5 font-bold" data-y="83">Ember 83%</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex flex-wrap gap-4">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="fl-anim-sfx" type="checkbox" checked class="accent-forge" />
-              <span>Transition whooshes, pops &amp; payoff chime SFX</span>
-            </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="fl-anim-music" type="checkbox" class="accent-forge" />
-              <span>Subtle procedural background chord bed</span>
-            </label>
+
+          <!-- Right Column: Visual Stage Gallery, Character Rig & Live 9:16 Mockup -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="border-2 border-ink bg-paper p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b-2 border-ink/15 pb-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-forge">3 · Visual Style &amp; Stage</span>
+                <select id="fl-bg-mode" class="border border-ink bg-white px-2 py-0.5 text-[11px] font-black max-w-[185px]">
+                  <optgroup label="Kiln Originals (Data + Proof)">
+                    <option value="ember_brief_host">Kiln Original (Ember Host)</option>
+                    <option value="ember_brief">Ember Data Brief (No Host)</option>
+                  </optgroup>
+                  <optgroup label="2D Animated Themes">
+                    <option value="cozy_dialogue">Warm Storybook Studio</option>
+                    <option value="dark_bento_chibi">Obsidian Bento Glow</option>
+                    <option value="corkboard_pin">Corkboard Investigation</option>
+                    <option value="paper_doodle">Editorial Paper Sketch</option>
+                    <option value="brick_world">Modular Brick Studio</option>
+                    <option value="flat_vector">Flat Vector Studio</option>
+                    <option value="stick_figure">Stick Ink Cartoon</option>
+                  </optgroup>
+                  <optgroup label="Loops, B-Roll &amp; Carousels">
+                    <option value="ambient_loop" selected>Generative Loop Library</option>
+                    <option value="ambient_gradient">Smooth Ambient Gradient</option>
+                    <option value="uploaded_broll">Upload Silent B-Roll</option>
+                    <option value="carousel_slides">Saved Carousel Slides</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <!-- Quick Visual Style Cards -->
+              <div id="fl-style-cards" class="grid grid-cols-2 gap-1.5 text-left">
+                <button type="button" class="fl-style-card border-2 border-ink bg-[#1a130e] text-[#fff4e6] px-2.5 py-2 text-[11px] font-black leading-tight" data-mode="ember_brief_host">
+                  <div>Kiln Original</div><div class="text-[10px] font-bold text-[#ffb347]">Ember Host + Data Proof</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-[#120e0c] text-[#fff4e6] px-2.5 py-2 text-[11px] font-black leading-tight" data-mode="ember_brief">
+                  <div>Ember Brief</div><div class="text-[10px] font-bold text-[#ff7a1a]">Kinetic Data · No Host</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="cozy_dialogue">
+                  <div>Warm Storybook</div><div class="text-[10px] font-bold text-muted">Golden-hour hero studio</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="dark_bento_chibi">
+                  <div>Obsidian Bento</div><div class="text-[10px] font-bold text-muted">Glowing HUD + embers</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="corkboard_pin">
+                  <div>Corkboard</div><div class="text-[10px] font-bold text-muted">Yarn proof cards</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="paper_doodle">
+                  <div>Editorial Paper</div><div class="text-[10px] font-bold text-muted">Stippled ink sketch</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="brick_world">
+                  <div>Modular Brick</div><div class="text-[10px] font-bold text-muted">Studded diorama set</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="flat_vector">
+                  <div>Flat Vector</div><div class="text-[10px] font-bold text-muted">Multi-room explainer</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="stick_figure">
+                  <div>Stick Cartoon</div><div class="text-[10px] font-bold text-muted">Expressive ink stick</div>
+                </button>
+                <button type="button" class="fl-style-card border-2 border-ink bg-white px-2.5 py-1.5 text-[11px] font-black leading-tight" data-mode="ambient_loop">
+                  <div>Ambient Loop</div><div class="text-[10px] font-bold text-muted">Smooth motion backdrop</div>
+                </button>
+              </div>
+
+              <!-- Contextual Stage Sub-Panels -->
+              <div id="fl-bg-loop-panel" class="space-y-1.5">
+                <span class="block text-[10px] font-black uppercase text-muted">Ambient 9:16 Loop Preset</span>
+                <div id="fl-bg-grid" class="grid grid-cols-4 gap-1.5"></div>
+              </div>
+              <div id="fl-bg-broll-panel" class="hidden border-2 border-dashed border-ink bg-white p-2.5">
+                <label for="fl-broll-file" class="block text-xs font-black mb-1">Upload Silent B-Roll Video (MP4 / MOV / WebM)</label>
+                <input id="fl-broll-file" type="file" accept="video/*" class="text-xs font-bold w-full" />
+              </div>
+              <div id="fl-bg-carousel-panel" class="hidden border-2 border-ink bg-white p-2.5">
+                <label for="fl-carousel-asset" class="block text-xs font-black mb-1">Pick Saved Carousel Deck from Collection Vault</label>
+                <select id="fl-carousel-asset" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold"></select>
+              </div>
+
+              <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/55 p-3 space-y-2.5 text-xs font-bold text-ink">
+                <div id="fl-anim-character-row" class="grid grid-cols-12 gap-2 items-center">
+                  <div id="fl-anim-character-wrap" class="col-span-8">
+                    <label for="fl-anim-character" class="block text-[10px] font-black uppercase text-muted mb-1">Custom Character Rig</label>
+                    <select id="fl-anim-character" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold">
+                      <option value="auto" selected>Auto (Match Visual Theme)</option>
+                      <option value="hoodie_creator">Creator Hoodie</option>
+                      <option value="blazer_host">Presenter Shirt &amp; Tie</option>
+                      <option value="beanie_artist">Beanie &amp; Glasses Creator</option>
+                      <option value="chibi_star">Stylized Chibi</option>
+                      <option value="brick_fig">Toy Brick Hero</option>
+                      <option value="stick_hero">Bold Stick Character</option>
+                    </select>
+                  </div>
+                  <div class="col-span-4">
+                    <label for="fl-anim-accent" class="block text-[10px] font-black uppercase text-muted mb-1">Theme Accent</label>
+                    <input id="fl-anim-accent" type="color" value="#ff5b22" class="w-full h-[32px] border-2 border-ink bg-white p-0.5 cursor-pointer" />
+                  </div>
+                </div>
+                <p id="fl-ember-note" class="hidden text-[11px] font-bold text-ink/80">Kinetic data brief: synced stat rings, growing bars, step cards &amp; verified source chips.</p>
+                <div class="flex flex-col gap-1.5 text-[11px]">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="fl-anim-sfx" type="checkbox" checked class="accent-forge" />
+                    <span>Transition whooshes, bubble pops &amp; payoff chime SFX</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="fl-anim-music" type="checkbox" class="accent-forge" />
+                    <span>Subtle procedural background chord bed</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Live 9:16 Stage Composition Mockup -->
+              <div class="border-2 border-ink bg-white p-2.5 flex items-center gap-3">
+                <div id="fl-stage-mockup" class="relative w-[84px] h-[148px] shrink-0 border-2 border-ink overflow-hidden flex flex-col items-center justify-between p-1.5 text-center bg-[#120e0c] text-white">
+                  <div id="fl-mock-handle" class="text-[7px] font-black opacity-85 truncate max-w-full">@kilnstudio</div>
+                  <div id="fl-mock-title" class="text-[8px] font-black uppercase leading-tight px-1 line-clamp-2">HOOK TITLE</div>
+                  <div id="fl-mock-hero" class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-forge/90 text-white">HERO</div>
+                  <div id="fl-mock-caption" class="absolute left-1 right-1 text-[8px] font-black uppercase px-1 py-0.5 bg-ink/80 text-[#FFD400] truncate" style="top:67%">CAPTIONS HERE</div>
+                </div>
+                <div class="text-[11px] space-y-1 min-w-0">
+                  <div class="font-black uppercase text-[10px] text-muted">9:16 Safe-Zone Preview</div>
+                  <div id="fl-mock-summary" class="font-bold text-ink leading-snug">Ambient Loop · Kokoro Voice · Captions at 67%</div>
+                  <div class="text-[10px] font-bold text-muted">Long &gt;35s animated Reels auto-cap capture FPS cleanly to prevent broken pipe timeouts.</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div id="fl-lint-report" class="hidden border-2 border-ink bg-paper p-3 text-xs space-y-1"></div>
+
         <div id="fl-progress-wrap" class="hidden border-2 border-ink bg-paper p-3 space-y-1.5">
           <div class="w-full h-3 border border-ink bg-white overflow-hidden">
             <div id="fl-progress-fill" class="h-full bg-forge transition-all" style="width:0%"></div>
@@ -1770,12 +1871,12 @@
         <div id="fl-result-wrap" class="hidden border-2 border-ink bg-amberSoft/40 p-3 space-y-2"></div>
         <p id="fl-error" class="hidden text-xs font-black text-danger"></p>
       </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 border-t-4 border-ink px-4 py-3 bg-paper">
-        <span class="text-[11px] font-bold text-muted">Audio caches locally so caption/background re-renders cost $0 extra TTS calls.</span>
+        <span class="text-[11px] font-bold text-muted">Audio caches locally so caption/style tweaks re-render without extra TTS calls.</span>
         <div class="flex flex-wrap gap-2">
-          <button id="fl-lint-btn" type="button" class="border-2 border-ink bg-paper px-3 py-2 text-xs font-black">Check Hook &amp; Pacing</button>
           <button id="fl-cancel-btn" type="button" class="border-2 border-ink bg-white px-4 py-2 text-xs font-black">Close</button>
-          <button id="fl-render-btn" type="button" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Render 9:16 Faceless Reel</button>
+          <button id="fl-render-btn" type="button" class="press border-2 border-ink bg-forge text-white px-5 py-2 text-xs font-black shadow-xs">Render 9:16 Reel</button>
         </div>
       </div>
     </div>

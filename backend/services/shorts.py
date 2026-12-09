@@ -2679,11 +2679,12 @@ def render_faceless_reel_from_script(
     cues = chunk_caption_cues(aligned_words, words_per_cue=3, max_chars=18, max_lines=2, min_duration=0.25)
 
     from backend.services.animation_reels import ANIMATION_STYLES
-    is_anim_mode = (background_mode or "").strip().lower() in ANIMATION_STYLES
+    norm_bg = (background_mode or "").strip().lower()
+    is_anim_mode = norm_bg in ANIMATION_STYLES
     eff_style = _normalize_caption_style(caption_style or "pop_highlight")
     raw_y = int(caption_y_pct or 67)
     if is_anim_mode and raw_y == 67:
-        raw_y = 81  # Keep animated Reel captions cleanly on the floor band below characters & props
+        raw_y = 83 if norm_bg in {"ember_brief_host", "ember_brief"} else 81
     eff_y = max(16, min(86, raw_y))
     clean_color = caption_color if re.fullmatch(r"#[0-9a-fA-F]{6}", str(caption_color or "").strip()) else "#FFD400"
     clean_handle = " ".join(str(page_handle or "").split())[:48]
@@ -2781,6 +2782,7 @@ def render_faceless_reel_from_script(
                 style=background_mode,
                 character_preset=character_preset,
                 character_accent=character_accent,
+                page_handle=clean_handle,
                 duration_s=total_dur,
                 out_mp4=anim_mp4,
                 audio_path=audio_path,

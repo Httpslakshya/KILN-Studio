@@ -26,6 +26,16 @@ from backend.utils.subprocess_utils import windows_no_window_kwargs
 
 
 ANIMATION_STYLES: dict[str, dict[str, str]] = {
+    "ember_brief_host": {
+        "id": "ember_brief_host",
+        "name": "Kiln Original (Ember Host)",
+        "description": "Ember hoodie host reacting to kinetic stat rings, bars, step cards & verified proof",
+    },
+    "ember_brief": {
+        "id": "ember_brief",
+        "name": "Ember Data Brief (No Host)",
+        "description": "Full-screen kinetic typography, stat rings, animated bars & verified source cards",
+    },
     "flat_vector": {
         "id": "flat_vector",
         "name": "Flat Vector Studio",
@@ -112,6 +122,8 @@ _STYLE_DEFAULT_CHARACTER: dict[str, str] = {
 }
 
 STYLE_SCENE_MAP: dict[str, tuple[str, ...]] = {
+    "ember_brief_host": ("ember_hook", "ember_stat", "ember_bars", "ember_steps", "ember_sources", "ember_cta"),
+    "ember_brief": ("ember_hook", "ember_stat", "ember_bars", "ember_steps", "ember_sources", "ember_cta"),
     "flat_vector": ("office_room", "tech_lab", "city_street", "home_lounge", "stage_spotlight"),
     "stick_figure": ("sky_road", "office_board", "space_night", "split_compare", "lab_bench"),
     "corkboard_pin": ("cork_evidence", "cork_blueprint", "cork_timeline"),
@@ -1358,19 +1370,24 @@ def _render_via_chrome_cdp(
                     str(out_mp4),
                 ],
                 stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
                 **windows_no_window_kwargs(),
             )
             assert ffmpeg_proc.stdin is not None
             n_frames = max(2, int(round(duration_s * fps)))
-            for idx in range(n_frames):
-                t = idx / fps
-                cdp_call(ws, "Runtime.evaluate", {"expression": f"window.seek({t:.4f})"})
-                shot = cdp_call(ws, "Page.captureScreenshot", {"format": "jpeg", "quality": 88})
-                ffmpeg_proc.stdin.write(base64.b64decode(shot["data"]))
-            ffmpeg_proc.stdin.close()
-            ffmpeg_proc.wait(timeout=180)
+            try:
+                for idx in range(n_frames):
+                    if ffmpeg_proc.poll() is not None:
+                        return False
+                    t = idx / fps
+                    cdp_call(ws, "Runtime.evaluate", {"expression": f"window.seek({t:.4f})"})
+                    shot = cdp_call(ws, "Page.captureScreenshot", {"format": "jpeg", "quality": 85})
+                    ffmpeg_proc.stdin.write(base64.b64decode(shot["data"]))
+                ffmpeg_proc.stdin.close()
+            except BrokenPipeError:
+                return False
+            ffmpeg_proc.wait(timeout=300)
             return ffmpeg_proc.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 2000
     except Exception as exc:
         logger.warning("Headless Chrome CDP animation render fallback (%s)", type(exc).__name__)
@@ -1431,6 +1448,12 @@ def _render_animated_cv2_fallback(
         "brick_office": (175, 64, 30),
         "brick_lab": (110, 118, 15),
         "brick_plaza": (216, 78, 29),
+        "ember_hook": (12, 14, 18),
+        "ember_stat": (12, 14, 18),
+        "ember_bars": (12, 14, 18),
+        "ember_steps": (12, 14, 18),
+        "ember_sources": (12, 14, 18),
+        "ember_cta": (12, 14, 18),
     }
 
     ffmpeg_proc = subprocess.Popen(
@@ -1442,13 +1465,15 @@ def _render_animated_cv2_fallback(
             str(out_mp4),
         ],
         stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         **windows_no_window_kwargs(),
     )
     assert ffmpeg_proc.stdin is not None
     try:
         for i in range(n_frames):
+            if ffmpeg_proc.poll() is not None:
+                break
             t = i / fps
             beat = beats[-1]
             for b in beats:
@@ -1487,16 +1512,23 @@ def _render_animated_cv2_fallback(
                 "cork_evidence", "cork_blueprint", "cork_timeline",
                 "dark_ember", "dark_slate", "dark_violet",
                 "brick_office", "brick_lab", "brick_plaza",
+                "ember_hook", "ember_stat", "ember_bars", "ember_steps", "ember_sources", "ember_cta",
             }
             txt_col = (255, 255, 255) if dark_scene else (27, 38, 20)
             cv2.putText(frame, beat["headline"][:26], (100, 355), cv2.FONT_HERSHEY_DUPLEX, 1.8, txt_col, 4, cv2.LINE_AA)
             cv2.putText(frame, beat["sub_label"][:44], (100, 425), cv2.FONT_HERSHEY_SIMPLEX, 0.95, txt_col, 2, cv2.LINE_AA)
 
-            ok, enc = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
+            ok, enc = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
             if ok:
-                ffmpeg_proc.stdin.write(enc.tobytes())
-        ffmpeg_proc.stdin.close()
-        ffmpeg_proc.wait(timeout=90)
+                try:
+                    ffmpeg_proc.stdin.write(enc.tobytes())
+                except BrokenPipeError:
+                    break
+        try:
+            ffmpeg_proc.stdin.close()
+        except Exception:
+            pass
+        ffmpeg_proc.wait(timeout=180)
     finally:
         if ffmpeg_proc.poll() is None:
             ffmpeg_proc.kill()
@@ -1510,34 +1542,53 @@ def render_animation_backdrop(
     style: str = "flat_vector",
     character_preset: str = "auto",
     character_accent: str = "",
+    page_handle: str = "",
     duration_s: float = 6.0,
     out_mp4: Path,
     audio_path: Path | None = None,
     aligned_words: list[dict[str, Any]] | None = None,
     allow_browser: bool = True,
 ) -> tuple[Path, list[dict[str, Any]], bool]:
-    """Render a multi-scene 1080x1920 animation backdrop MP4 across 7 visual themes & character rigs."""
+    """Render a multi-scene 1080x1920 animation backdrop MP4 across all 9 visual styles."""
     norm_style = style if style in ANIMATION_STYLES else "flat_vector"
     eff_char = resolve_character_preset(character_preset, norm_style)
     envelope = compute_speech_envelope(audio_path, duration_s, hz=20)
-    beats = extract_animation_storyboard(
-        script_text,
-        title=title,
-        style=norm_style,
-        aligned_words=aligned_words,
-        duration_s=duration_s,
-    )
-    html = build_animation_html(
-        beats,
-        duration_s,
-        style=norm_style,
-        character_preset=eff_char,
-        character_accent=character_accent,
-        speech_envelope=envelope,
-    )
+
+    if norm_style in {"ember_brief_host", "ember_brief"}:
+        from backend.services.ember_brief import build_ember_html, build_ember_spec_from_script, ember_spec_to_sfx_beats
+
+        spec = build_ember_spec_from_script(
+            script_text,
+            title=title,
+            host=(norm_style == "ember_brief_host"),
+            page_handle=page_handle,
+            accent=_clean_accent(character_accent, "#ff7a1a") if character_accent else "",
+            duration_s=duration_s,
+        )
+        beats = ember_spec_to_sfx_beats(spec)
+        html = build_ember_html(spec, speech_envelope=envelope)
+    else:
+        beats = extract_animation_storyboard(
+            script_text,
+            title=title,
+            style=norm_style,
+            aligned_words=aligned_words,
+            duration_s=duration_s,
+        )
+        html = build_animation_html(
+            beats,
+            duration_s,
+            style=norm_style,
+            character_preset=eff_char,
+            character_accent=character_accent,
+            speech_envelope=envelope,
+        )
+
+    # Cap Chrome capture fps on long >35s scripts so MJPEG pipe never chokes
+    cdp_fps = 15 if duration_s > 35.0 else 20
     used_browser = False
     if allow_browser:
-        used_browser = _render_via_chrome_cdp(html, out_mp4, duration_s, fps=20)
+        used_browser = _render_via_chrome_cdp(html, out_mp4, duration_s, fps=cdp_fps)
     if not used_browser:
-        _render_animated_cv2_fallback(beats, norm_style, eff_char, out_mp4, duration_s, speech_envelope=envelope, fps=15)
+        _render_animated_cv2_fallback(beats, norm_style, eff_char, out_mp4, duration_s, speech_envelope=envelope, fps=12 if duration_s > 35.0 else 15)
     return out_mp4, beats, used_browser
