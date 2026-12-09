@@ -2763,12 +2763,14 @@ def render_faceless_reel_from_script(
             from backend.services.animation_reels import render_animation_backdrop
 
             anim_mp4 = temp_path / "anim_bg.mp4"
-            _, _anim_spec, used_browser = render_animation_backdrop(
+            _, _anim_beats, used_browser = render_animation_backdrop(
                 clean_script,
                 clean_title,
                 style=background_mode,
                 duration_s=total_dur,
                 out_mp4=anim_mp4,
+                audio_path=audio_path,
+                aligned_words=aligned_words,
             )
             if not used_browser:
                 warnings.append("Headless browser unavailable; rendered lightweight 2D animation fallback.")
@@ -2839,9 +2841,10 @@ def render_faceless_reel_from_script(
             if hfont:
                 shutil.copy2(hfont, temp_path / f"hf{hfont.suffix.lower()}")
                 hf_arg = f"fontfile=hf{hfont.suffix.lower()}:"
+            handle_y = 176 if anim_rendered else 360
             post_filters.append(
                 f"drawtext={hf_arg}textfile=handle.txt:fontcolor=white@0.92:fontsize=28:borderw=2:bordercolor=black@0.85:"
-                "box=1:boxcolor=#111118@0.68:boxborderw=12:x=(w-text_w)/2:y=360"
+                f"box=1:boxcolor=#111118@0.68:boxborderw=12:x=(w-text_w)/2:y={handle_y}"
             )
 
         if progress_bar:
