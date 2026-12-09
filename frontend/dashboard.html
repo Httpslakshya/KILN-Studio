@@ -895,11 +895,12 @@
                 <div class="lg:col-span-6 bg-white border-2 border-ink p-4 shadow-xs space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 pb-2">
                     <div>
-                      <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">VoiceFinder Voyager-1</span>
-                      <h4 class="text-sm font-black mt-1">AI Human Voiceover Studio (Bernard Default)</h4>
+                      <span class="px-2 py-0.5 bg-forge text-white text-[10px] font-black uppercase">VoiceFinder + Kokoro ($0 Local)</span>
+                      <h4 class="text-sm font-black mt-1">AI Human Voiceover Studio (Auto Local Fallback)</h4>
                     </div>
-                    <select id="vf-voice-select" class="vf-voice-select border-2 border-ink bg-paper px-2 py-1 text-xs font-bold max-w-[210px]">
-                      <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · British Deep Male</option>
+                    <select id="vf-voice-select" class="vf-voice-select border-2 border-ink bg-paper px-2 py-1 text-xs font-bold max-w-[230px]">
+                      <option value="kokoro:bm_george">Kokoro George ($0 Local · Bernard Style)</option>
+                      <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · VoiceFinder</option>
                     </select>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
@@ -1655,7 +1656,8 @@
           <div>
             <label for="fl-voice" class="block text-[10px] font-black uppercase text-muted mb-1">Voice</label>
             <select id="fl-voice" class="vf-voice-select w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
-              <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · British Deep</option>
+              <option value="kokoro:bm_george">Kokoro George ($0 Local)</option>
+              <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · VoiceFinder</option>
             </select>
           </div>
           <div>
@@ -2002,9 +2004,10 @@
               </div>
               <div class="border-2 border-ink/40 bg-paper p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[10px] font-black uppercase tracking-wider text-forge">VoiceFinder AI Voiceover Dub (Bernard Default)</span>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-forge">VoiceFinder + Kokoro AI Voiceover Dub</span>
                   <select id="clip-edit-vo-voice" class="vf-voice-select border border-ink bg-white px-2 py-1 text-[11px] font-bold">
-                    <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard (British Deep Male)</option>
+                    <option value="kokoro:bm_george">Kokoro George ($0 Local)</option>
+                    <option value="0e081502-1f00-480b-8ef4-54d3cd728add">Bernard · VoiceFinder</option>
                   </select>
                 </div>
                 <textarea id="clip-edit-vo-text" rows="2" placeholder="Paste script to narrate with Bernard (supports [friendly], [enigmatic], [dramatic])…" class="w-full border border-ink bg-white p-2 text-xs"></textarea>

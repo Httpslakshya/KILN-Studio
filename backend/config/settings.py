@@ -80,6 +80,9 @@ class Settings:
     VOICEFINDER_API_KEY: str = os.getenv("VOICEFINDER_API_KEY", "").strip()
     VOICEFINDER_BASE_URL: str = os.getenv("VOICEFINDER_BASE_URL", "https://api.voicefinder.io").rstrip("/")
     VOICEFINDER_DEFAULT_VOICE_ID: str = os.getenv("VOICEFINDER_DEFAULT_VOICE_ID", "0e081502-1f00-480b-8ef4-54d3cd728add").strip()
+    TTS_PROVIDER: str = os.getenv("TTS_PROVIDER", "auto").strip().lower()
+    KOKORO_MODEL_PATH: str = os.getenv("KOKORO_MODEL_PATH", "").strip()
+    KOKORO_VOICES_PATH: str = os.getenv("KOKORO_VOICES_PATH", "").strip()
 
     @property
     def groq_keys(self) -> list[str]:
