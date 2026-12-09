@@ -2646,6 +2646,9 @@ def render_faceless_reel_from_script(
     carousel_slide_paths: list[Path] | None = None,
     progress_bar: bool = True,
     anim_sfx: bool = True,
+    anim_music: bool = False,
+    character_preset: str = "auto",
+    character_accent: str = "",
     renderer: str = "ffmpeg",
     progress_callback=None,
 ) -> dict:
@@ -2769,22 +2772,33 @@ def render_faceless_reel_from_script(
         if is_anim_mode:
             from backend.services.animation_reels import render_animation_backdrop
             from backend.services.animation_sfx import render_storyboard_sfx_wav
+            from backend.services.skills_sandbox.motion_qa import check_storyboard_qa
 
             anim_mp4 = temp_path / "anim_bg.mp4"
             _, anim_beats, used_browser = render_animation_backdrop(
                 clean_script,
                 clean_title,
                 style=background_mode,
+                character_preset=character_preset,
+                character_accent=character_accent,
                 duration_s=total_dur,
                 out_mp4=anim_mp4,
                 audio_path=audio_path,
                 aligned_words=aligned_words,
             )
+            qa_info = check_storyboard_qa(anim_beats, caption_y_pct=eff_y)
+            warnings.extend(qa_info.get("warnings") or [])
             if not used_browser:
                 warnings.append("Headless browser unavailable; rendered lightweight 2D animation fallback.")
-            if anim_sfx and anim_beats:
+            if (anim_sfx or anim_music) and anim_beats:
                 try:
-                    sfx_wav = render_storyboard_sfx_wav(anim_beats, total_dur, temp_path / "anim_sfx.wav")
+                    sfx_wav = render_storyboard_sfx_wav(
+                        anim_beats,
+                        total_dur,
+                        temp_path / "anim_sfx.wav",
+                        include_sfx=bool(anim_sfx),
+                        include_music_bed=bool(anim_music),
+                    )
                 except Exception as exc:
                     logger.debug("Animation SFX synthesis skipped (%s)", type(exc).__name__)
             ffmpeg_inputs.extend(["-i", str(anim_mp4.resolve())])
@@ -2928,6 +2942,10 @@ def render_faceless_reel_from_script(
             "page_handle": clean_handle,
             "background_mode": background_mode,
             "background_preset": background_preset,
+            "character_preset": character_preset,
+            "character_accent": character_accent,
+            "anim_sfx": bool(anim_sfx),
+            "anim_music": bool(anim_music),
             "subtitles": cues,
             "renderer": "ffmpeg",
             "cache_hit": bool(vo.get("cache_hit")),

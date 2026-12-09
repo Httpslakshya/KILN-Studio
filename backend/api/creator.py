@@ -2267,11 +2267,59 @@ def humanize_copy_endpoint(req: HumanizeRequest):
         return error_response(f"Humanizer failed: {exc}", status_code=502)
 
 
+class LintReelRequest(BaseModel):
+    script_text: str = Field(..., min_length=1, max_length=8000)
+    target_seconds: float = Field(default=30.0, ge=10.0, le=90.0)
+    wpm: int = Field(default=165, ge=100, le=240)
+    caption_text: str = Field(default="", max_length=2500)
+
+
+class LintCaptionRequest(BaseModel):
+    caption_text: str = Field(default="", max_length=2500)
+
+
+@router.post("/skills/lint-reel")
+def lint_reel_script_endpoint(req: LintReelRequest):
+    """Sandboxed MIT script pacing (165 WPM), hook scorer & 5-check AI-slop auditor."""
+    from backend.services.skills_sandbox.ig_linters import audit_slop_text, lint_ig_caption, lint_reel_beats
+
+    beats_report = lint_reel_beats(req.script_text, target_seconds=req.target_seconds, wpm=req.wpm)
+    slop_report = audit_slop_text(req.script_text)
+    cap_report = lint_ig_caption(req.caption_text) if req.caption_text.strip() else None
+    return success_response(
+        {"pacing": beats_report, "slop": slop_report, "caption": cap_report},
+        "Reel pacing & hook check complete",
+    )
+
+
+@router.post("/skills/lint-caption")
+def lint_caption_endpoint(req: LintCaptionRequest):
+    """Sandboxed 125-char Instagram feed fold preview & strict AI-tell check."""
+    from backend.services.skills_sandbox.ig_linters import audit_slop_text, humanize_strict, lint_ig_caption
+
+    return success_response(
+        {
+            "caption": lint_ig_caption(req.caption_text),
+            "slop": audit_slop_text(req.caption_text),
+            "cleaned": humanize_strict(req.caption_text),
+        },
+        "Caption lint complete",
+    )
+
+
 @router.get("/shorts/backgrounds")
 def get_faceless_backgrounds():
-    """List built-in 9:16 ambient motion loop backgrounds for Faceless Reels."""
+    """List built-in 9:16 ambient motion loop backgrounds, animation styles & character presets."""
+    from backend.services.animation_reels import ANIMATION_STYLES, CHARACTER_PRESETS
     from backend.services.shorts import list_background_loops
-    return success_response({"backgrounds": list_background_loops()})
+
+    return success_response(
+        {
+            "backgrounds": list_background_loops(),
+            "animation_styles": list(ANIMATION_STYLES.values()),
+            "character_presets": list(CHARACTER_PRESETS.values()),
+        }
+    )
 
 
 @router.get("/shorts/faceless-estimate")
@@ -2352,6 +2400,9 @@ def _run_faceless_reel_job(job_id: str, params: dict) -> None:
             carousel_slide_paths=carousel_paths or None,
             progress_bar=bool(params.get("progress_bar", True)),
             anim_sfx=bool(params.get("anim_sfx", True)),
+            anim_music=bool(params.get("anim_music", False)),
+            character_preset=str(params.get("character_preset") or "auto"),
+            character_accent=str(params.get("character_accent") or ""),
             renderer=params.get("renderer", "ffmpeg"),
             progress_callback=report,
         )
@@ -2489,6 +2540,9 @@ async def create_faceless_reel_endpoint(request: Request, background_tasks: Back
         "carousel_slide_paths": carousel_slide_paths,
         "progress_bar": _as_bool(data.get("progress_bar"), True),
         "anim_sfx": _as_bool(data.get("anim_sfx"), True),
+        "anim_music": _as_bool(data.get("anim_music"), False),
+        "character_preset": str(data.get("character_preset") or "auto").strip(),
+        "character_accent": str(data.get("character_accent") or "").strip(),
         "renderer": str(data.get("renderer") or "ffmpeg"),
         "warnings": [est["warning"]] if est.get("warning") else [],
     }

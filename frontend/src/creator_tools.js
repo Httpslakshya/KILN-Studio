@@ -3439,6 +3439,7 @@ export function bindCreatorTools() {
     if (opts.background_mode && byId('fl-bg-mode')) byId('fl-bg-mode').value = opts.background_mode;
     if (opts.background_preset) selectedBgPreset = opts.background_preset;
     byId('fl-error')?.classList.add('hidden');
+    byId('fl-lint-report')?.classList.add('hidden');
     if (!opts.keepProgress) {
       byId('fl-progress-wrap')?.classList.add('hidden');
       byId('fl-result-wrap')?.classList.add('hidden');
@@ -3465,6 +3466,52 @@ export function bindCreatorTools() {
 
   byId('creator-open-faceless-btn')?.addEventListener('click', () => {
     openFacelessReelModal();
+  });
+
+  byId('fl-lint-btn')?.addEventListener('click', async () => {
+    const scriptText = byId('fl-script')?.value.trim() || '';
+    const box = byId('fl-lint-report');
+    const errEl = byId('fl-error');
+    if (!scriptText) {
+      if (errEl) { errEl.textContent = 'Enter a script first to run hook & pacing check.'; errEl.classList.remove('hidden'); }
+      return;
+    }
+    errEl?.classList.add('hidden');
+    if (box) {
+      box.textContent = 'Analyzing 165 WPM beats & hook quality…';
+      box.classList.remove('hidden');
+    }
+    try {
+      const res = await apiPost('/api/creator/skills/lint-reel', { script_text: scriptText, target_seconds: 30 });
+      const pacing = res.data?.pacing || {};
+      const hook = pacing.hook_score || {};
+      const slop = res.data?.slop || {};
+      const warns = [...(pacing.warnings || []), ...(slop.flags || []), ...(hook.dealbreakers || [])];
+      if (box) {
+        box.replaceChildren();
+        const head = document.createElement('div');
+        head.className = 'font-black flex flex-wrap gap-3';
+        head.textContent = `Hook: ${hook.score ?? 0}/100 (${hook.grade || 'N/A'}) · Beats: ${(pacing.beats || []).length} (~${pacing.est_seconds ?? 0}s) · Human Score: ${slop.human_score ?? 100}/100`;
+        box.append(head);
+        if (warns.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'list-disc pl-4 text-[11px] font-bold text-ink space-y-0.5';
+          for (const w of warns.slice(0, 4)) {
+            const li = document.createElement('li');
+            li.textContent = w;
+            ul.append(li);
+          }
+          box.append(ul);
+        } else {
+          const ok = document.createElement('p');
+          ok.className = 'text-[11px] font-bold text-success';
+          ok.textContent = 'Clean pacing, strong opening tension, zero AI slop tells detected.';
+          box.append(ok);
+        }
+      }
+    } catch (err) {
+      if (box) box.textContent = `Lint check error: ${err.message}`;
+    }
   });
 
   byId('fl-render-btn')?.addEventListener('click', async event => {
@@ -3521,6 +3568,9 @@ export function bindCreatorTools() {
           background_preset: selectedBgPreset,
           carousel_asset_id: byId('fl-carousel-asset')?.value || '',
           anim_sfx: Boolean(byId('fl-anim-sfx')?.checked ?? true),
+          anim_music: Boolean(byId('fl-anim-music')?.checked ?? false),
+          character_preset: byId('fl-anim-character')?.value || 'auto',
+          character_accent: byId('fl-anim-accent')?.value || '#ff5b22',
           renderer: byId('fl-renderer')?.value || 'ffmpeg',
           allow_long: allowLong,
         });

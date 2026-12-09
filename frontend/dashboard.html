@@ -1693,14 +1693,14 @@
             <label for="fl-bg-mode" class="block text-[10px] font-black uppercase text-muted mb-1">Visual Background Mode</label>
             <select id="fl-bg-mode" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
               <option value="ambient_loop" selected>Generative Loop Library</option>
-              <optgroup label="2D Animated Storytelling (Voice-Synced + SFX)">
-                <option value="flat_vector">Flat Vector Room (Cosy Explainer)</option>
-                <option value="stick_figure">Stick Figure Cartoon (Sky &amp; Bubbles)</option>
-                <option value="corkboard_pin">Corkboard Detective (Exhibit A &amp; Pins)</option>
-                <option value="dark_bento_chibi">Dark Bento Glow (Tech UI + Chibi)</option>
-                <option value="paper_doodle">Editorial Paper Doodle (Coral Beanie)</option>
-                <option value="cozy_dialogue">Cozy Dialogue Studio (2 Characters)</option>
-                <option value="brick_world">Toy Brick Office (Blocky Diorama)</option>
+              <optgroup label="2D Animated Storytelling (Style + Custom Hero)">
+                <option value="flat_vector">Flat Vector Studio</option>
+                <option value="stick_figure">Stick Ink Cartoon</option>
+                <option value="corkboard_pin">Corkboard Investigation</option>
+                <option value="dark_bento_chibi">Obsidian Bento Glow</option>
+                <option value="paper_doodle">Editorial Paper Sketch</option>
+                <option value="cozy_dialogue">Warm Storybook Studio</option>
+                <option value="brick_world">Modular Brick Studio</option>
               </optgroup>
               <option value="ambient_gradient">Smooth Ambient Gradient</option>
               <option value="uploaded_broll">Upload Silent B-Roll</option>
@@ -1727,13 +1727,38 @@
           <label for="fl-carousel-asset" class="block text-xs font-black mb-1">Pick Saved Carousel Deck from Collection Vault</label>
           <select id="fl-carousel-asset" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold"></select>
         </div>
-        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 space-y-2 text-xs font-bold text-ink">
-          <p>2D Animated Storytelling: Syncs scene transitions, walking/gesturing characters, lip-sync &amp; props directly to your script.</p>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="fl-anim-sfx" type="checkbox" checked class="accent-forge" />
-            <span>Add transition whooshes, bubble pops &amp; payoff chime SFX</span>
-          </label>
+        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 space-y-2.5 text-xs font-bold text-ink">
+          <p>Animated Storytelling decouples visual aesthetic from your character rig — full IK motion, lip-sync &amp; script-driven props across every beat.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-7">
+              <label for="fl-anim-character" class="block text-[10px] font-black uppercase text-muted mb-1">Custom Character Rig</label>
+              <select id="fl-anim-character" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
+                <option value="auto" selected>Auto (Match Visual Theme)</option>
+                <option value="hoodie_creator">Creator Hoodie</option>
+                <option value="blazer_host">Presenter Shirt &amp; Tie</option>
+                <option value="beanie_artist">Beanie &amp; Glasses Creator</option>
+                <option value="chibi_star">Stylized Chibi</option>
+                <option value="brick_fig">Toy Brick Hero</option>
+                <option value="stick_hero">Bold Stick Character</option>
+              </select>
+            </div>
+            <div class="sm:col-span-5">
+              <label for="fl-anim-accent" class="block text-[10px] font-black uppercase text-muted mb-1">Hero / Theme Accent</label>
+              <input id="fl-anim-accent" type="color" value="#ff5b22" class="w-full h-[32px] border-2 border-ink bg-paper p-0.5 cursor-pointer" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="fl-anim-sfx" type="checkbox" checked class="accent-forge" />
+              <span>Transition whooshes, pops &amp; payoff chime SFX</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="fl-anim-music" type="checkbox" class="accent-forge" />
+              <span>Subtle procedural background chord bed</span>
+            </label>
+          </div>
         </div>
+        <div id="fl-lint-report" class="hidden border-2 border-ink bg-paper p-3 text-xs space-y-1"></div>
         <div id="fl-progress-wrap" class="hidden border-2 border-ink bg-paper p-3 space-y-1.5">
           <div class="w-full h-3 border border-ink bg-white overflow-hidden">
             <div id="fl-progress-fill" class="h-full bg-forge transition-all" style="width:0%"></div>
@@ -1745,7 +1770,8 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t-4 border-ink px-4 py-3 bg-paper">
         <span class="text-[11px] font-bold text-muted">Audio caches locally so caption/background re-renders cost $0 extra TTS calls.</span>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="fl-lint-btn" type="button" class="border-2 border-ink bg-paper px-3 py-2 text-xs font-black">Check Hook &amp; Pacing</button>
           <button id="fl-cancel-btn" type="button" class="border-2 border-ink bg-white px-4 py-2 text-xs font-black">Close</button>
           <button id="fl-render-btn" type="button" class="press border-2 border-ink bg-forge text-white px-4 py-2 text-xs font-black shadow-xs">Render 9:16 Faceless Reel</button>
         </div>

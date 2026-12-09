@@ -92,41 +92,63 @@ def _gen_chime(duration_s: float = 0.42) -> list[float]:
     return out
 
 
+def _mix_music_bed(buf: list[float], total_dur: float, *, gain: float = 0.055) -> None:
+    """Blend a gentle procedural warm chord bed (zero external samples) underneath narration."""
+    chords = (
+        (220.0, 261.63, 329.63),  # Am
+        (174.61, 220.0, 261.63),  # F
+        (196.0, 246.94, 293.66),  # G
+        (164.81, 246.94, 329.63), # Em
+    )
+    bar_s = 2.0
+    fade_s = min(0.6, total_dur * 0.15)
+    n = len(buf)
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        chord = chords[int(t // bar_s) % len(chords)]
+        bar_u = (t % bar_s) / bar_s
+        pulse = 0.72 + 0.28 * math.sin(math.pi * bar_u)
+        edge = min(1.0, t / max(0.05, fade_s), max(0.0, (total_dur - t) / max(0.05, fade_s)))
+        pad = sum(math.sin(2 * math.pi * f * t) for f in chord) / 3.0
+        sub = 0.35 * math.sin(2 * math.pi * (chord[0] * 0.5) * t)
+        buf[i] += (pad + sub) * pulse * edge * gain
+
+
 def render_storyboard_sfx_wav(
     beats: list[dict[str, Any]],
     total_dur: float,
     out_wav: Path,
+    *,
+    include_sfx: bool = True,
+    include_music_bed: bool = False,
 ) -> Path:
-    """Render a full-duration WAV track of subtle whooshes, UI pops, ticks & final chime."""
+    """Render a full-duration WAV track of subtle whooshes, UI pops, ticks, chime & optional chord bed."""
     dur = max(1.0, float(total_dur))
     total_samples = int(math.ceil(dur * SAMPLE_RATE))
     buf = [0.0] * total_samples
 
-    whoosh = _gen_whoosh()
-    pop = _gen_pop()
-    tick = _gen_tick()
-    chime = _gen_chime()
+    if include_sfx:
+        whoosh = _gen_whoosh()
+        pop = _gen_pop()
+        tick = _gen_tick()
+        chime = _gen_chime()
 
-    for idx, beat in enumerate(beats):
-        t0 = float(beat.get("start_s", 0.0))
-        t1 = float(beat.get("end_s", dur))
-        b_dur = max(0.4, t1 - t0)
+        for idx, beat in enumerate(beats):
+            t0 = float(beat.get("start_s", 0.0))
+            t1 = float(beat.get("end_s", dur))
+            b_dur = max(0.4, t1 - t0)
 
-        # Scene cut whoosh on beat transitions (and subtle intro whoosh at t=0.04s)
-        _mix_into(buf, 0.04 if idx == 0 else max(0.0, t0 - 0.10), whoosh, gain=0.22 if idx == 0 else 0.34)
+            _mix_into(buf, 0.04 if idx == 0 else max(0.0, t0 - 0.10), whoosh, gain=0.22 if idx == 0 else 0.34)
+            if beat.get("bubble_text"):
+                _mix_into(buf, t0 + b_dur * 0.24, pop, gain=0.28)
+            if beat.get("prop_type") in {"checklist", "laptop_code", "clock_timer"}:
+                _mix_into(buf, t0 + b_dur * 0.42, tick, gain=0.20)
+                _mix_into(buf, t0 + b_dur * 0.64, tick, gain=0.18)
+            if idx == len(beats) - 1 or beat.get("action") == "celebrate_aha":
+                _mix_into(buf, t0 + min(0.55, b_dur * 0.32), chime, gain=0.24)
 
-        # Speech bubble / card pop sound synced to bubA fade-in (~24% of beat)
-        if beat.get("bubble_text"):
-            _mix_into(buf, t0 + b_dur * 0.24, pop, gain=0.28)
-
-        # Checklist / clock / code micro-ticks
-        if beat.get("prop_type") in {"checklist", "laptop_code", "clock_timer"}:
-            _mix_into(buf, t0 + b_dur * 0.42, tick, gain=0.20)
-            _mix_into(buf, t0 + b_dur * 0.64, tick, gain=0.18)
-
-        # Final celebratory / takeaway payoff chime
-        if idx == len(beats) - 1 or beat.get("action") == "celebrate_aha":
-            _mix_into(buf, t0 + min(0.55, b_dur * 0.32), chime, gain=0.24)
+    if include_music_bed:
+        _mix_music_bed(buf, dur, gain=0.055)
 
     # Soft limiter to keep headroom clean
     out_wav.parent.mkdir(parents=True, exist_ok=True)
