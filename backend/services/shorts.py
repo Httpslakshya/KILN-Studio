@@ -2645,6 +2645,7 @@ def render_faceless_reel_from_script(
     background_file: Path | None = None,
     carousel_slide_paths: list[Path] | None = None,
     progress_bar: bool = True,
+    anim_sfx: bool = True,
     renderer: str = "ffmpeg",
     progress_callback=None,
 ) -> dict:
@@ -2674,8 +2675,13 @@ def render_faceless_reel_from_script(
     warnings.extend(align_warnings)
     cues = chunk_caption_cues(aligned_words, words_per_cue=3, max_chars=18, max_lines=2, min_duration=0.25)
 
+    from backend.services.animation_reels import ANIMATION_STYLES
+    is_anim_mode = (background_mode or "").strip().lower() in ANIMATION_STYLES
     eff_style = _normalize_caption_style(caption_style or "pop_highlight")
-    eff_y = max(16, min(78, int(caption_y_pct or 67)))
+    raw_y = int(caption_y_pct or 67)
+    if is_anim_mode and raw_y == 67:
+        raw_y = 81  # Keep animated Reel captions cleanly on the floor band below characters & props
+    eff_y = max(16, min(86, raw_y))
     clean_color = caption_color if re.fullmatch(r"#[0-9a-fA-F]{6}", str(caption_color or "").strip()) else "#FFD400"
     clean_handle = " ".join(str(page_handle or "").split())[:48]
     clean_title = _concise_clip_title(title or strip_stage_directions(clean_script).splitlines()[0])
@@ -2759,11 +2765,13 @@ def render_faceless_reel_from_script(
         ffmpeg_inputs: list[str] = []
         audio_input_idx = 0
         anim_rendered = False
-        if background_mode in {"flat_vector", "stick_figure"}:
+        sfx_wav: Path | None = None
+        if is_anim_mode:
             from backend.services.animation_reels import render_animation_backdrop
+            from backend.services.animation_sfx import render_storyboard_sfx_wav
 
             anim_mp4 = temp_path / "anim_bg.mp4"
-            _, _anim_beats, used_browser = render_animation_backdrop(
+            _, anim_beats, used_browser = render_animation_backdrop(
                 clean_script,
                 clean_title,
                 style=background_mode,
@@ -2774,6 +2782,11 @@ def render_faceless_reel_from_script(
             )
             if not used_browser:
                 warnings.append("Headless browser unavailable; rendered lightweight 2D animation fallback.")
+            if anim_sfx and anim_beats:
+                try:
+                    sfx_wav = render_storyboard_sfx_wav(anim_beats, total_dur, temp_path / "anim_sfx.wav")
+                except Exception as exc:
+                    logger.debug("Animation SFX synthesis skipped (%s)", type(exc).__name__)
             ffmpeg_inputs.extend(["-i", str(anim_mp4.resolve())])
             bg_graph = "[0:v]scale=1080:1920,fps=30,format=yuv420p[basev]"
             audio_input_idx = 1
@@ -2854,14 +2867,25 @@ def render_faceless_reel_from_script(
         if has_subs:
             post_filters.append("ass=captions.ass")
 
-        # Build unified filter_complex including audio stream when present
+        # Build unified filter_complex including audio stream (+ optional transition/pop SFX)
         has_vo_audio = _has_audio_stream(audio_path)
+        has_sfx = has_vo_audio and sfx_wav is not None and sfx_wav.is_file()
+        sfx_input_idx = audio_input_idx + 1
+        if has_sfx:
+            ffmpeg_inputs.extend(["-i", str(sfx_wav.resolve())])
         graph = f"{bg_graph};[basev]{','.join(post_filters)}[vout]"
         cmd = [
             "ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
             *ffmpeg_inputs,
         ]
-        if has_vo_audio:
+        if has_sfx:
+            graph += (
+                f";[{audio_input_idx}:a]aresample=44100,apad=pad_dur=0.5,atrim=duration={total_dur:.2f}[voa];"
+                f"[{sfx_input_idx}:a]aresample=44100,volume=0.82,atrim=duration={total_dur:.2f}[sfxa];"
+                "[voa][sfxa]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-14:LRA=11:TP=-1.5[aout]"
+            )
+            cmd.extend(["-filter_complex", graph, "-map", "[vout]", "-map", "[aout]", "-c:a", "aac", "-b:a", "128k"])
+        elif has_vo_audio:
             graph += f";[{audio_input_idx}:a]apad=pad_dur=0.5,atrim=duration={total_dur:.2f},loudnorm=I=-14:LRA=11:TP=-1.5[aout]"
             cmd.extend(["-filter_complex", graph, "-map", "[vout]", "-map", "[aout]", "-c:a", "aac", "-b:a", "128k"])
         else:

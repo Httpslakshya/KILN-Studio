@@ -3350,12 +3350,13 @@ export function bindCreatorTools() {
     if (byId('fl-caption-y-val')) byId('fl-caption-y-val').textContent = `${e.target.value}%`;
   });
 
+  const ANIM_MODES = new Set(['flat_vector', 'stick_figure', 'corkboard_pin', 'dark_bento_chibi', 'paper_doodle', 'cozy_dialogue', 'brick_world']);
   const syncFacelessBgPanels = () => {
     const mode = byId('fl-bg-mode')?.value || 'ambient_loop';
     byId('fl-bg-loop-panel')?.classList.toggle('hidden', mode !== 'ambient_loop');
     byId('fl-bg-broll-panel')?.classList.toggle('hidden', mode !== 'uploaded_broll');
     byId('fl-bg-carousel-panel')?.classList.toggle('hidden', mode !== 'carousel_slides');
-    byId('fl-bg-anim-panel')?.classList.toggle('hidden', mode !== 'flat_vector' && mode !== 'stick_figure');
+    byId('fl-bg-anim-panel')?.classList.toggle('hidden', !ANIM_MODES.has(mode));
     if (mode === 'carousel_slides') refreshCarouselSelect();
   };
   byId('fl-bg-mode')?.addEventListener('change', syncFacelessBgPanels);
@@ -3519,6 +3520,7 @@ export function bindCreatorTools() {
           background_mode: mode,
           background_preset: selectedBgPreset,
           carousel_asset_id: byId('fl-carousel-asset')?.value || '',
+          anim_sfx: Boolean(byId('fl-anim-sfx')?.checked ?? true),
           renderer: byId('fl-renderer')?.value || 'ffmpeg',
           allow_long: allowLong,
         });

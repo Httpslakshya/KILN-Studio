@@ -1687,14 +1687,21 @@
             <label for="fl-caption-y" class="flex justify-between text-[10px] font-black uppercase text-muted mb-1">
               <span>Caption Vertical Position</span><span id="fl-caption-y-val">67%</span>
             </label>
-            <input id="fl-caption-y" type="range" min="16" max="78" value="67" class="w-full accent-forge" />
+            <input id="fl-caption-y" type="range" min="16" max="86" value="67" class="w-full accent-forge" />
           </div>
           <div class="sm:col-span-4">
             <label for="fl-bg-mode" class="block text-[10px] font-black uppercase text-muted mb-1">Visual Background Mode</label>
             <select id="fl-bg-mode" class="w-full border-2 border-ink bg-paper px-2 py-1.5 text-xs font-bold">
               <option value="ambient_loop" selected>Generative Loop Library</option>
-              <option value="flat_vector">Flat Vector Explainer (Cosy Room)</option>
-              <option value="stick_figure">Stick Figure Cartoon (Sky &amp; Bubbles)</option>
+              <optgroup label="2D Animated Storytelling (Voice-Synced + SFX)">
+                <option value="flat_vector">Flat Vector Room (Cosy Explainer)</option>
+                <option value="stick_figure">Stick Figure Cartoon (Sky &amp; Bubbles)</option>
+                <option value="corkboard_pin">Corkboard Detective (Exhibit A &amp; Pins)</option>
+                <option value="dark_bento_chibi">Dark Bento Glow (Tech UI + Chibi)</option>
+                <option value="paper_doodle">Editorial Paper Doodle (Coral Beanie)</option>
+                <option value="cozy_dialogue">Cozy Dialogue Studio (2 Characters)</option>
+                <option value="brick_world">Toy Brick Office (Blocky Diorama)</option>
+              </optgroup>
               <option value="ambient_gradient">Smooth Ambient Gradient</option>
               <option value="uploaded_broll">Upload Silent B-Roll</option>
               <option value="carousel_slides">Saved Carousel Slides</option>
@@ -1720,8 +1727,12 @@
           <label for="fl-carousel-asset" class="block text-xs font-black mb-1">Pick Saved Carousel Deck from Collection Vault</label>
           <select id="fl-carousel-asset" class="w-full border-2 border-ink bg-white px-2 py-1.5 text-xs font-bold"></select>
         </div>
-        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 text-xs font-bold text-ink">
-          2D Cartoon Skill Mode: Automatically animates an expressive 1080×1920 cartoon explainer scene synced to Bernard&apos;s narration + your captions.
+        <div id="fl-bg-anim-panel" class="hidden border-2 border-ink bg-amberSoft/50 p-3 space-y-2 text-xs font-bold text-ink">
+          <p>2D Animated Storytelling: Syncs scene transitions, walking/gesturing characters, lip-sync &amp; props directly to your script.</p>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="fl-anim-sfx" type="checkbox" checked class="accent-forge" />
+            <span>Add transition whooshes, bubble pops &amp; payoff chime SFX</span>
+          </label>
         </div>
         <div id="fl-progress-wrap" class="hidden border-2 border-ink bg-paper p-3 space-y-1.5">
           <div class="w-full h-3 border border-ink bg-white overflow-hidden">

@@ -2351,6 +2351,7 @@ def _run_faceless_reel_job(job_id: str, params: dict) -> None:
             background_file=tmp_bg,
             carousel_slide_paths=carousel_paths or None,
             progress_bar=bool(params.get("progress_bar", True)),
+            anim_sfx=bool(params.get("anim_sfx", True)),
             renderer=params.get("renderer", "ffmpeg"),
             progress_callback=report,
         )
@@ -2443,9 +2444,11 @@ async def create_faceless_reel_endpoint(request: Request, background_tasks: Back
             Path(saved_bg_path).unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail=f"{est['warning']} Set allow_long=true to render anyway.")
 
+    from backend.services.animation_reels import ANIMATION_STYLES
     background_mode = str(data.get("background_mode") or "ambient_loop").strip().lower()
     background_preset = str(data.get("background_preset") or "neon_flow").strip()
-    if background_mode not in {"ambient_loop", "ambient_gradient", "uploaded_broll", "carousel_slides", "flat_vector", "stick_figure"}:
+    valid_bg_modes = {"ambient_loop", "ambient_gradient", "uploaded_broll", "carousel_slides"} | set(ANIMATION_STYLES.keys())
+    if background_mode not in valid_bg_modes:
         raise HTTPException(status_code=400, detail=f"Unsupported background mode '{background_mode}'.")
     if background_mode == "ambient_loop":
         valid_ids = {b["id"] for b in list_background_loops()}
@@ -2485,6 +2488,7 @@ async def create_faceless_reel_endpoint(request: Request, background_tasks: Back
         "background_file": saved_bg_path,
         "carousel_slide_paths": carousel_slide_paths,
         "progress_bar": _as_bool(data.get("progress_bar"), True),
+        "anim_sfx": _as_bool(data.get("anim_sfx"), True),
         "renderer": str(data.get("renderer") or "ffmpeg"),
         "warnings": [est["warning"]] if est.get("warning") else [],
     }
